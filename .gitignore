@@ -1,0 +1,12 @@
+# Upstream source trees and build output are cloned/built here, never committed
+/src/
+/dl/
+/out/
+*.bin
+*.elf
+*.img
+*.log
+# Host-specific notes (ports, serial numbers, addresses)
+CLAUDE.local.md
+.env
+.env.*
