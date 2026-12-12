@@ -18,8 +18,16 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   Function-CoreBoard-1. See `docs/hardware/README.md`. No Ethernet, no UART bridge; the only
   connection is USB Serial/JTAG. Port and reset notes are in `CLAUDE.local.md`.
 - **Linux boots on it with a shell over USB** (`ttyGS1`). Init starts 2.4 s into the kernel
-  log. 2 CPUs, 13964K/16384K memory. It still uses the CoreBoard-1 device tree and only
-  16 MB of flash and PSRAM.
+  log. 2 CPUs, 16 MB of memory. Only 16 MB of flash and PSRAM are used (the SPL maps no more).
+- **Device tree for this board** (2026-12-12): `esp32s31-zero.dts` on the kernel branch, used
+  by the radio image. BOOT button as gpio-keys (GPIO61), I2C0 on GPIO52/53, UART0 on
+  GPIO58/59, no Ethernet, SD described but off. Pin map with sources:
+  `docs/hardware/README.md`. The hello-python and non-XIP images still use the CoreBoard-1
+  tree.
+- **Temperature sensor** (2026-12-12): hwmon driver `esp32s31-tsens` on the kernel branch,
+  `/sys/class/hwmon/hwmon0/temp1_input` (millidegrees, eFuse correction applied) and `raw`
+  (code, range DAC, offset, correction). About 48 C idle, 55 C after a minute of two busy
+  loops. Record: `docs/peripherals/2026-12-12_tsens-and-zero-dt.md`.
 - **Our changes live in forks**, branches `esp32s31-zero/*`:
   - `Nero7991/linux` `esp32s31-zero/v6.18`: USB Serial/JTAG console. Branch
     `esp32s31-zero/debug-bootprobe` adds a boot-time register and bandwidth probe.
@@ -54,6 +62,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   The board currently runs that experimental kernel from a second Buildroot output
   (`src/out-radio`, minimal busybox rootfs, standard flash layout with a 7 MiB kernel slot),
   not the hello-python image. `echo wifi all > /proc/s31radio` runs the scan.
+  `src/known-good-26/` holds the images of kernel build #26 (CoreBoard-1 tree) for a restore
+  with esptool.
   Stage 3 passed (2026-12-12): the radio is a cfg80211 fullmac station, `wlan0`; `ip link set
   wlan0 up` then `iw dev wlan0 scan` lists networks with their real information elements
   (`docs/radio/stage3-cfg80211-scan.md`).
@@ -117,8 +127,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   SRAM) and, with approval, 6e (first transmissions).
 - Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
 
-- A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.
-- Use the full 32 MB of flash and PSRAM.
+- Zero device tree: a driver for the WS2812 LED (GPIO60), the same tree for the other images.
+- Use the full 32 MB of flash and PSRAM (needs the SPL to map them; kernel `memory` node).
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
 - Writable storage (SD on the 40-pin connector, or JFFS2).
 - Offer the QE fix and the ACM console change upstream to Espressif, and report that the
@@ -145,7 +155,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - Bluetooth: the controller library assumes its RAM lies in `0x2f000000..0x2f3fffff`
   (pointer compression). Its heap does; the payload's static data does not. Nothing has
   failed, and nothing proves it cannot (`docs/radio/bt-port-study.md`, section 4).
-- GPIO numbers for the Zero's LED, buttons, SD and UART0 pins (need the schematic).
+- The Zero's UART0 and I2C0 pins and the BOOT button were never exercised electrically
+  (nothing connected, nobody pressed the button).
 - Console behaviour with no USB host reading (the driver drops output after a 50 ms stall;
   untested).
 - Whether faster flash or PSRAM modes are available on this board.

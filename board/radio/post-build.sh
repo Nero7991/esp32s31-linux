@@ -8,6 +8,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CC="$HOST_DIR/bin/riscv64-esp-linux-musl-gcc"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31bt" "$ROOT/tools/bt/s31bt.c"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31nlconn" "$ROOT/tools/wifi/s31nlconn.c"
+"$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31gpio" "$ROOT/tools/gpio/s31gpio.c"
 
 # SSH: a host key that stays the same across builds, and the builder's public
 # keys as root's authorized_keys. Both come from outside the repository:
@@ -25,4 +26,11 @@ if [ -x "$TARGET/usr/sbin/dropbear" ]; then
 	fi
 	chmod 600 "$TARGET/root/.ssh/authorized_keys"
 	chmod 700 "$TARGET/root"
+fi
+
+# Wi-Fi at boot: the owner's stored network (scripts/wifi-creds.py writes
+# out/wifi/wifi.conf, gitignored). Without the file the image joins nothing.
+rm -f "$TARGET/etc/s31wifi.conf"
+if [ -s "$ROOT/out/wifi/wifi.conf" ]; then
+	install -m 600 "$ROOT/out/wifi/wifi.conf" "$TARGET/etc/s31wifi.conf"
 fi

@@ -24,3 +24,7 @@ BR2_PACKAGE_DROPBEAR=y
 # window) is compiled into the target by a post-build script. The kernel side (BT, LE only,
 # and the hci0 driver option) is in tools/radio-payload/kernel.config.
 BR2_ROOTFS_POST_BUILD_SCRIPT="$(TOPDIR)/../../board/radio/post-build.sh"
+# Device tree of the Waveshare ESP32-S31-Zero (arch/riscv/boot/dts/espressif/esp32s31-zero.dts
+# on the kernel branch) instead of the Function-CoreBoard-1 one. The overlay that adds the
+# root filesystem flash window is still the BSP's generic one; it applies to any board.
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="espressif/esp32s31-zero"

@@ -1,0 +1,527 @@
+Temperature sensor driver and ESP32-S31-Zero device tree, 2026-12-12, Waveshare ESP32-S31-Zero N32R32.
+Console captures of scripts/console-run.py over USB Serial/JTAG. Lines of the radio driver's own log
+("s31radio:") are removed; nothing else is cut. Scans print counts only, no names or addresses.
+Record: docs/peripherals/2026-12-12_tsens-and-zero-dt.md
+
+====================================================================================================
+Kernel build #27: temperature sensor driver, CoreBoard-1 device tree. First boot after flashing.
+====================================================================================================
+[host    0.00s] port opened
+[    2.256781] printk: legacy console [ttyGS1] enabled
+[    2.266014] printk: legacy bootconsole [sbi0] disabled
+[    2.303678] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.346435] i2c_dev: i2c /dev entries driver
+[    2.360481] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 140
+[    2.380869] Synopsys Designware Multimedia Card Interface Driver
+[    2.389114] usbcore: registered new interface driver usbhid
+[    2.391839] usbhid: USB HID core driver
+[    2.395911] NET: Registered PF_PACKET protocol family
+[    2.509831] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    2.565796] dwmac-esp32s31 20350000.ethernet: IRQ eth_wake_irq not found
+[    2.569034] dwmac-esp32s31 20350000.ethernet: IRQ eth_lpi not found
+[    2.572142] dwmac-esp32s31 20350000.ethernet: IRQ sfty not found
+[    2.578500] dwmac-esp32s31 20350000.ethernet: Ethernet MAC 1e:29:04:d7:ed:f1 (eFuse factory 1c:29:04:d7:ed:f0)
+[    2.596047] dwmac-esp32s31 20350000.ethernet: User ID: 0x10, Synopsys ID: 0x37
+[    2.599831] dwmac-esp32s31 20350000.ethernet: 	DWMAC1000
+[    2.601653] dwmac-esp32s31 20350000.ethernet: DMA HW capability register supported
+[    2.608719] dwmac-esp32s31 20350000.ethernet: RX Checksum Offload Engine supported
+[    2.616283] dwmac-esp32s31 20350000.ethernet: COE Type 2
+[    2.621680] dwmac-esp32s31 20350000.ethernet: Wake-Up On Lan supported
+[    2.629474] dwmac-esp32s31 20350000.ethernet: Enhanced/Alternate descriptors
+[    2.635180] dwmac-esp32s31 20350000.ethernet: Enabled extended descriptors
+[    2.642074] dwmac-esp32s31 20350000.ethernet: Ring mode enabled
+[    2.647857] dwmac-esp32s31 20350000.ethernet: Enable RX Mitigation via HW Watchdog Timer
+[    3.313433] dwc2 20300000.usb: DWC OTG Controller
+[    3.316815] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    3.320460] dwc2 20300000.usb: irq 24, io mem 0x20300000
+[    3.356917] hub 1-0:1.0: USB hub found
+[    3.360904] hub 1-0:1.0: 1 port detected
+[    3.401655] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 26
+[    3.474460] clk: Disabling unused clocks
+[    3.485875] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    3.486420] cfg80211: failed to load regulatory.db
+[    3.501350] check access for rdinit=/init failed: -2, ignoring
+[    3.506527] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    3.518045] cramfs: linear cramfs image on mtd:rootfs appears to be 3184 KB in size
+[    3.525079] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    3.530089] devtmpfs: mounted
+[    3.536258] Freeing unused kernel image (initmem) memory: 24K
+[    3.540336] This architecture does not have kernel memory protection.
+[    3.545358] Run /sbin/init as init process
+~ # 
+[host   14.05s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #27 SMP Sat Dec 12 12:53:47 MST 2026 riscv32 GNU/Linux
+~ # 
+[host   15.65s] sent "dmesg | grep -i -E 'tsens|hwmon'"
+dmesg | grep -i -E 'tsens|hwmon'
+[    2.360481] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 140
+~ # 
+[host   17.36s] sent 'ls /sys/class/hwmon/hwmon0/'
+ls /sys/class/hwmon/hwmon0/
+device       of_node      raw          temp1_input
+name         power        subsystem    uevent
+~ # 
+[host   18.97s] sent 'cat /sys/class/hwmon/hwmon0/name /sys/class/hwmon/hwmon0/temp1_input /sys/class/hwmon/hwmon0/device/raw'
+cat /sys/class/hwmon/hwmon0/name /sys/class/hwmon/hwmon0/temp1_input /sys/cl
+ass/hwmon/hwmon0/device/raw
+esp32s31_tsens
+50215
+cat: can't open '/sys/class/hwmon/hwmon0/device/raw': No such file or directory
+~ # 
+[host   20.62s] done
+
+====================================================================================================
+Build #27: Wi-Fi scan, idle samples every 10 s (raw = code, range DAC, offset, eFuse correction in 0.1 C).
+====================================================================================================
+[host    0.00s] port opened
+[host    0.00s] sent 'H=/sys/class/hwmon/hwmon0; uptime; cat $H/raw $H/temp1_input'
+H=/sys/class/hwmon/hwmon0; uptime; cat $H/raw $H/temp1_input
+ 00:00:31 up 0 min,  load average: 0.78, 0.19, 0.06
+146 15 0 -67
+50654
+~ # 
+[host    1.66s] sent "ip link set wlan0 up; sleep 2; iw dev wlan0 scan | grep -c '^BSS'"
+ip link set wlan0 up; sleep 2; iw dev wlan0 scan | grep -c '^BSS'
+12
+~ # 
+[host   12.14s] sent 'cat $H/raw $H/temp1_input'
+cat $H/raw $H/temp1_input
+143 15 0 -67
+48899
+~ # 
+[host   13.75s] sent 's31bt lescan 5 | tail -3'
+s31bt lescan 5 | tail -3
+command 0x200b: write: Network is down
+~ # 
+[host   22.43s] sent "cat $H/raw; dmesg | grep -i -E 'tsens|WARN|BUG|Oops' | tail -5"
+cat $H/raw; dmesg | grep -i -E 'tsens|WARN|BUG|Oops' | tail -5
+142 15 0 -67
+[    2.360481] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 140
+~ # 
+[host   24.28s] sent 'i=0; while [ $i -lt 6 ]; do cat $H/raw $H/temp1_input; sleep 10; i=$((i+1)); done'
+i=0; while [ $i -lt 6 ]; do cat $H/raw $H/temp1_input; sleep 10; i=$((i+1));
+ done
+142 15 0 -67
+48461
+141 15 0 -67
+48022
+140 15 0 -67
+48022
+140 15 0 -67
+47584
+140 15 0 -67
+47584
+139 15 0 -67
+47584
+~ # 
+[host   87.91s] sent 'uptime'
+uptime
+ 00:01:59 up 2 min,  load average: 2.46, 0.89, 0.32
+~ # 
+[host   89.51s] done
+
+====================================================================================================
+Build #27: BLE scan, two busy loops for 70 s, cool-down, Wi-Fi and BLE scans again.
+====================================================================================================
+[host    0.00s] port opened
+[host    0.00s] sent 'H=/sys/class/hwmon/hwmon0; s31bt up; s31bt lescan 5 | tail -4'
+H=/sys/class/hwmon/hwmon0; s31bt up; s31bt lescan 5 | tail -4
+hci0 up: ok
+lescan passive extended 5 s: 575 reports in 575 events (115 per second), 63 advertisers (15 public, 48 random), rssi -93 to -41 dBm, 0 reports in the second after disable
+~ # 
+[host    9.78s] sent 'cat $H/raw $H/temp1_input; (while :; do :; done) & (while :; do :; done) & i=0; while [ $i -lt 7 ]; do sleep 10; cat $H/raw $H/temp1_input; i=$((i+1)); done; kill %1 %2; echo LOAD-END'
+cat $H/raw $H/temp1_input; (while :; do :; done) & (while :; do :; done) & i
+=0; while [ $i -lt 7 ]; do sleep 10; cat $H/raw $H/temp1_input; i=$((i+1)); done
+; kill %1 %2; echo LOAD-END
+140 15 0 -67
+47584
+147 15 0 -67
+50654
+149 15 0 -67
+51531
+152 15 0 -67
+52847
+154 15 0 -67
+53724
+155 15 0 -67
+54163
+157 15 0 -67
+55040
+158 15 0 -67
+55478
+LOAD-END
+[1]-  Terminated                 (while :; do :; done)
+~ # 
+[host   86.45s] sent 'i=0; while [ $i -lt 6 ]; do sleep 10; cat $H/raw $H/temp1_input; i=$((i+1)); done; echo COOL-END'
+i=0; while [ $i -lt 6 ]; do sleep 10; cat $H/raw $H/temp1_input; i=$((i+1));
+ done; echo COOL-END
+150 15 0 -67
+51970
+148 15 0 -67
+51092
+146 15 0 -67
+50215
+145 15 0 -67
+49777
+144 15 0 -67
+49338
+143 15 0 -67
+48899
+COOL-END
+[2]+  Terminated                 (while :; do :; done)
+~ # 
+[host  150.07s] sent "iw dev wlan0 scan | grep -c '^BSS'"
+iw dev wlan0 scan | grep -c '^BSS'
+14
+~ # 
+[host  157.65s] sent 's31bt lescan 5 | tail -3'
+s31bt lescan 5 | tail -3
+lescan passive extended 5 s: 545 reports in 545 events (109 per second), 59 advertisers (15 public, 44 random), rssi -95 to -41 dBm, 0 reports in the second after disable
+~ # 
+[host  166.22s] sent "dmesg | grep -c -E 'WARN|BUG|Oops'"
+dmesg | grep -c -E 'WARN|BUG|Oops'
+0
+~ # 
+[host  167.93s] done
+
+====================================================================================================
+Kernel build #28: the same driver with the ESP32-S31-Zero device tree. First boot after flashing.
+====================================================================================================
+[host    0.05s] port opened
+[    2.247930] printk: legacy console [ttyGS1] enabled
+[    2.257007] printk: legacy bootconsole [sbi0] disabled
+[    2.295775] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.336965] i2c_dev: i2c /dev entries driver
+[    2.351042] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 131
+[    2.371699] Synopsys Designware Multimedia Card Interface Driver
+[    2.379817] usbcore: registered new interface driver usbhid
+[    2.382518] usbhid: USB HID core driver
+[    2.386619] NET: Registered PF_PACKET protocol family
+[    2.499974] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    2.568336] dwc2 20300000.usb: DWC OTG Controller
+[    2.571401] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.575331] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.608441] hub 1-0:1.0: USB hub found
+[    2.611994] hub 1-0:1.0: 1 port detected
+[    2.650823] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.669261] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.758867] clk: Disabling unused clocks
+[    2.768502] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.769006] cfg80211: failed to load regulatory.db
+[    2.791917] check access for rdinit=/init failed: -2, ignoring
+[    2.799451] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.805010] cramfs: linear cramfs image on mtd:rootfs appears to be 3184 KB in size
+[    2.902297] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.915798] devtmpfs: mounted
+[    2.916842] Freeing unused kernel image (initmem) memory: 24K
+[    2.932448] This architecture does not have kernel memory protection.
+[    2.943374] Run /sbin/init as init process
+~ # 
+[host   14.05s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #28 SMP Sat Dec 12 13:01:52 MST 2026 riscv32 GNU/Linux
+~ # 
+[host   15.66s] sent "cat /proc/device-tree/model; echo; tr '\\0' ' ' < /proc/device-tree/compatible; echo"
+cat /proc/device-tree/model; echo; tr '\0' ' ' < /proc/device-tree/compatibl
+e; echo
+Waveshare ESP32-S31-Zero 
+waveshare,esp32-s31-zero esp,esp32s31 
+~ # 
+[host   17.37s] sent "dmesg | grep -i -E 'tsens|gpio|input|i2c|mmc|dwc2|stmmac|eth|Memory:|fail|error|WARN|BUG|Oops' | grep -v s31radio"
+dmesg | grep -i -E 'tsens|gpio|input|i2c|mmc|dwc2|stmmac|eth|Memory:|fail|er
+ror|WARN|BUG|Oops' | grep -v s31radio
+[    0.000000] Reserved memory: created DMA memory pool at 0x2f030000, size 0 MiB
+[    0.125439] Memory: 13704K/16384K available (4090K kernel code, 314K rwdata, 643K rodata, 147K init, 193K bss, 2272K reserved, 0K cma-reserved)
+[    2.336965] i2c_dev: i2c /dev entries driver
+[    2.351042] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 131
+[    2.568336] dwc2 20300000.usb: DWC OTG Controller
+[    2.571401] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.575331] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.650823] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.669261] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.768502] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.769006] cfg80211: failed to load regulatory.db
+[    2.791917] check access for rdinit=/init failed: -2, ignoring
+[    2.916842] Freeing unused kernel image (initmem) memory: 24K
+~ # 
+[host   19.22s] sent "ls /dev/input /dev/i2c* /dev/gpiochip*; cat /proc/interrupts | grep -i -E 'gpio|BOOT'"
+ls /dev/input /dev/i2c* /dev/gpiochip*; cat /proc/interrupts | grep -i -E 'g
+pio|BOOT'
+/dev/gpiochip0  /dev/i2c-0
+/dev/input:
+event0
+ 61:          0          0 esp-gpio  61 Edge      BOOT
+~ # 
+[host   20.98s] sent 's31gpio info 60 61; s31gpio get 61; s31gpio key /dev/input/event0 256'
+s31gpio info 60 61; s31gpio get 61; s31gpio key /dev/input/event0 256
+gpiochip0: 20583000.gpio, 62 lines
+line 60: name "" consumer "" free input
+line 61: name "" consumer "BOOT" used input active-low
+gpiochip0: 20583000.gpio, 62 lines
+line 61: name "" consumer "BOOT" used input active-low value: Resource busy
+/dev/input/event0 (gpio-keys): key 256 is released
+~ # 
+[host   22.74s] sent 'time i2cdetect -y 0'
+time i2cdetect -y 0
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:          -- -- -- -- -- -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+real	0m 0.27s
+user	0m 0.01s
+sys	0m 0.20s
+~ # 
+[host   44.61s] sent "ps | grep -E 'dropbear|s31'"
+ps | grep -E 'dropbear|s31'
+   34 root     [s31r/timer]
+   35 root     [s31r/cfg]
+   36 root     [s31r/data]
+   37 root     [s31r/bt]
+   38 root     [s31r/btrx]
+   40 root     [s31r/btdm]
+   45 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+   46 root     {s31wifi} /bin/sh /usr/bin/s31wifi
+   66 root     grep -E dropbear|s31
+~ # 
+[host   46.52s] done
+
+====================================================================================================
+Build #28: scans with temperature reads running. The two background loops of this run were still running
+during the next one; its BLE rates are not clean.
+====================================================================================================
+[host    0.00s] port opened
+[host    0.00s] sent "H=/sys/class/hwmon/hwmon0; cat $H/raw $H/temp1_input; dmesg | grep -E 'ttyS0|ttyGS|i2c' | tail -5; cat /etc/s31wifi.conf 2>&1 | wc -c; iw dev wlan0 link"
+H=/sys/class/hwmon/hwmon0; cat $H/raw $H/temp1_input; dmesg | grep -E 'ttyS0
+|ttyGS|i2c' | tail -5; cat /etc/s31wifi.conf 2>&1 | wc -c; iw dev wlan0 link
+140 15 0 -67
+47584
+[    1.587930] printk: legacy console [ttyS0] enabled
+[    2.240045] 20391000.syscon: ttyGS1 at MMIO 0x20391000 (irq = 15, base_baud = 0) is a ESP32S3 ACM
+[    2.247930] printk: legacy console [ttyGS1] enabled
+[    2.336965] i2c_dev: i2c /dev entries driver
+[    2.650823] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+63
+Not connected.
+~ # 
+[host    2.11s] sent "ip link set wlan0 up; sleep 2; iw dev wlan0 scan | grep -c '^BSS'"
+ip link set wlan0 up; sleep 2; iw dev wlan0 scan | grep -c '^BSS'
+13
+~ # 
+[host   12.59s] sent 's31bt up; s31bt lescan 5 | tail -2'
+s31bt up; s31bt lescan 5 | tail -2
+hci0 up: ok
+lescan passive extended 5 s: 603 reports in 603 events (120 per second), 62 advertisers (15 public, 47 random), rssi -94 to -41 dBm, 0 reports in the second after disable
+~ # 
+[host   22.38s] sent '(i=0; while [ $i -lt 400 ]; do cat $H/temp1_input >/dev/null; i=$((i+1)); done; echo READS-DONE $i) & s31bt lescan 8 | tail -1'
+(i=0; while [ $i -lt 400 ]; do cat $H/temp1_input >/dev/null; i=$((i+1)); do
+ne; echo READS-DONE $i) & s31bt lescan 8 | tail -1
+lescan passive extended 8 s: 769 reports in 769 events (96 per second), 41 advertisers (9 public, 32 random), rssi -84 to -41 dBm, 0 reports in the second after disable
+~ # 
+[host   36.03s] sent "(i=0; while [ $i -lt 300 ]; do cat $H/temp1_input >/dev/null; i=$((i+1)); done; echo READS-DONE $i) & iw dev wlan0 scan | grep -c '^BSS'"
+(i=0; while [ $i -lt 300 ]; do cat $H/temp1_input >/dev/null; i=$((i+1)); do
+ne; echo READS-DONE $i) & iw dev wlan0 scan | grep -c '^BSS'
+13
+~ # 
+[host   47.72s] sent "cat $H/raw $H/temp1_input; iw dev wlan0 link; dmesg | grep -c -E 'WARN|BUG|Oops|tsens.*not readable'; cat /proc/interrupts | grep -E 'BOOT|i2c'; free | head -2"
+cat $H/raw $H/temp1_input; iw dev wlan0 link; dmesg | grep -c -E 'WARN|BUG|O
+ops|tsens.*not readable'; cat /proc/interrupts | grep -E 'BOOT|i2c'; free | head
+ -2
+147 15 0 -67
+50654
+Not connected.
+0
+ 24:        117          0 esp-intmtx  23 Level     20385000.i2c
+ 61:          0          0 esp-gpio  61 Edge      BOOT
+              total        used        free      shared  buff/cache   available
+Mem:          14136        3832        9104           4        1200        9000
+~ # 
+[host   51.03s] done
+
+====================================================================================================
+Build #28: BLE scan rate with a loop on /proc/uptime and with a loop on temp1_input. Commands overlap on the
+console here; one temp1_input loop stayed alive after this run.
+====================================================================================================
+[host    0.00s] port opened
+READS-DONE 300
+[host   25.05s] sent "H=/sys/class/hwmon/hwmon0; rd() { i=0; t0=$(cut -d' ' -f1 /proc/uptime); while [ $i -lt $2 ]; do read x < $1; i=$((i+1)); done; echo LOOP $1 $i reads from $t0 to $(cut -d' ' -f1 /proc/uptime) last $x; }"
+H=/sys/class/hwmon/hwmon0; rd() { i=0; t0=$(cut -d' ' -f1 /proc/uptime); whi
+le [ $i -lt $2 ]; do read x < $1; i=$((i+1)); done; echo LOOP $1 $i reads from $
+t0 to $(cut -d' ' -f1 /proc/uptime) last $x; }
+[2]+  Done                       (; while [ ${i} -lt 300 ]; do cat ${H}/temp1_input 1>/dev/null; ; done; echo READS-DONE ${i})
+[1]+  Done                       (; while [ ${i} -lt 400 ]; do cat ${H}/temp1_input 1>/dev/null; ; done; echo READS-DONE ${i})
+~ # 
+[host   26.70s] sent 'rd $H/temp1_input 3000'
+rd $H/temp1_input 3000
+[host   33.28s] sent 's31bt lescan 8 | tail -1'
+s31bt lescan 8 | tail -1
+LOOP /sys/class/hwmon/hwmon0/temp1_input 3000 reads from 156.06 to 170.19 last 49338
+~ # s31bt lescan 8 | tail -1
+[host   44.87s] sent 'rd /proc/uptime 100000 & s31bt lescan 8 | tail -1; kill %1'
+rd /proc/uptime 100000 & s31bt lescan 8 | tail -1; kill %1
+lescan passive extended 8 s: 935 reports in 935 events (117 per second), 64 advertisers (14 public, 50 random), rssi -95 to -41 dBm, 0 reports in the second after disable
+~ # rd /proc/uptime 100000 & s31bt lescan 8 | tail -1; kill %1
+[host   58.46s] sent 'rd $H/temp1_input 100000 & s31bt lescan 8 | tail -1; kill %1'
+rd $H/temp1_input 100000 & s31bt lescan 8 | tail -1; kill %1
+lescan passive extended 8 s: 818 reports in 818 events (102 per second), 48 advertisers (9 public, 39 random), rssi -83 to -41 dBm, 0 reports in the second after disable
+rd $H/temp1_input 100000 & s31bt lescan 8 | tail -1; kill %1
+lescan passive extended 8 s: 812 reports in 812 events (101 per second), 49 advertisers (9 public, 40 random), rssi -83 to -40 dBm, 0 reports in the second after disable
+[1]-  Terminated                 rd /proc/uptime 100000
+~ # 
+[host   73.36s] sent 's31bt lescan 8 | tail -1'
+s31bt lescan 8 | tail -1
+lescan passive extended 8 s: 823 reports in 823 events (103 per second), 49 advertisers (9 public, 40 random), rssi -87 to -41 dBm, 0 reports in the second after disable
+~ # 
+[host   84.96s] sent "rd $H/temp1_input 100000 & iw dev wlan0 scan | grep -c '^BSS'; kill %1"
+rd $H/temp1_input 100000 & iw dev wlan0 scan | grep -c '^BSS'; kill %1
+13
+~ # 
+[host   94.59s] sent "cat $H/raw; dmesg | grep -c -E 'WARN|BUG|Oops|not readable'"
+cat $H/raw; dmesg | grep -c -E 'WARN|BUG|Oops|not readable'
+152 15 0 -67
+0
+[1]+  Terminated                 rd ${H}/temp1_input 100000
+~ # 
+[host   96.55s] done
+
+====================================================================================================
+Build #28, final image, fresh boot: model, console, BOOT button line, I2C scan, idle temperature after 150 s,
+two busy loops for 60 s, Wi-Fi scan, BLE scan, SSH server.
+====================================================================================================
+[host    0.00s] port opened
+[    2.212026] printk: legacy console [ttyGS1] enabled
+[    2.220507] printk: legacy bootconsole [sbi0] disabled
+[    2.255353] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.298708] i2c_dev: i2c /dev entries driver
+[    2.311136] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 130
+[    2.331441] Synopsys Designware Multimedia Card Interface Driver
+[    2.339398] usbcore: registered new interface driver usbhid
+[    2.342064] usbhid: USB HID core driver
+[    2.346206] NET: Registered PF_PACKET protocol family
+[    2.459652] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    2.532217] dwc2 20300000.usb: DWC OTG Controller
+[    2.535353] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.539286] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.571698] hub 1-0:1.0: USB hub found
+[    2.575477] hub 1-0:1.0: 1 port detected
+[    2.614711] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.632953] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.721059] clk: Disabling unused clocks
+[    2.731024] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.731589] cfg80211: failed to load regulatory.db
+[    2.743806] check access for rdinit=/init failed: -2, ignoring
+[    2.751776] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.759061] cramfs: linear cramfs image on mtd:rootfs appears to be 3184 KB in size
+[    2.768659] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.775203] devtmpfs: mounted
+[    2.780271] Freeing unused kernel image (initmem) memory: 24K
+[    2.784778] This architecture does not have kernel memory protection.
+[    2.790766] Run /sbin/init as init process
+~ # 
+[host   14.05s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #28 SMP Sat Dec 12 13:01:52 MST 2026 riscv32 GNU/Linux
+~ # 
+[host   15.65s] sent "cat /proc/device-tree/model; echo; tr '\\0' ' ' < /proc/device-tree/compatible; echo"
+cat /proc/device-tree/model; echo; tr '\0' ' ' < /proc/device-tree/compatibl
+e; echo
+Waveshare ESP32-S31-Zero 
+waveshare,esp32-s31-zero esp,esp32s31 
+~ # 
+[host   17.31s] sent "dmesg | grep -E 'Memory:|tsens|gpio-keys|esp-i2c|ttyS0|ttyGS1|physmap'"
+dmesg | grep -E 'Memory:|tsens|gpio-keys|esp-i2c|ttyS0|ttyGS1|physmap'
+[    0.000000] Kernel command line: earlycon=sbi console=ttyS0 console=ttyGS1 root=mtd:rootfs rootfstype=cramfs ro swiotlb=128
+[    0.125682] Memory: 13704K/16384K available (4090K kernel code, 314K rwdata, 643K rodata, 147K init, 193K bss, 2272K reserved, 0K cma-reserved)
+[    1.550740] 2038a000.serial: ttyS0 at MMIO 0x2038a000 (irq = 14, base_baud = 2500000) is a ESP32S3 UART
+[    1.551530] printk: legacy console [ttyS0] enabled
+[    2.203488] 20391000.syscon: ttyGS1 at MMIO 0x20391000 (irq = 15, base_baud = 0) is a ESP32S3 ACM
+[    2.212026] printk: legacy console [ttyGS1] enabled
+[    2.255353] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.311136] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 130
+[    2.614711] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.632953] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+~ # 
+[host   19.22s] sent "ps | grep -E 'dropbear' | grep -v grep; jobs; iw dev wlan0 link"
+ps | grep -E 'dropbear' | grep -v grep; jobs; iw dev wlan0 link
+   45 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+Not connected.
+~ # 
+[host   21.33s] sent 's31gpio info 60 61; s31gpio get 61; s31gpio key /dev/input/event0 256; grep BOOT /proc/interrupts'
+s31gpio info 60 61; s31gpio get 61; s31gpio key /dev/input/event0 256; grep 
+BOOT /proc/interrupts
+gpiochip0: 20583000.gpio, 62 lines
+line 60: name "" consumer "" free input
+line 61: name "" consumer "BOOT" used input active-low
+gpiochip0: 20583000.gpio, 62 lines
+line 61: name "" consumer "BOOT" used input active-low value: Resource busy
+/dev/input/event0 (gpio-keys): key 256 is released
+ 61:          0          0 esp-gpio  61 Edge      BOOT
+~ # 
+[host   23.13s] sent 'i2cdetect -y 0'
+i2cdetect -y 0
+     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:          -- -- -- -- -- -- -- -- -- -- -- -- -- 
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- 
+70: -- -- -- -- -- -- -- --                         
+~ # 
+[host   24.94s] sent 'H=/sys/class/hwmon/hwmon0; sleep 150; i=0; while [ $i -lt 4 ]; do cat $H/raw $H/temp1_input; sleep 10; i=$((i+1)); done; echo IDLE-END'
+H=/sys/class/hwmon/hwmon0; sleep 150; i=0; while [ $i -lt 4 ]; do cat $H/raw
+ $H/temp1_input; sleep 10; i=$((i+1)); done; echo IDLE-END
+140 15 0 -67
+47584
+140 15 0 -67
+47584
+140 15 0 -67
+47584
+140 15 0 -67
+47584
+IDLE-END
+~ # 
+[host  218.59s] sent '(while :; do :; done) & (while :; do :; done) & i=0; while [ $i -lt 6 ]; do sleep 10; cat $H/raw $H/temp1_input; i=$((i+1)); done; kill %1 %2; echo LOAD-END'
+(while :; do :; done) & (while :; do :; done) & i=0; while [ $i -lt 6 ]; do 
+sleep 10; cat $H/raw $H/temp1_input; i=$((i+1)); done; kill %1 %2; echo LOAD-END
+148 15 0 -67
+51092
+151 15 0 -67
+52408
+154 15 0 -67
+53724
+156 15 0 -67
+54601
+158 15 0 -67
+55478
+159 15 0 -67
+55917
+LOAD-END
+~ # 
+[host  282.21s] sent "jobs; ip link set wlan0 up; sleep 2; iw dev wlan0 scan | grep -c '^BSS'"
+jobs; ip link set wlan0 up; sleep 2; iw dev wlan0 scan | grep -c '^BSS'
+[2]+  Terminated                 (while :; do :; done)
+[1]+  Terminated                 (while :; do :; done)
+11
+~ # 
+[host  292.69s] sent 's31bt up; s31bt lescan 5 | tail -1'
+s31bt up; s31bt lescan 5 | tail -1
+hci0 up: ok
+lescan passive extended 5 s: 584 reports in 584 events (117 per second), 63 advertisers (15 public, 48 random), rssi -93 to -41 dBm, 0 reports in the second after disable
+~ # 
+[host  302.47s] sent "cat $H/raw $H/temp1_input; ps | grep dropbear | grep -v grep; dmesg | grep -c -E 'WARN|BUG|Oops|not readable'; uptime"
+cat $H/raw $H/temp1_input; ps | grep dropbear | grep -v grep; dmesg | grep -
+c -E 'WARN|BUG|Oops|not readable'; uptime
+148 15 0 -67
+51092
+   45 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+0
+ 00:05:01 up 5 min,  load average: 3.43, 1.75, 0.73
+~ # 
+[host  304.68s] done

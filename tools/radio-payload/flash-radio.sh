@@ -15,7 +15,10 @@ ESPTOOL="${ESP_ESPTOOL:-$ROOT/.venv/bin/esptool}"
 
 # Offsets from the image's own flash_args.
 off() { awk -v f="$1" '$2 == f {print $1}' "$IMG/flash_args"; }
-DTB="$(ls "$IMG"/esp32s31-*.dtb | head -1)"
+# The device tree is the *.dtb that flash_args names (U-Boot reads it from a
+# fixed flash address, whatever the file is called); older ones may lie around.
+DTB="$IMG/$(awk '$2 ~ /^esp32s31-.*\.dtb$/ {print $2}' "$IMG/flash_args")"
+[ -f "$DTB" ] || { echo "no device tree in $IMG/flash_args" >&2; exit 1; }
 args=("$(off xipImage)" "$IMG/xipImage")
 if [ "${2:-}" != "kernel-only" ]; then
 	args+=("$(off "$(basename "$DTB")")" "$DTB" "$(off rootfs.cramfs)" "$IMG/rootfs.cramfs")
