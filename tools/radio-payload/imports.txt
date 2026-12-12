@@ -45,3 +45,4 @@ s31k_get_random
 s31k_event_post
 s31k_panic
 s31k_note
+s31k_scan_frame

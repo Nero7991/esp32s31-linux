@@ -79,4 +79,12 @@ int s31k_event_post(const char *base, int id, void *data, uint32_t size);
 void s31k_panic(const char *what, const char *file, int line) __attribute__((noreturn));
 void s31k_note(const char *what, uint32_t a, uint32_t b);
 
+/*
+ * A beacon (type 8) or probe response (type 5) heard during a scan: body from
+ * the timestamp on, the sender's address, signal in dBm, channel, TSF.
+ */
+void s31k_scan_frame(uint32_t type, const uint8_t *frame, uint32_t len,
+		     const uint8_t *sender, int rssi, uint32_t channel,
+		     uint32_t tsf_lo, uint32_t tsf_hi);
+
 #endif

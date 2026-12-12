@@ -47,6 +47,8 @@ cd "$KBUILD"
 while read -r opt; do
 	case "$opt" in ''|'#'*) continue ;; esac
 	name="${opt%%=*}"
+	# NAME=n is written the way .config spells it.
+	case "$opt" in *=n) opt="# $name is not set" ;; esac
 	if grep -q -x "$opt" .config; then
 		continue
 	fi
@@ -57,7 +59,12 @@ done < "$HERE/kernel.config"
 make ARCH=riscv CROSS_COMPILE="$CROSS" olddefconfig < /dev/null > /dev/null
 while read -r opt; do
 	case "$opt" in ''|'#'*) continue ;; esac
-	grep -q -x "$opt" .config || { echo "$opt did not stick" >&2; exit 1; }
+	name="${opt%%=*}"
+	case "$opt" in
+	*=n)	# off, or not offered at all
+		! grep -q "^$name=" .config || { echo "$name is still on" >&2; exit 1; } ;;
+	*)	grep -q -x "$opt" .config || { echo "$opt did not stick" >&2; exit 1; } ;;
+	esac
 done < "$HERE/kernel.config"
 
 IMG="$BRO/images/xipImage"

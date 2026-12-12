@@ -54,12 +54,16 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   The board currently runs that experimental kernel from a second Buildroot output
   (`src/out-radio`, minimal busybox rootfs, standard flash layout with a 7 MiB kernel slot),
   not the hello-python image. `echo wifi all > /proc/s31radio` runs the scan.
+  Stage 3 passed (2026-12-12): the radio is a cfg80211 fullmac station, `wlan0`; `ip link set
+  wlan0 up` then `iw dev wlan0 scan` lists networks with their real information elements
+  (`docs/radio/stage3-cfg80211-scan.md`). Scan only; connect returns -EOPNOTSUPP.
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
 ## Next steps
 
-- Radio stage 3 (cfg80211 scan), and the open items of stage 2 (`docs/radio/README.md`).
+- Radio stage 4 (connect to an open network, data path), and the open items of stages 2
+  and 3 (`docs/radio/README.md`).
 - Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
 
 - A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.
@@ -74,7 +78,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - The USB console driver is unreliable under load in both directions: it drops received bytes
   under sustained input, and large output bursts come out with duplicated and merged
   characters (seen dumping 440 lines from /proc). Pace output (`usleep` per line) and
-  capture twice until it is fixed. Not investigated.
+  capture twice until it is fixed. One cause is fixed on `radio-wip` only (the transmit
+  interrupt ran without the port lock, `docs/debugging/2026-12-12_usb-console-replay-tx-race.md`);
+  the rest is not investigated.
 - GPIO numbers for the Zero's LED, buttons, SD and UART0 pins (need the schematic).
 - Console behaviour with no USB host reading (the driver drops output after a 50 ms stall;
   untested).

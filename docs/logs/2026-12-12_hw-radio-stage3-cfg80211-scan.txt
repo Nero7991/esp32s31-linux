@@ -1,0 +1,363 @@
+Radio stage 3: cfg80211 scan. Waveshare ESP32-S31-Zero, kernel branch esp32s31-zero/radio-wip at de70f182d.
+Selected console lines from the captures in out/stage3/ (not in git). Network names never left the
+board (the helper scripts print the name length only) and hardware addresses are blanked.
+Times in brackets are kernel uptime; several boots are concatenated.
+The 03 and 04 sections are from the first build, which believed the library's frame type (always
+probe response, "src presp"); from section 10 on frames are classified by their TIM element.
+
+==== boot, registration (02-boot) ====
+[    2.317361] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    2.325771] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.328810] cfg80211: failed to load regulatory.db
+	Interface wlan0
+		type managed
+3: wlan0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN qlen 1000
+Wiphy phy0
+	max # scan SSIDs: 1
+	max scan IEs length: 0 bytes
+		 * managed
+		Capabilities: 0x00
+		HT TX/RX MCS rate indexes supported: 0-7
+			* 2412.0 MHz [1] (20.0 dBm)
+			* 2417.0 MHz [2] (20.0 dBm)
+			* 2422.0 MHz [3] (20.0 dBm)
+			* 2427.0 MHz [4] (20.0 dBm)
+			* 2432.0 MHz [5] (20.0 dBm)
+			* 2437.0 MHz [6] (20.0 dBm)
+			* 2442.0 MHz [7] (20.0 dBm)
+			* 2447.0 MHz [8] (20.0 dBm)
+			* 2452.0 MHz [9] (20.0 dBm)
+			* 2457.0 MHz [10] (20.0 dBm)
+			* 2462.0 MHz [11] (20.0 dBm)
+		 * connect
+		 * disconnect
+	max # scan plans: 1
+
+==== first up and scan, driver in verbose mode (03-up-scan) ====
+[   93.794926] s31radio: wifi: init returned 0 (0x0)
+[   93.909608] s31radio: wifi: start returned 0 (0x0)
+[   93.909675] s31radio: wifi: WIFI_EVENT_STA_START received
+[   93.911842] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[   93.915420] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+bss  1 freq 2412.0 signal -73.00 cap (0x0001) bi 100 ssid_len 11 src presp seen_ms 24
+bss  2 freq 2412.0 signal -50.00 cap (0x1c11) bi 100 ssid_len 14 src presp RSN HT HE WPS seen_ms 24
+bss  3 freq 2412.0 signal -50.00 cap (0x1c11) bi 100 ssid_len 0 src presp RSN HT HE seen_ms 24
+bss  4 freq 2412.0 signal -50.00 cap (0x1c11) bi 100 ssid_len 0 src presp RSN HT HE seen_ms 24
+bss  5 freq 2417.0 signal -44.00 cap (0x1431) bi 100 ssid_len 6 src presp RSN HT HE WPS seen_ms 24
+bss  6 freq 2417.0 signal -45.00 cap (0x0431) bi 100 ssid_len 0 src presp RSN HT HE seen_ms 24
+bss  7 freq 2417.0 signal -45.00 cap (0x1431) bi 31 ssid_len 19 src presp RSN HT WPS seen_ms 24
+bss  8 freq 2437.0 signal -31.00 cap (0x1411) bi 100 ssid_len 4 src presp RSN HT HE WPS seen_ms 24
+bss  9 freq 2437.0 signal -71.00 cap (0x1411) bi 100 ssid_len 5 src presp RSN HT HE WPS seen_ms 24
+bss 10 freq 2437.0 signal -83.00 cap (0x0431) bi 100 ssid_len 32 src presp RSN HT WPS seen_ms 24
+bss 11 freq 2437.0 signal -70.00 cap (0x1411) bi 100 ssid_len 0 src presp RSN HT HE seen_ms 24
+bss 12 freq 2437.0 signal -82.00 cap (0x1411) bi 100 ssid_len 14 src presp RSN HT WPS seen_ms 24
+bss 13 freq 2457.0 signal -57.00 cap (0x1511) bi 31 ssid_len 9 src presp RSN HT WPS seen_ms 24
+bss 14 freq 2457.0 signal -58.00 cap (0x1431) bi 100 ssid_len 6 src presp RSN HT HE WPS seen_ms 24
+bss 15 freq 2457.0 signal -57.00 cap (0x0431) bi 100 ssid_len 0 src presp RSN HT HE seen_ms 24
+s31scan: 15 bss
+s31scan: iw exit 0, 1798 lines of iw output, stderr: 
+[  117.483328] s31radio: cfg80211: scan 1: record  1 channel  6 rssi  -31 auth 3 cipher 4/4 phy 1f ssid_len 4 frame
+[  117.483706] s31radio: cfg80211: scan 1: record  2 channel  2 rssi  -44 auth 3 cipher 4/4 phy 1f ssid_len 6 frame
+[  117.483794] s31radio: cfg80211: scan 1: record  3 channel  2 rssi  -45 auth 3 cipher 4/4 phy 0f ssid_len 0 frame
+[  117.483873] s31radio: cfg80211: scan 1: record  4 channel  2 rssi  -45 auth 3 cipher 4/4 phy 17 ssid_len 19 frame
+[  117.483955] s31radio: cfg80211: scan 1: record  5 channel  1 rssi  -50 auth 3 cipher 4/4 phy 1e ssid_len 14 frame
+[  117.484037] s31radio: cfg80211: scan 1: record  6 channel  1 rssi  -50 auth 3 cipher 4/4 phy 0e ssid_len 0 frame
+[  117.484116] s31radio: cfg80211: scan 1: record  7 channel  1 rssi  -50 auth 5 cipher 4/4 phy 0e ssid_len 0 frame
+[  117.484197] s31radio: cfg80211: scan 1: record  8 channel 10 rssi  -57 auth 3 cipher 4/4 phy 17 ssid_len 9 frame
+[  117.484275] s31radio: cfg80211: scan 1: record  9 channel 10 rssi  -57 auth 3 cipher 4/4 phy 0f ssid_len 0 frame
+[  117.484353] s31radio: cfg80211: scan 1: record 10 channel 10 rssi  -58 auth 3 cipher 4/4 phy 1f ssid_len 6 frame
+[  117.484433] s31radio: cfg80211: scan 1: record 11 channel  6 rssi  -70 auth 5 cipher 4/4 phy 0f ssid_len 0 frame
+[  117.484512] s31radio: cfg80211: scan 1: record 12 channel  6 rssi  -71 auth 3 cipher 4/4 phy 1f ssid_len 5 frame
+[  117.484592] s31radio: cfg80211: scan 1: record 13 channel  1 rssi  -73 auth 0 cipher 0/0 phy 03 ssid_len 11 frame
+[  117.484674] s31radio: cfg80211: scan 1: record 14 channel  6 rssi  -82 auth 3 cipher 4/4 phy 17 ssid_len 14 frame
+[  117.484755] s31radio: cfg80211: scan 1: record 15 channel  6 rssi  -83 auth 3 cipher 4/4 phy 16 ssid_len 32 frame
+[  117.484938] s31radio: cfg80211: scan 1: frame presp  channel  1 rssi  -73 len   55 cap 0001 interval 100
+[  117.485028] s31radio: cfg80211: scan 1: frame presp  channel  1 rssi  -50 len  406 cap 1c11 interval 100
+[  117.485101] s31radio: cfg80211: scan 1: frame presp  channel  1 rssi  -50 len  258 cap 1c11 interval 100
+[  117.485171] s31radio: cfg80211: scan 1: frame presp  channel  1 rssi  -50 len  258 cap 1c11 interval 100
+[  117.485241] s31radio: cfg80211: scan 1: frame presp  channel  2 rssi  -44 len  416 cap 1431 interval 100
+[  117.485311] s31radio: cfg80211: scan 1: frame presp  channel  2 rssi  -45 len  358 cap 0431 interval 100
+[  117.485381] s31radio: cfg80211: scan 1: frame presp  channel  2 rssi  -45 len  256 cap 1431 interval 31
+[  117.485453] s31radio: cfg80211: scan 1: frame presp  channel  6 rssi  -31 len  518 cap 1411 interval 100
+[  117.485524] s31radio: cfg80211: scan 1: frame presp  channel  6 rssi  -71 len  354 cap 1411 interval 100
+[  117.485595] s31radio: cfg80211: scan 1: frame presp  channel  6 rssi  -83 len  401 cap 0431 interval 100
+[  117.485665] s31radio: cfg80211: scan 1: frame presp  channel  6 rssi  -70 len  213 cap 1411 interval 100
+[  117.485736] s31radio: cfg80211: scan 1: frame presp  channel  6 rssi  -82 len  247 cap 1411 interval 100
+[  117.485807] s31radio: cfg80211: scan 1: frame presp  channel 10 rssi  -57 len  302 cap 1511 interval 31
+[  117.486598] s31radio: cfg80211: scan 1: frame presp  channel 10 rssi  -58 len  416 cap 1431 interval 100
+[  117.486746] s31radio: cfg80211: scan 1: frame presp  channel 10 rssi  -57 len  358 cap 0431 interval 100
+[  117.486896] s31radio: cfg80211: scan 1: done after 2482 ms (active, channels all): frames 0 beacon 15 presp, kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  117.487020] s31radio: cfg80211: scan 1: records 15 of 15, 15 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+3: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc pfifo_fast state DOWN qlen 1000
+
+==== passive, one channel, directed, connect stub, second request, abort (04-variants) ====
+$ s31scan wlan0 passive
+s31scan: 18 bss
+s31scan: iw exit 0, 2067 lines of iw output, stderr: 
+[  170.243972] s31radio: event WIFI_EVENT id 1, 8 bytes, first word 00000000
+[  170.257198] s31radio: cfg80211: scan 2: done after 5116 ms (passive, channels all): frames 0 beacon 18 presp, kept 18 (0 weaker, 0 dropped, 18 in atomic context), bss from frames 18, malformed 0, ds channel differs 0, no channel 0
+[  170.257607] s31radio: cfg80211: scan 2: records 18 of 18, 18 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36448, kmalloc fallback 0
+$ s31scan wlan0 freq 2437
+s31scan: 18 bss
+s31scan: iw exit 0, 2083 lines of iw output, stderr: 
+[  184.497536] s31radio: event WIFI_EVENT id 1, 8 bytes, first word 00000000
+[  184.514774] s31radio: cfg80211: scan 3: done after 153 ms (active, channels listed): frames 0 beacon 3 presp, kept 3 (0 weaker, 0 dropped, 3 in atomic context), bss from frames 3, malformed 0, ds channel differs 0, no channel 0
+[  184.515489] s31radio: cfg80211: scan 3: records 3 of 3, 3 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36448, kmalloc fallback 0
+$ s31scan wlan0 freq 2412 2462 ssid s31-no-such-network
+s31scan: 18 bss
+s31scan: iw exit 0, 2083 lines of iw output, stderr: 
+[  199.480031] s31radio: event WIFI_EVENT id 1, 8 bytes, first word 00000000
+[  199.487420] s31radio: cfg80211: scan 4: done after 264 ms (directed, channels listed): frames 0 beacon 0 presp, kept 0 (0 weaker, 0 dropped, 0 in atomic context), bss from frames 0, malformed 0, ds channel differs 0, no channel 0
+[  199.487817] s31radio: cfg80211: scan 4: records 0 of 0, 0 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36448, kmalloc fallback 0
+$ iw dev wlan0 connect s31-no-such-network; echo rc=$?
+command failed: Not supported (-95)
+rc=161
+$ iw dev wlan0 disconnect; echo rc=$?
+rc=0
+$ iw dev wlan0 scan trigger; echo rc=$?; iw dev wlan0 scan trigger; echo rc=$?
+rc=0
+command failed: Resource busy (-16)
+rc=240
+[  220.019936] s31radio: event WIFI_EVENT id 1, 8 bytes, first word 00000000
+[  220.032447] s31radio: cfg80211: scan 5: done after 2480 ms (active, channels all): frames 0 beacon 14 presp, kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  220.032853] s31radio: cfg80211: scan 5: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36448, kmalloc fallback 0
+$ iw dev wlan0 scan trigger; echo rc=$?; usleep 600000; iw dev wlan0 scan abort; echo rc=$?
+rc=0
+rc=0
+[  230.197261] s31radio: event WIFI_EVENT id 1, 8 bytes, first word 00000001
+[  230.229150] s31radio: glue: esp_wifi_scan_stop 0 (0x0)
+[  230.243762] s31radio: cfg80211: scan 6: ABORTED after 790 ms (active, channels all): frames 0 beacon 11 presp, kept 11 (0 weaker, 0 dropped, 11 in atomic context), bss from frames 11, malformed 0, ds channel differs 0, no channel 0
+[  230.244236] s31radio: cfg80211: scan 6: records 11 of 11, 11 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36448, kmalloc fallback 0
+$ iw dev wlan0 scan dump | grep -c ^BSS
+
+==== s31stress 20 5 from a fresh boot (10-stress) ====
+Mem:          14164        2544       11100           0         520       10656
+MemFree:           11056 kB
+MemAvailable:      10620 kB
+== snapshot: interface up, before
+[   31.601171] s31radio: stat: sram pool 131072 bytes, used 30240, peak 30288, allocs 36, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   31.714307] s31radio: wifi: WIFI_EVENT_STA_START received
+[   31.715824] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32560, allocs 44, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   31.752468] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32560, allocs 46, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   31.753168] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 0 (ok 0, aborted 0, not started 0), scan pending 0
+[   31.753264] s31radio: cfg80211: stat: frames received 0, held now 0, bss reported from frames 0, synthesised 0, tx dropped 0
+Mem:          14164        2924       10624           4         616       10220
+MemFree:           10604 kB MemAvailable:      10208 kB Slab:               1380 kB SUnreclaim:         1380 kB KernelStack:         344 kB 
+scan A.1: iw exit 0, 14 bss
+scan A.20: iw exit 0, 12 bss
+== snapshot: after 20 scans
+[   89.740407] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1382, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   89.741178] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 20 (ok 20, aborted 0, not started 0), scan pending 0
+[   89.741275] s31radio: cfg80211: stat: frames received 268, held now 0, bss reported from frames 268, synthesised 0, tx dropped 0
+Mem:          14164        3080       10140          12         944        9896
+MemFree:           10140 kB MemAvailable:       9896 kB Slab:               1420 kB SUnreclaim:         1420 kB KernelStack:         344 kB 
+cycle 1: down exit 0
+cycle 1: up exit 0
+cycle 1: scan after up: 13 bss
+[   90.212393] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[   90.288036] s31radio: wifi: WIFI_EVENT_STA_START received
+[   90.288303] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1393, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 2: down while a scan runs
+cycle 2: down exit 0
+cycle 2: up exit 0
+cycle 2: scan after up: 15 bss
+[   94.389958] s31radio: cfg80211: scan 22: ABORTED after 834 ms (active, channels all): frames 5 beacon 5 presp (0 called beacon by the library), kept 10 (0 weaker, 0 dropped, 10 in atomic context), bss from frames 10, malformed 0, ds channel differs 0, no channel 0
+[   94.405559] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[   94.477592] s31radio: wifi: WIFI_EVENT_STA_START received
+[   94.477853] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1518, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 3: down exit 0
+cycle 3: up exit 0
+cycle 3: scan after up: 13 bss
+[   97.746273] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[   97.820017] s31radio: wifi: WIFI_EVENT_STA_START received
+[   97.820279] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1598, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 4: down exit 0
+cycle 4: up exit 0
+cycle 4: scan after up: 15 bss
+[  101.067763] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[  101.140368] s31radio: wifi: WIFI_EVENT_STA_START received
+[  101.140630] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1680, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 5: down exit 0
+cycle 5: up exit 0
+cycle 5: scan after up: 14 bss
+[  104.413502] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[  104.484657] s31radio: wifi: WIFI_EVENT_STA_START received
+[  104.484917] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1761, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+== snapshot: after 5 down/up cycles
+[  107.704223] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1831, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  107.705012] s31radio: cfg80211: stat: wlan0 up, opens 6 stops 5, scans 26 (ok 25, aborted 1, not started 0), scan pending 0
+[  107.705102] s31radio: cfg80211: stat: frames received 348, held now 0, bss reported from frames 348, synthesised 0, tx dropped 0
+Mem:          14164        3036       10168          24         960        9924
+MemFree:           10268 kB MemAvailable:      10024 kB Slab:               1428 kB SUnreclaim:         1428 kB KernelStack:         344 kB 
+scan B.1: iw exit 0, 12 bss
+scan B.20: iw exit 0, 15 bss
+== snapshot: after 20 more scans, end
+[  165.529719] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 3173, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  165.531129] s31radio: cfg80211: stat: wlan0 up, opens 6 stops 5, scans 46 (ok 45, aborted 1, not started 0), scan pending 0
+[  165.531435] s31radio: cfg80211: stat: frames received 623, held now 0, bss reported from frames 623, synthesised 0, tx dropped 0
+Mem:          14164        3016       10188          24         960        9944
+MemFree:           10180 kB MemAvailable:       9936 kB Slab:               1412 kB SUnreclaim:         1412 kB KernelStack:         344 kB 
+s31stress: finished, 258 lines
+Mem:          14164        2928       10268          32         968       10024
+(per-scan driver lines of this run: 45 'done', 2475 to 2484 ms, all with 0 synthesised, 0 malformed)
+
+==== s31stress 60 10 in the same boot, after 48 earlier scans (12-stress-long) ====
+== snapshot: interface up, before
+[  365.808877] s31radio: cfg80211: stat: wlan0 up, opens 7 stops 6, scans 48 (ok 47, aborted 1, not started 0), scan pending 0
+[  365.808971] s31radio: cfg80211: stat: frames received 637, held now 0, bss reported from frames 637, synthesised 14, tx dropped 0
+Mem:          14164        3004       10060          72        1100        9860
+MemFree:           10048 kB MemAvailable:       9852 kB Slab:               1396 kB SUnreclaim:         1396 kB KernelStack:         336 kB 
+== snapshot: after 60 scans
+[  537.600855] s31radio: cfg80211: stat: wlan0 up, opens 7 stops 6, scans 108 (ok 107, aborted 1, not started 0), scan pending 0
+[  537.600948] s31radio: cfg80211: stat: frames received 1458, held now 0, bss reported from frames 1458, synthesised 14, tx dropped 0
+Mem:          14164        3080        9972          84        1112        9776
+MemFree:            9972 kB MemAvailable:       9776 kB Slab:               1408 kB SUnreclaim:         1408 kB KernelStack:         336 kB 
+[  542.210179] s31radio: cfg80211: scan 110: ABORTED after 827 ms (active, channels all): frames 7 beacon 4 presp (0 called beacon by the library), kept 11 (0 weaker, 0 dropped, 11 in atomic context), bss from frames 11, malformed 0, ds channel differs 0, no channel 0
+== snapshot: after 10 down/up cycles
+[  572.033150] s31radio: cfg80211: stat: wlan0 up, opens 17 stops 16, scans 119 (ok 117, aborted 2, not started 0), scan pending 0
+[  572.033240] s31radio: cfg80211: stat: frames received 1607, held now 0, bss reported from frames 1607, synthesised 14, tx dropped 0
+Mem:          14164        3104        9924         108        1136        9728
+MemFree:           10004 kB MemAvailable:       9808 kB Slab:               1396 kB SUnreclaim:         1396 kB KernelStack:         336 kB 
+== snapshot: after 60 more scans, end
+[  743.904592] s31radio: cfg80211: stat: wlan0 up, opens 17 stops 16, scans 179 (ok 177, aborted 2, not started 0), scan pending 0
+[  743.904687] s31radio: cfg80211: stat: frames received 2429, held now 0, bss reported from frames 2429, synthesised 14, tx dropped 0
+Mem:          14164        3164        9836         136        1164        9640
+MemFree:            9836 kB MemAvailable:       9640 kB Slab:               1412 kB SUnreclaim:         1412 kB KernelStack:         336 kB 
+s31stress: finished, 563 lines
+Mem:          14164        2984       10016         136        1164        9820
+ 00:13:28 up 13 min,  load average: 2.71, 2.72, 1.67
+[  365.808196] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36688, allocs 3443, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  537.600193] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36688, allocs 7465, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  743.903915] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36688, allocs 12346, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+==== fresh boot: records only (cfg synth 1), then passive, then plain iw (13-final) ====
+#11 SMP Fri Dec 11 23:25:18 MST 2026
+Mem:          14164        2480       11144           0         540       10712
+Mem:          14164        2648       10936           0         580       10512
+bss  1 freq 2437.0 signal -30.00 cap (0x0011) bi 100 ssid_len 4 src beacon RSN HT seen_ms 16
+bss  2 freq 2417.0 signal -44.00 cap (0x0011) bi 100 ssid_len 6 src beacon RSN HT seen_ms 16
+bss  3 freq 2417.0 signal -45.00 cap (0x0011) bi 100 ssid_len 0 src beacon RSN HT seen_ms 16
+bss  4 freq 2412.0 signal -47.00 cap (0x0011) bi 100 ssid_len 14 src beacon RSN HT seen_ms 16
+bss  5 freq 2412.0 signal -47.00 cap (0x0011) bi 100 ssid_len 0 src beacon RSN HT seen_ms 16
+bss  6 freq 2417.0 signal -47.00 cap (0x0011) bi 100 ssid_len 19 src beacon RSN HT seen_ms 16
+bss  7 freq 2412.0 signal -48.00 cap (0x0011) bi 100 ssid_len 0 src beacon RSN HT seen_ms 16
+bss  8 freq 2457.0 signal -56.00 cap (0x0011) bi 100 ssid_len 9 src beacon RSN HT seen_ms 16
+bss  9 freq 2457.0 signal -58.00 cap (0x0011) bi 100 ssid_len 6 src beacon RSN HT seen_ms 16
+bss 10 freq 2457.0 signal -58.00 cap (0x0011) bi 100 ssid_len 0 src beacon RSN HT seen_ms 16
+bss 11 freq 2437.0 signal -70.00 cap (0x0011) bi 100 ssid_len 5 src beacon RSN HT seen_ms 16
+bss 12 freq 2412.0 signal -74.00 cap (0x0001) bi 100 ssid_len 11 src beacon seen_ms 16
+s31scan: 12 bss
+s31scan: iw exit 0, 455 lines of iw output, stderr: 
+[   40.520193] s31radio: cfg80211: scan 1: done after 2474 ms (active, channels all): frames 0 beacon 0 presp (0 called beacon by the library), kept 0 (0 weaker, 0 dropped, 0 in atomic context), bss from frames 0, malformed 0, ds channel differs 0, no channel 0
+[   40.520595] s31radio: cfg80211: scan 1: records 12 of 12, 0 also seen as frames (rssi differs by at most 0, channel differs 0), 12 synthesised; sram used 32240 peak 35552, kmalloc fallback 0
+	TSF: 0 usec (0d, 00:00:00)
+	freq: 2437.0
+	beacon interval: 100 TUs
+	capability: ESS Privacy (0x0011)
+	signal: -30.00 dBm
+	Supported rates: 1.0* 2.0* 5.5* 11.0* 6.0* 9.0 12.0* 18.0 
+	DS Parameter set: channel 6
+	Extended supported rates: 24.0* 36.0 48.0 54.0 
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK
+		 * Capabilities: 1-PTKSA-RC 1-GTKSA-RC (0x0000)
+	TSF: 0 usec (0d, 00:00:00)
+	freq: 2417.0
+	beacon interval: 100 TUs
+	capability: ESS Privacy (0x0011)
+	signal: -44.00 dBm
+	Supported rates: 1.0* 2.0* 5.5* 11.0* 6.0* 9.0 12.0* 18.0 
+	DS Parameter set: channel 2
+	Extended supported rates: 24.0* 36.0 48.0 54.0 
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK
+		 * Capabilities: 1-PTKSA-RC 1-GTKSA-RC (0x0000)
+bss  1 freq 2437.0 signal -30.00 cap (0x1411) bi 100 ssid_len 4 src beacon RSN HT HE WPS seen_ms 20
+bss  2 freq 2417.0 signal -44.00 cap (0x1431) bi 100 ssid_len 6 src beacon RSN HT HE WPS seen_ms 20
+bss  3 freq 2417.0 signal -44.00 cap (0x0431) bi 100 ssid_len 0 src beacon RSN HT HE seen_ms 20
+bss  4 freq 2412.0 signal -47.00 cap (0x1c11) bi 100 ssid_len 14 src beacon RSN HT HE WPS seen_ms 20
+bss  5 freq 2412.0 signal -47.00 cap (0x1c11) bi 100 ssid_len 0 src beacon RSN HT HE seen_ms 20
+bss  6 freq 2417.0 signal -45.00 cap (0x1431) bi 31 ssid_len 19 src beacon RSN HT WPS seen_ms 20
+bss  7 freq 2412.0 signal -47.00 cap (0x1c11) bi 100 ssid_len 0 src beacon RSN HT HE seen_ms 20
+bss  8 freq 2457.0 signal -58.00 cap (0x1511) bi 31 ssid_len 9 src beacon RSN HT WPS seen_ms 20
+bss  9 freq 2457.0 signal -58.00 cap (0x1431) bi 100 ssid_len 6 src beacon RSN HT HE WPS seen_ms 20
+bss 10 freq 2457.0 signal -58.00 cap (0x0431) bi 100 ssid_len 0 src beacon RSN HT HE seen_ms 20
+bss 11 freq 2437.0 signal -71.00 cap (0x1411) bi 100 ssid_len 5 src beacon RSN HT HE WPS seen_ms 20
+bss 12 freq 2412.0 signal -75.00 cap (0x0001) bi 100 ssid_len 11 src beacon seen_ms 20
+bss 13 freq 2412.0 signal -83.00 cap (0x1411) bi 100 ssid_len 0 src beacon RSN HT HE seen_ms 20
+bss 14 freq 2412.0 signal -83.00 cap (0x0431) bi 100 ssid_len 6 src beacon RSN HT seen_ms 20
+bss 15 freq 2437.0 signal -70.00 cap (0x1411) bi 100 ssid_len 0 src beacon RSN HT HE seen_ms 20
+bss 16 freq 2437.0 signal -84.00 cap (0x0431) bi 100 ssid_len 32 src beacon RSN HT WPS seen_ms 20
+bss 17 freq 2437.0 signal -83.00 cap (0x1411) bi 100 ssid_len 14 src beacon RSN HT WPS seen_ms 20
+bss 18 freq 2462.0 signal -82.00 cap (0x0431) bi 100 ssid_len 0 src beacon RSN HT seen_ms 20
+s31scan: 18 bss
+s31scan: iw exit 0, 2049 lines of iw output, stderr: 
+[   71.677369] s31radio: cfg80211: scan 2: done after 5117 ms (passive, channels all): frames 18 beacon 0 presp (0 called beacon by the library), kept 18 (0 weaker, 0 dropped, 18 in atomic context), bss from frames 18, malformed 0, ds channel differs 0, no channel 0
+[   71.677796] s31radio: cfg80211: scan 2: records 18 of 18, 18 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36320, kmalloc fallback 0
+18
+	freq: 2437.0
+	capability: ESS Privacy ShortSlotTime RadioMeasure (0x1411)
+	signal: -30.00 dBm
+	freq: 2417.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime RadioMeasure (0x1431)
+	signal: -44.00 dBm
+	freq: 2417.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime (0x0431)
+	signal: -46.00 dBm
+	freq: 2412.0
+	capability: ESS Privacy ShortSlotTime APSD RadioMeasure (0x1c11)
+	signal: -47.00 dBm
+	freq: 2412.0
+	capability: ESS Privacy ShortSlotTime APSD RadioMeasure (0x1c11)
+	signal: -46.00 dBm
+	freq: 2417.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime RadioMeasure (0x1431)
+	signal: -45.00 dBm
+	freq: 2412.0
+	capability: ESS Privacy ShortSlotTime APSD RadioMeasure (0x1c11)
+	signal: -47.00 dBm
+	freq: 2457.0
+	capability: ESS Privacy SpectrumMgmt ShortSlotTime RadioMeasure (0x1511)
+	signal: -66.00 dBm
+	freq: 2457.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime RadioMeasure (0x1431)
+	signal: -58.00 dBm
+	freq: 2457.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime (0x0431)
+	signal: -58.00 dBm
+	freq: 2437.0
+	capability: ESS Privacy ShortSlotTime RadioMeasure (0x1411)
+	signal: -71.00 dBm
+	freq: 2412.0
+	capability: ESS (0x0001)
+	signal: -75.00 dBm
+	freq: 2412.0
+	capability: ESS Privacy ShortSlotTime RadioMeasure (0x1411)
+	signal: -83.00 dBm
+	freq: 2412.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime (0x0431)
+	signal: -83.00 dBm
+	freq: 2437.0
+	capability: ESS Privacy ShortSlotTime RadioMeasure (0x1411)
+	signal: -72.00 dBm
+	freq: 2437.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime (0x0431)
+	signal: -82.00 dBm
+	freq: 2437.0
+	capability: ESS Privacy ShortSlotTime RadioMeasure (0x1411)
+	signal: -83.00 dBm
+	freq: 2462.0
+	capability: ESS Privacy ShortPreamble ShortSlotTime (0x0431)
+	signal: -80.00 dBm
+Mem:          14164        2812       10284          68        1068       10076
+   35 root     [s31r/timer]
+   36 root     [s31r/cfg]
+   45 root     [s31r/wifi]
+[   90.972640] s31radio: cfg80211: scan 3: done after 2479 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[   90.973068] s31radio: cfg80211: scan 3: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36320, kmalloc fallback 0
+[   98.872966] s31radio: cfg80211: scan 4: done after 2477 ms (active, channels all): frames 10 beacon 5 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[   98.873395] s31radio: cfg80211: scan 4: records 15 of 15, 15 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36320, kmalloc fallback 0

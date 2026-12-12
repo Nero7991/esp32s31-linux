@@ -34,7 +34,11 @@ question. Until it is settled, publish source and fetch scripts only.
    `esp_wifi_start` and a station scan run from kernel threads and list 8 to 10 access points,
    see `stage2-wifi-init-scan.md`.** Not done: a same-hour comparison with ESP-IDF, deinit,
    power save, anything that transmits beyond a scan.
-3. cfg80211 scan (`iw dev wlan0 scan`).
+3. cfg80211 scan (`iw dev wlan0 scan`). **Done 2026-12-12: `wlan0` on a fullmac wiphy,
+   `ip link set wlan0 up/down` starts and stops the library, `iw dev wlan0 scan` lists 12 to 18
+   BSS with the real beacon and probe response elements, see `stage3-cfg80211-scan.md`.**
+   Not done: connect (returns -EOPNOTSUPP), data path, anything about regulatory beyond
+   declaring channels 1 to 11 at 20 dBm.
 4. Connect to an open AP, data path.
 5. WPA2-PSK.
 6. Bluetooth controller with HCI.
@@ -76,6 +80,20 @@ reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to 
 of the differences matter is not determined.
 
 Still to record for stage 0: BLE advertising, and PHY/analog (regi2c) state if stage 1 needs it.
+
+## Working with the stage 3 code
+
+- Kernel: `drivers/platform/espressif/esp32s31-radio-cfg80211.c` (wiphy, `wlan0`, scan through
+  a command thread on the radio CPU). `CONFIG_CFG80211` and friends are in
+  `tools/radio-payload/kernel.config`.
+- Rootfs: `iw` and the helpers in `board/radio/rootfs_overlay/usr/bin` (`s31scan`: scan
+  summary without network names; `s31p`: paced print with addresses blanked; `s31stress`:
+  scan and down/up loop with memory snapshots).
+- `ip link set wlan0 up`, `iw dev wlan0 scan [passive] [freq ...] [flush]`,
+  `ip link set wlan0 down`. `/proc/s31radio` still works; while `wlan0` is up it only takes
+  `wifi scan`, `wifi stat`, `cfg synth 0|1`, `cfg verbose 0|1`.
+- A write to `/proc/s31radio` pins the writing shell to CPU 0 for good; keep that in mind
+  when a test depends on where the shell runs.
 
 ## Working with the stage 2 code
 

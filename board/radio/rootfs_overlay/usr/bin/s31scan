@@ -1,0 +1,40 @@
+#!/bin/sh
+# Scan with iw and print one line per BSS without network names or addresses.
+# The USB console corrupts large bursts, so the complete iw output goes to a
+# file and the summary is printed slowly.
+#
+# Usage: s31scan [interface] [extra "iw scan" arguments, e.g. passive]
+#   s31scan -r [file]    print the stored raw output slowly (it contains names)
+RAW=/tmp/s31scan.txt
+if [ "$1" = "-r" ]; then
+	while IFS= read -r l; do echo "$l"; usleep 20000; done < "${2:-$RAW}"
+	exit 0
+fi
+IF="${1:-wlan0}"
+[ $# -gt 0 ] && shift
+iw dev "$IF" scan "$@" > "$RAW" 2> /tmp/s31scan.err
+rc=$?
+awk '
+function out() {
+	if (!n) return
+	printf "bss %2d freq %s signal %s cap %s bi %s ssid_len %d src %s%s%s%s%s%s seen_ms %s\n",
+		n, freq, sig, cap, bi, slen, src, rsn, wpa, ht, he, wps, seen
+}
+/^BSS / { out(); n++; freq = sig = cap = bi = seen = "?"; slen = 0; src = "beacon";
+	  rsn = wpa = ht = he = wps = "" }
+/^\tfreq:/ { freq = $2 }
+/^\tsignal:/ { sig = $2 }
+/^\tcapability:/ { cap = $NF }
+/^\tbeacon interval:/ { bi = $3 }
+/^\tlast seen:/ { seen = $3 }
+/^\tSSID:/ { s = $0; sub(/^\tSSID: ?/, "", s); slen = length(s) }
+/from Probe Response/ { src = "presp" }
+/^\tRSN:/ { rsn = " RSN" }
+/^\tWPA:/ { wpa = " WPA" }
+/^\tHT capabilities:/ { ht = " HT" }
+/^\tHE capabilities:/ { he = " HE" }
+/^\tWPS:/ { wps = " WPS" }
+END { out(); printf "s31scan: %d bss\n", n }
+' "$RAW" | while IFS= read -r l; do echo "$l"; usleep 20000; done
+echo "s31scan: iw exit $rc, $(wc -l < "$RAW") lines of iw output, stderr: $(head -c 200 /tmp/s31scan.err)"
+exit $rc

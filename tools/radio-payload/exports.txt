@@ -5,6 +5,13 @@ s31w_start
 s31w_stop
 s31w_scan
 s31w_scan_get
+s31w_efuse_mac
+s31w_get_mac
+s31w_get_country
+s31w_scan_begin
+s31w_scan_stop
+s31w_scan_end
+s31w_scan_records
 s31w_phy_enable
 s31w_phy_disable
 s31r_payload_data_start

@@ -5,10 +5,14 @@
 # 0x500000..0xC00000, 7 MiB; rootfs at 0xC00000, 4 MiB window), which leaves room for the
 # radio libraries in the XIP kernel. The hello-python layout only has a 4 MiB kernel slot.
 # $(TOPDIR) is src/buildroot.
-BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/esp32s31/rootfs_overlay $(TOPDIR)/../../board/usb-console-base/rootfs_overlay"
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/esp32s31/rootfs_overlay $(TOPDIR)/../../board/usb-console-base/rootfs_overlay $(TOPDIR)/../../board/radio/rootfs_overlay"
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/esp32s31/linux-xip-cramfs.fragment $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1.config $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1-test-generic.config $(TOPDIR)/../../board/usb-console/linux.fragment"
 BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://github.com/Nero7991/linux.git"
 BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="0f36d6c5dbab2c34d1d4c0cd1408ea465f1e2a28"
 BR2_TARGET_UBOOT_CUSTOM_REPO_URL="https://github.com/Nero7991/u-boot.git"
 BR2_TARGET_UBOOT_CUSTOM_REPO_VERSION="0144404e660e4e889dc3cde90be12c24686c1c7a"
 BR2_TARGET_OPENSBI_CUSTOM_REPO_VERSION="0a3ea693ca2c36ffba623650bf09b065db797218"
+# Radio stage 3: iw (and libnl) for the cfg80211 interface, and the s31scan helper from
+# board/radio/rootfs_overlay. The kernel side (CFG80211 and the driver option) is in
+# tools/radio-payload/kernel.config, applied by tools/radio-payload/sync-kernel.sh.
+BR2_PACKAGE_IW=y

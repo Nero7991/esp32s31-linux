@@ -1,0 +1,56 @@
+#!/bin/sh
+# Leak and crash check for the cfg80211 scan path: scans, then link down/up
+# cycles (one of them with a scan in flight), then scans again, with memory
+# snapshots in between. Everything goes to a file that is printed slowly at
+# the end; network names and addresses never leave the board.
+#
+# Usage: s31stress [scans per round, default 20] [down/up cycles, default 5]
+N="${1:-20}"
+C="${2:-5}"
+IF=wlan0
+OUT=/tmp/s31stress.txt
+KEEP='cfg80211: \(scan\|stat\|open\|command\)\|stat: sram\|stat: task\|returned\|WIFI_EVENT_STA\|PAYLOAD\|WARN\|BUG\|Oops\|rcu\|exhausted\|bad header'
+: > "$OUT"
+klog() { dmesg -c | grep "$KEEP" >> "$OUT"; }
+snap() {
+	echo "== snapshot: $1" >> "$OUT"
+	echo "wifi stat" > /proc/s31radio
+	klog
+	free | sed -n 2p >> "$OUT"
+	grep 'MemFree\|MemAvailable\|^Slab\|SUnreclaim\|KernelStack' /proc/meminfo | tr '\n' ' ' >> "$OUT"
+	echo >> "$OUT"
+}
+scans() {
+	i=1
+	while [ "$i" -le "$N" ]; do
+		n="$(iw dev $IF scan flush 2>> "$OUT" | grep -c '^BSS')"
+		echo "scan $1.$i: iw exit $?, $n bss" >> "$OUT"
+		i=$((i + 1))
+	done
+	klog
+}
+dmesg -n 1
+dmesg -c > /dev/null
+ip link set $IF up || { echo "cannot bring $IF up"; exit 1; }
+snap "interface up, before"
+scans A
+snap "after $N scans"
+i=1
+while [ "$i" -le "$C" ]; do
+	if [ "$i" = 2 ]; then
+		iw dev $IF scan trigger >> "$OUT" 2>&1
+		usleep 700000
+		echo "cycle $i: down while a scan runs" >> "$OUT"
+	fi
+	ip link set $IF down; echo "cycle $i: down exit $?" >> "$OUT"
+	ip link set $IF up; echo "cycle $i: up exit $?" >> "$OUT"
+	n="$(iw dev $IF scan flush 2>> "$OUT" | grep -c '^BSS')"
+	echo "cycle $i: scan after up: $n bss" >> "$OUT"
+	klog
+	i=$((i + 1))
+done
+snap "after $C down/up cycles"
+scans B
+snap "after $N more scans, end"
+while IFS= read -r l; do echo "$l"; usleep 20000; done < "$OUT"
+echo "s31stress: finished, $(wc -l < "$OUT") lines"

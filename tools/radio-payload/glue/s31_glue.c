@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
- * ESP32-S31 radio payload glue for Linux, stage 2.
+ * ESP32-S31 radio payload glue for Linux, stages 2 and 3.
  *
  * Sits between Espressif's Wi-Fi libraries (libnet80211, libpp, libcore,
  * libcoexist, libphy and the mask ROM) plus a few unmodified ESP-IDF sources
@@ -18,6 +18,10 @@
  *     as stubs or thin wrappers;
  *   - the entry points the kernel calls (s31w_*), which follow the sequence
  *     of esp_wifi_init() in components/esp_wifi/src/wifi_init.c.
+ *
+ * Stage 3 adds what the cfg80211 driver needs for scanning: a scan that
+ * returns at once, beacons and probe responses handed to the kernel, complete
+ * scan records, station address and regulatory state.
  *
  * Nothing here transmits on its own: no soft AP, no connect.
  */
@@ -307,6 +311,24 @@ static int wpa_parse_ie_scan_w(const uint8_t *ie, size_t len, void *data)
 	return r;
 }
 
+/*
+ * Beacons and probe responses, while a cfg80211 scan runs (stage 3). The
+ * library calls this for the management subtypes registered with
+ * esp_wifi_register_mgmt_frame_internal(); "frame" starts at the fixed fields
+ * of the frame body (timestamp, beacon interval, capability) and is followed
+ * by the information elements. Same use as esp-hosted-ng's firmware
+ * (esp_hosted_ng/esp/esp_driver/network_adapter/main/cmd.c, sta_rx_probe).
+ */
+static int sta_rx_mgmt_w(uint8_t type, uint8_t *frame, size_t len, uint8_t *sender,
+			 int8_t rssi, uint8_t channel, uint64_t tsf)
+{
+	if (!frame || !sender)
+		return -1;
+	s31k_scan_frame(type, frame, len, sender, rssi, channel,
+			(uint32_t)tsf, (uint32_t)(tsf >> 32));
+	return 0;
+}
+
 static struct s31_wpa_funcs s_wpa_cb = {
 	.wpa_sta_init = wpa_true,
 	.wpa_sta_deinit = wpa_true,
@@ -329,7 +351,7 @@ static struct s31_wpa_funcs s_wpa_cb = {
 	.wpa3_build_sae_msg = (void *)wpa_null,
 	.wpa3_parse_sae_msg = (void *)wpa_fail,
 	.wpa3_hostap_handle_auth = (void *)wpa_fail,
-	.wpa_sta_rx_mgmt = (void *)wpa_fail,
+	.wpa_sta_rx_mgmt = sta_rx_mgmt_w,
 	.wpa_config_done = wpa_void,
 	.owe_build_dhie = (void *)wpa_null,
 	.owe_process_assoc_resp = (void *)wpa_fail,
@@ -880,4 +902,162 @@ int s31w_phy_disable(void)
 {
 	esp_phy_disable(PHY_MODEM_WIFI);
 	return 0;
+}
+
+/* ------------------------------------------- stage 3: cfg80211 entry points */
+
+int esp_wifi_register_mgmt_frame_internal(uint32_t type, uint32_t subtype);
+
+#define STYPE_PROBE_RESP	5
+#define STYPE_BEACON		8
+
+/* Station address as the library would read it, from eFuse. No Wi-Fi init needed. */
+int s31w_efuse_mac(uint8_t *mac)
+{
+	return esp_efuse_mac_get_default(mac);
+}
+
+/* Station address the started library uses. */
+int s31w_get_mac(uint8_t *mac)
+{
+	return esp_wifi_get_mac(WIFI_IF_STA, mac);
+}
+
+/* Regulatory state of the library: out[0..1] code, start channel, count, power, policy. */
+int s31w_get_country(uint8_t *out)
+{
+	wifi_country_t c;
+	int r;
+
+	memset(&c, 0, sizeof(c));
+	r = esp_wifi_get_country(&c);
+	out[0] = c.cc[0];
+	out[1] = c.cc[1];
+	out[2] = c.schan;
+	out[3] = c.nchan;
+	out[4] = (uint8_t)c.max_tx_power;
+	out[5] = c.policy;
+	return r;
+}
+
+/* Layout shared with the kernel driver (esp32s31-radio.h). */
+struct s31w_scan_req {
+	uint8_t ssid[33];	/* NUL terminated; empty: wildcard */
+	uint8_t passive;
+	uint8_t frames;		/* deliver beacons and probe responses to s31k_scan_frame */
+	uint8_t pad;
+	uint32_t chan_bitmap;	/* bit n: channel n (1..14); 0: every allowed channel */
+};
+
+/*
+ * Start a scan and return; WIFI_EVENT_SCAN_DONE follows. The caller must
+ * finish with s31w_scan_end() and s31w_scan_records() (which frees the
+ * library's result list) whether the scan completed or was stopped.
+ */
+int s31w_scan_begin(const struct s31w_scan_req *req)
+{
+	static uint8_t ssid[33];
+	wifi_scan_config_t cfg;
+	int r;
+
+	memset(&cfg, 0, sizeof(cfg));
+	if (req->ssid[0]) {
+		memcpy(ssid, req->ssid, sizeof(ssid));
+		ssid[32] = 0;
+		cfg.ssid = ssid;
+	}
+	cfg.show_hidden = true;
+	cfg.scan_type = req->passive ? WIFI_SCAN_TYPE_PASSIVE : WIFI_SCAN_TYPE_ACTIVE;
+	cfg.channel_bitmap.ghz_2_channels = req->chan_bitmap & 0x7ffe;
+	if (req->frames) {
+		r = esp_wifi_register_mgmt_frame_internal((1u << STYPE_BEACON) | (1u << STYPE_PROBE_RESP), 0);
+		if (r != ESP_OK)
+			GLOG("esp_wifi_register_mgmt_frame_internal %d (0x%x)", r, r);
+	}
+	r = esp_wifi_scan_start(&cfg, false);
+	if (r != ESP_OK) {
+		GLOG("esp_wifi_scan_start %d (0x%x)", r, r);
+		if (req->frames)
+			esp_wifi_register_mgmt_frame_internal(0, 0);
+	}
+	return r;
+}
+
+int s31w_scan_stop(void)
+{
+	int r = esp_wifi_scan_stop();
+
+	GLOG("esp_wifi_scan_stop %d (0x%x)", r, r);
+	return r;
+}
+
+int s31w_scan_end(void)
+{
+	return esp_wifi_register_mgmt_frame_internal(0, 0);
+}
+
+/* A scan record with what the kernel needs to describe a BSS to cfg80211. */
+struct s31w_rec {
+	uint8_t bssid[6];
+	uint8_t ssid[32];
+	uint8_t ssid_len;
+	uint8_t channel;
+	uint8_t second;		/* 0 none, 1 above, 2 below */
+	int8_t rssi;
+	uint8_t authmode;
+	uint8_t pairwise;
+	uint8_t group;
+	uint8_t phy;		/* bit 0 11b, 1 11g, 2 11n, 3 11ax, 4 WPS */
+};
+
+/*
+ * Copy up to max records and free the library's list. Returns the number
+ * copied, or a negative esp_err_t; *total is the number the library held.
+ */
+int s31w_scan_records(struct s31w_rec *out, int max, int *total)
+{
+	uint16_t n = 0, i;
+	wifi_ap_record_t *rec;
+	int r;
+
+	*total = 0;
+	r = esp_wifi_scan_get_ap_num(&n);
+	if (r != ESP_OK) {
+		esp_wifi_clear_ap_list();
+		return -r;
+	}
+	*total = n;
+	if (n > max)
+		n = max;
+	if (!n) {
+		esp_wifi_clear_ap_list();
+		return 0;
+	}
+	rec = s31k_zalloc(n * sizeof(*rec), 0);
+	if (!rec) {
+		esp_wifi_clear_ap_list();
+		return -ESP_ERR_NO_MEM;
+	}
+	r = esp_wifi_scan_get_ap_records(&n, rec);
+	esp_wifi_clear_ap_list();
+	if (r != ESP_OK) {
+		s31k_free(rec);
+		return -r;
+	}
+	for (i = 0; i < n; i++) {
+		memset(&out[i], 0, sizeof(out[i]));
+		memcpy(out[i].bssid, rec[i].bssid, 6);
+		out[i].ssid_len = strnlen((const char *)rec[i].ssid, 32);
+		memcpy(out[i].ssid, rec[i].ssid, out[i].ssid_len);
+		out[i].channel = rec[i].primary;
+		out[i].second = rec[i].second;
+		out[i].rssi = rec[i].rssi;
+		out[i].authmode = rec[i].authmode;
+		out[i].pairwise = rec[i].pairwise_cipher;
+		out[i].group = rec[i].group_cipher;
+		out[i].phy = rec[i].phy_11b | rec[i].phy_11g << 1 | rec[i].phy_11n << 2 |
+			     rec[i].phy_11ax << 3 | rec[i].wps << 4;
+	}
+	s31k_free(rec);
+	return n;
 }
