@@ -64,8 +64,10 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Open questions
 
-- The USB console receive path drops bytes under sustained input (seen pushing a file as
-  base64). Not investigated.
+- The USB console driver is unreliable under load in both directions: it drops received bytes
+  under sustained input, and large output bursts come out with duplicated and merged
+  characters (seen dumping 440 lines from /proc). Pace output (`usleep` per line) and
+  capture twice until it is fixed. Not investigated.
 - GPIO numbers for the Zero's LED, buttons, SD and UART0 pins (need the schematic).
 - Console behaviour with no USB host reading (the driver drops output after a 50 ms stall;
   untested).

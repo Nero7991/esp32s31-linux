@@ -48,6 +48,25 @@ ESP-IDF master `2ef4b3a9` installed separately from the older trees (`install.sh
 - IDF heap at start: 372 KiB + 16 KiB of internal RAM, 31 KiB RTC RAM.
 - Log (network names and addresses redacted): `docs/logs/2026-12-11_idf-wifi-scan-stage0.txt`.
 
-Still to record for stage 0: BLE advertising, the interrupt sources IDF allocates
-(`esp_intr_dump`), heap high-water marks, and a dump of the modem clock and power registers
-after `esp_wifi_start()` as reference values for stage 1.
+### Reference capture (`tools/idf-radio-ref`)
+
+An ESP-IDF app that dumps HP_SYS_CLKRST, HP_ALIVE_SYS, LP_AON_CLKRST, PMU, MODEM_SYSCON,
+MODEM_LPCON and the core 0 interrupt matrix at boot, after `esp_wifi_init()`, after
+`esp_wifi_start()` and after a scan. Output: `ref/idf-2ef4b3a9-wifi-regs.txt`.
+
+- In those blocks Wi-Fi bring-up changes only five registers: `modem_lpcon+0x20`
+  (0 to `0x66660000`), `modem_syscon+0x0c` (0 to `0x64646400`), `modem_syscon+0x14`
+  (0 to `0x0038e7ff`), `modem_syscon+0x18` (0 to `0x10003800`), `pmu+0x208`
+  (`0xc0000000` to `0x80000000`). PHY registers themselves were not dumped.
+- Wi-Fi allocates interrupt sources 120 and 122 only (both mapped to CPU line 17).
+- `esp_wifi_init()` 56 ms, `esp_wifi_start()` 193 ms. Internal heap used: about 49 KB at
+  init, 52 KB after start, 55 KB peak during a scan.
+
+The same blocks read under our Linux (`/proc/s31regs` on the debug kernel,
+`ref/linux-0f36d6c5-boot-regs.txt`) differ from ESP-IDF's boot state in 89 registers outside the interrupt matrix
+(`ref/diff-linux-vs-idf-boot.txt`): most of the PMU block (ESP-IDF runs its PMU init, our SPL
+does not), the modem low-power clock control, and several HP clock gates. **Stage 1 has to
+reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to work.** Which
+of the differences matter is not determined.
+
+Still to record for stage 0: BLE advertising, and PHY/analog (regi2c) state if stage 1 needs it.
