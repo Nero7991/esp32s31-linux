@@ -1,0 +1,7 @@
+# Buildroot config fragment: hello-python image with the console also on
+# USB Serial/JTAG. Applied on top of
+# espressif_esp32s31_function_core_board_nor_hello_python_defconfig by
+# scripts/build.sh when BR_FRAGMENT points here. $(TOPDIR) is src/buildroot.
+BR2_GLOBAL_PATCH_DIR="$(TOPDIR)/../../patches"
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/esp32s31/rootfs_overlay $(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/common/rootfs_overlay_example $(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/esp32s31/rootfs_overlay_example $(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/examples/hello-python/rootfs_overlay $(TOPDIR)/../../board/usb-console/rootfs_overlay"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/esp32s31/linux-xip-cramfs.fragment $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1.config $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1-test-generic.config $(TOPDIR)/../../board/usb-console/linux.fragment"

@@ -1,0 +1,10 @@
+# Example-image inittab from esp-buildroot-external, plus a shell on the
+# USB Serial/JTAG port (ttyGS1) so the board is usable without a UART bridge.
+::sysinit:/bin/mount -a
+::sysinit:/usr/libexec/esp-example-target-setup
+::sysinit:/etc/init.d/S99esp-example start
+console::respawn:/usr/libexec/esp-example-console
+ttyGS1::respawn:/sbin/getty -n -l /bin/sh 115200 ttyGS1 vt100
+::ctrlaltdel:/sbin/reboot
+::shutdown:/etc/init.d/S99esp-example stop
+::shutdown:/bin/umount -a -r

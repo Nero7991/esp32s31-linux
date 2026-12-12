@@ -1,0 +1,31 @@
+
+[host    0.00s] port opened
+
+~ # 
+[host    1.01s] sent b'uname -a; tty; cat /proc/consoles; free; grep -E "acm|uart" /proc/interrupts; grep -c processor /proc/cpuinfo; uptime; dmesg | grep -E "Memory:|Machine|Brought|Linux version|flash-|DRAM|CPU|MHz|Hz"\n'
+uname -a; tty; cat /proc/consoles; free; grep -E "acm|uart" /proc/interrupts
+; grep -c processor /proc/cpuinfo; uptime; dmesg | grep -E "Memory:|Machine|Brou
+ght|Linux version|flash-|DRAM|CPU|MHz|Hz"
+Linux esp32s31 6.18.0 #1 SMP Fri Dec 11 17:47:28 MST 2026 riscv32 GNU/Linux
+/dev/ttyGS1
+ttyGS1               -W- (EC     )  250:1
+ttyS0                -W- (E   p  )  251:0
+              total        used        free      shared  buff/cache   available
+Mem:          14396        2740        7852           0        3804       10228
+Swap:             0           0           0
+ 14:          0          0 esp-intmtx   9 Level     esp32-uart
+ 15:         14          0 esp-intmtx   2 Level     esp32s3-acm
+2
+ 00:00:55 up 0 min,  load average: 0.43, 0.12, 0.04
+[    0.000000] Linux version 6.18.0 (builder@host) (riscv64-esp-linux-musl-gcc (esp-linux-14.1.1_20260922) 14.1.1 20240710, GNU ld (esp-linux-14.1.1_20260922) 2.42.0.20240618) #1 SMP Fri Dec 11 17:47:28 MST 2026
+[    0.000000] Machine model: Espressif ESP32-S31-Function-CoreBoard-1
+[    0.000000] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] irq_esp_ipi: IPIs on the CPU_FROM_CPU doorbells, irq 1
+[    0.000062] sched_clock: 52 bits at 16MHz, resolution 62ns, wraps every 2199023255531ns
+[    0.007845] esp32s31-systimer: 16000000 Hz clocksource+clockevent, irq 11
+[    0.257641] smp: Bringing up secondary CPUs ...
+[    0.340988] smp: Brought up 1 node, 2 CPUs
+[    0.357471] Memory: 13964K/16384K available (2809K kernel code, 144K rwdata, 440K rodata, 144K init, 107K bss, 2012K reserved, 0K cma-reserved)
+[    7.047398] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 26
+~ # 
+[host   14.00s] capture ended

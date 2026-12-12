@@ -1,0 +1,53 @@
+
+[host    0.00s] port opened
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0x17 (CHIP_USB_UART_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f063dcc
+SPI mode:DIO, clock div:1
+load:0x2f040000,len:0x9444
+entry 0x2f040000
+[    3.561311] printk: legacy console [ttyGS1] enabled
+[    3.568534] printk: legacy bootconsole [sbi0] disabled
+[    3.737327] physmap-flash 40800000.flash: physmap platform flash device: [mem 0x40800000-0x40ffffff]
+[    4.016821] Synopsys Designware Multimedia Card Interface Driver
+[    4.058370] NET: Registered PF_PACKET protocol family
+[    4.949010] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    5.268834] dwmac-esp32s31 20350000.ethernet: IRQ eth_wake_irq not found
+[    5.277682] dwmac-esp32s31 20350000.ethernet: IRQ eth_lpi not found
+[    5.284797] dwmac-esp32s31 20350000.ethernet: IRQ sfty not found
+[    5.316251] dwmac-esp32s31 20350000.ethernet: Ethernet MAC xx:xx:xx:xx:xx:xx (eFuse factory xx:xx:xx:xx:xx:xx)
+[    5.384492] dwmac-esp32s31 20350000.ethernet: User ID: 0x10, Synopsys ID: 0x37
+[    5.392281] dwmac-esp32s31 20350000.ethernet: 	DWMAC1000
+[    5.397025] dwmac-esp32s31 20350000.ethernet: DMA HW capability register supported
+[    5.401194] dwmac-esp32s31 20350000.ethernet: RX Checksum Offload Engine supported
+[    5.408162] dwmac-esp32s31 20350000.ethernet: COE Type 2
+[    5.412961] dwmac-esp32s31 20350000.ethernet: Wake-Up On Lan supported
+[    5.425887] dwmac-esp32s31 20350000.ethernet: Enhanced/Alternate descriptors
+[    5.430510] dwmac-esp32s31 20350000.ethernet: Enabled extended descriptors
+[    5.437660] dwmac-esp32s31 20350000.ethernet: Ring mode enabled
+[    5.441351] dwmac-esp32s31 20350000.ethernet: Enable RX Mitigation via HW Watchdog Timer
+[    6.568987] dwc2 20300000.usb: DWC OTG Controller
+[    6.580555] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    6.589909] dwc2 20300000.usb: irq 24, io mem 0x20300000
+[    6.782157] hub 1-0:1.0: USB hub found
+[    6.794083] hub 1-0:1.0: 1 port detected
+[    6.992869] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 26
+[    7.053891] clk: Disabling unused clocks
+[    7.081409] check access for rdinit=/init failed: -2, ignoring
+[    7.118221] cramfs: checking physical address 0x40800000 for linear cramfs image
+[    7.129367] cramfs: linear cramfs image on mtd:rootfs appears to be 7092 KB in size
+[    7.152366] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    7.174024] devtmpfs: mounted
+[    7.200188] Freeing unused kernel image (initmem) memory: 24K
+[    7.208041] This architecture does not have kernel memory protection.
+[    7.213822] Run /sbin/init as init process
+Starting ESP Linux example: hello-python
+[   14.454757] random: crng init done
+
+[host   20.02s] sent b'uname -a; tty; cat /proc/consoles; free\n'
+uname -a; tty; cat /proc/consoles; free
+Hello, ESP Linux! This is Python 3.12.9 on riscv32
+
+~ # 
+[host   40.04s] capture ended

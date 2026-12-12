@@ -29,7 +29,17 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   2 CPUs and 13964K/16384K memory. Log: `docs/logs/2026-12-11_emu-hello-python.txt`.
 - Factory flash backed up and verified against the chip. The factory firmware is an ESP-IDF
   `board_test` app.
-- Not flashed yet.
+- **Linux boots on the real S31 with the console on USB Serial/JTAG** (`ttyGS1`), no UART
+  bridge needed. Built with `BR_FRAGMENT=configs/hello-python-usb-console.fragment`
+  (patches in `patches/linux` and `patches/uboot`, overlay in `board/usb-console`). Shell
+  input and output both work; 2 CPUs, 13964K/16384K memory, machine model
+  Function-CoreBoard-1 device tree. Logs: `docs/logs/2026-12-11_hw-*.txt`. Bring-up traps
+  are in `docs/debugging/2026-12-11_usb-console-bringup.md`.
+- SPL, OpenSBI and U-Boot still print on UART0 only, so nothing is visible over USB between
+  the ROM banner and the kernel's `console [ttyGS1] enabled` line (about 3.5 s of kernel time).
+- The image uses 16 MB of the board's 32 MB flash and 16 MB of its 32 MB PSRAM.
+- Images kept in `out/images/`: `s31_hello_python_stock.bin`, `s31_hello_python_usb_console.bin`.
+  The stock image has not been flashed.
 
 ## Plan
 
@@ -48,13 +58,14 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Open questions
 
-- Console: the images put the shell on `ttyS0` (UART0) at 115200, not on USB Serial/JTAG. We
-  have no UART bridge yet. Either wire one to UART0 or move the console to USB Serial/JTAG.
-  The kernel tree has `drivers/tty/serial/esp32_acm.c` (`esp,esp32s3-acm`, device `ttyGS`),
-  but it is not enabled in the config, has no DT node on the S31, and the S31 pinctrl driver
-  clears the USB pad enable. U-Boot and SPL output would stay on UART0 either way.
-- Whether the user's S31 board is a Function-CoreBoard-1 or a Korvo-1 (both have defconfigs),
-  and its flash and PSRAM sizes.
+- Boot is slower than the article: the Python greeting appears roughly 20 s after reset
+  (article: 8.5 s to prompt), and the kernel log jumps from 0.36 s to 3.53 s before the USB
+  console is enabled. Not investigated.
+- Whether Ethernet works on this board (not cabled yet).
+- Using the full 32 MB flash and PSRAM.
+- Early boot output (SPL, OpenSBI, U-Boot) over USB.
+- Whether the user's S31 board is a Function-CoreBoard-1 or a Korvo-1. The CoreBoard-1 image
+  boots on it, which does not prove the model; check the silkscreen.
 
 Answered: esptool 5.7.0 has S31 support. The standard images are
 `espressif_esp32s31_function_core_board_1_defconfig` (and `_1_xip_nor`, `_nonxip`,

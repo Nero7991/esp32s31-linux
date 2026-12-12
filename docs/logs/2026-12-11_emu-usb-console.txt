@@ -1,0 +1,73 @@
+
+    ╻ ╻ ╻ ╻
+   ┏┻━┻━┻━┻┓    ┏━╸┏━┓┏━┓   ┏━╸┏┳┓╻ ╻
+  ━┫       ┣━   ┣╸ ┗━┓┣━┛╺━╸┣╸ ┃┃┃┃ ┃
+  ━┫ ESP32 ┣━   ┗━╸┗━┛╹     ┗━╸╹ ╹┗━┛
+  ━┫       ┣━
+   ┗┳━┳━┳━┳┛    ESP32 series emulator · v1.5.0
+    ╹ ╹ ╹ ╹     https://github.com/espressif/esp-emulator
+
+[INFO  cli::run] Loaded firmware: 16699392 bytes
+[INFO  machine] WiFi SoftAP: WPA2/WPA3 transition enabled (PWE Both) for SSID 'myssid'
+[INFO  host::net_user] user-net: DNS forwarder upstream [127.0.0.53:53], restrict=false
+[INFO  host::net_user] user-net: backend ready (192.168.4.0/24 (gateway 192.168.4.1, firmware 192.168.4.2), 0 hostfwd rules)
+[INFO  cli::run] Network backend: user-mode (smoltcp NAT, 192.168.4.0/24 (gateway 192.168.4.1, firmware 192.168.4.2); the gateway is host loopback)
+[WARN  cli::run] the emulator's network defaults to 192.168.4.0/24, the subnet ESP-IDF gives a firmware's own soft AP; a future release changes the default to 10.0.2.0/24. Add net=192.168.4.0/24 to --net to keep it, or net=10.0.2.0/24 to switch now
+[INFO  cli::run] Loaded ROM ELF: <embedded esp32s31> (521752 bytes)
+[INFO  cli::run] Booting from real ROM reset vector (use --skip-rom to bypass)
+[INFO  machine] ROM ELF: 4045 symbols loaded
+[INFO  machine] ROM ELF loaded, 22 functions patched for interception
+[INFO  machine] PSRAM configured as 16384 KB
+[INFO  cli::run] Console forced to UsbJtag
+[INFO  machine] CPU reset at ROM entry: PC=0x2F800000, SP=0x2F07C600
+[INFO  cli::run] UART bridged to TCP 127.0.0.1:5599; stdin disconnected
+[INFO  cli::run] Starting emulation (chip=esp32s31, batch_size=50000)
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0x1 (POWERON),boot:0x12 (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x2f040000,len:0x9444
+entry 0x2f040000
+[    0.364508] printk: legacy console [ttyGS1] enabled
+[    0.365204] printk: legacy bootconsole [sbi0] disabled
+[    0.377292] physmap-flash 40800000.flash: physmap platform flash device: [mem 0x40800000-0x40ffffff]
+[    0.411018] Synopsys Designware Multimedia Card Interface Driver
+[    0.417468] NET: Registered PF_PACKET protocol family
+[    0.498119] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    0.521324] dwmac-esp32s31 20350000.ethernet: IRQ eth_wake_irq not found
+[    0.522190] dwmac-esp32s31 20350000.ethernet: IRQ eth_lpi not found
+[    0.522891] dwmac-esp32s31 20350000.ethernet: IRQ sfty not found
+[    0.525756] dwmac-esp32s31 20350000.ethernet: Ethernet MAC 26:0a:c4:00:00:02 (eFuse factory 24:0a:c4:00:00:01)
+[    0.528716] dwmac-esp32s31 20350000.ethernet: User ID: 0x10, Synopsys ID: 0x37
+[    0.529491] dwmac-esp32s31 20350000.ethernet: 	DWMAC1000
+[    0.530271] dwmac-esp32s31 20350000.ethernet: No HW DMA feature register supported
+[    0.531008] dwmac-esp32s31 20350000.ethernet: Wake-Up On Lan supported
+[    0.532574] dwmac-esp32s31 20350000.ethernet: Enhanced/Alternate descriptors
+[    0.533267] dwmac-esp32s31 20350000.ethernet: Enabled extended descriptors
+[    0.534122] dwmac-esp32s31 20350000.ethernet: Ring mode enabled
+[    0.534759] dwmac-esp32s31 20350000.ethernet: Enable RX Mitigation via HW Watchdog Timer
+[    1.202057] dwc2 20300000.usb: dwc2_wait_for_mode: Couldn't set host mode
+[    1.204979] dwc2 20300000.usb: dwc2_check_params: Invalid parameter host_rx_fifo_size=512
+[    1.205797] dwc2 20300000.usb: dwc2_check_params: Invalid parameter host_nperio_tx_fifo_size=256
+[    1.206810] dwc2 20300000.usb: dwc2_check_params: Invalid parameter host_perio_tx_fifo_size=128
+[    1.318058] dwc2 20300000.usb: dwc2_wait_for_mode: Couldn't set host mode
+[    1.319342] dwc2 20300000.usb: DWC OTG Controller
+[    1.320086] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    1.320971] dwc2 20300000.usb: irq 24, io mem 0x20300000
+[    1.333167] hub 1-0:1.0: USB hub found
+[    1.334160] hub 1-0:1.0: 1 port detected
+[    1.346985] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 26
+[    1.353784] clk: Disabling unused clocks
+[    1.355526] check access for rdinit=/init failed: -2, ignoring
+[    1.356897] cramfs: checking physical address 0x40800000 for linear cramfs image
+[    1.357584] cramfs: linear cramfs image on mtd:rootfs appears to be 7092 KB in size
+[    1.358691] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    1.359759] devtmpfs: mounted
+[    1.360663] Freeing unused kernel image (initmem) memory: 24K
+[    1.361258] This architecture does not have kernel memory protection.
+[    1.362044] Run /sbin/init as init process
+Starting ESP Linux example: hello-python
+[    4.270536] random: crng init done
+Hello, ESP Linux! This is Python 3.12.9 on riscv32
+
+[INFO  cli::run] Interrupted (signal)

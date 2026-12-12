@@ -1,0 +1,2 @@
+# USB Serial/JTAG as a second console (ttyGS1). Needs patches/linux/0001.
+CONFIG_SERIAL_ESP32_ACM=y

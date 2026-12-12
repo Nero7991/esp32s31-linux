@@ -1,0 +1,23 @@
+From: esp32s31-linux local patches
+Subject: [PATCH] esp32s31: add ttyGS1 (USB Serial/JTAG) as a kernel console
+
+Listed last so /dev/console is the USB port; ttyS0 still gets kernel messages.
+---
+diff -urN a/include/configs/esp32s31.h b/include/configs/esp32s31.h
+--- a/include/configs/esp32s31.h	2026-12-11 17:46:06.808698303 -0700
++++ b/include/configs/esp32s31.h	2026-12-11 17:46:06.846699900 -0700
+@@ -23,11 +23,11 @@
+ 	"bootm_size=0x1000000\0" \
+ 	"kernel_addr=0x40400000\0" \
+ 	"fdt_addr=0x40200000\0" \
+-	"bootargsnor=earlycon=sbi console=ttyS0 " \
++	"bootargsnor=earlycon=sbi console=ttyS0 console=ttyGS1 " \
+ 		"root=mtd:rootfs rootfstype=jffs2 rw swiotlb=128\0" \
+-	"bootargsxip=earlycon=sbi console=ttyS0 " \
++	"bootargsxip=earlycon=sbi console=ttyS0 console=ttyGS1 " \
+ 		"root=mtd:rootfs rootfstype=cramfs ro swiotlb=128\0" \
+-	"bootargssd=earlycon=sbi console=ttyS0 " \
++	"bootargssd=earlycon=sbi console=ttyS0 console=ttyGS1 " \
+ 		"root=/dev/mmcblk0p2 rootfstype=ext4 rootwait rw " \
+ 		"swiotlb=128\0" \
+ 	"fitboot=setenv bootargs ${bootargsnor}; " \
