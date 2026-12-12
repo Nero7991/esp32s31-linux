@@ -1,0 +1,347 @@
+# Radio stage 2: console captures from /proc/s31radio commands, kernel log lines only.
+# Board: Waveshare ESP32-S31-Zero. Kernel: src/linux branch esp32s31-zero/radio-wip (6c5e5da1f + scan xN),
+# image built with BR_OUT=out-radio (configs/radio-xip-usb-console.fragment). Host timestamps removed.
+# The driver prints no network names and no addresses; hardware addresses in library messages are
+# blanked by the driver (xx:xx:...). Console set quiet (dmesg -n 1) before each run, log read back paced.
+
+## b10: fresh boot, "echo wifi all > /proc/s31radio" (init, start, scan). Complete driver log, read twice, identical.
+[    2.230778] s31radio: task timer: stack 32768 (asked 16384) prio 22 core 1 -> cpu1
+[   13.833679] s31radio: wifi: s_ticks_per_us (rom) 40, free sram 131072
+[   13.834092] s31radio: glue: rom cpu frequency 40 MHz, setting 320
+[   13.834190] s31radio: stale rom coex pointers: 00000000 00000000
+[   13.834288] s31radio: glue: esp_coex_adapter_register 0
+[   13.834377] s31radio: coexist: coex firmware version: f5cea85
+[   13.834566] s31radio: coexist: coexist rom version cdcf52b
+[   13.834744] s31radio: glue: coex_pre_init 0
+[   13.834903] s31radio: glue: coex_init 0
+[   13.835127] s31radio: pp: pp rom version: 395df10
+[   13.835439] s31radio: net80211: net80211 rom version: 395df10
+[   13.839527] s31radio: task wifi: stack 16384 (asked 6656) prio 23 core 0 -> cpu1
+[   13.857458] s31radio: wifi: I (13796) wifi:
+[   13.857720] s31radio: wifi: wifi driver task: c09b9800, prio:23, stack:6656, core=0
+[   13.859395] s31radio: wifi: I (13798) wifi:
+[   13.859594] s31radio: wifi: wifi firmware version: 7775782
+[   13.859712] s31radio: wifi: I (13799) wifi:
+[   13.859809] s31radio: wifi: wifi certification version: v7.0
+[   13.859929] s31radio: wifi: I (13799) wifi:
+[   13.860013] s31radio: wifi: config NVS flash: disabled
+[   13.860124] s31radio: wifi: I (13799) wifi:
+[   13.860212] s31radio: wifi: config nano formatting: disabled
+[   13.860319] s31radio: wifi: I (13799) wifi:
+[   13.860415] s31radio: wifi: mac_version:HAL_MAC_ESP32AX_764,ut_version:N, band mode:0x1
+[   13.861543] s31radio: wifi: I (13800) wifi:
+[   13.861726] s31radio: wifi: Init data frame dynamic rx buffer num: 32
+[   13.861971] s31radio: wifi: I (13801) wifi:
+[   13.862073] s31radio: wifi: Init static rx mgmt buffer num: 5
+[   13.862203] s31radio: wifi: I (13801) wifi:
+[   13.862292] s31radio: wifi: Init management short buffer num: 32
+[   13.862423] s31radio: wifi: I (13801) wifi:
+[   13.862512] s31radio: wifi: Init dynamic tx buffer num: 32
+[   13.862708] s31radio: wifi: I (13802) wifi:
+[   13.862810] s31radio: wifi: Init static tx FG buffer num: 2
+[   13.863060] s31radio: wifi: I (13802) wifi:
+[   13.863189] s31radio: wifi: Init static rx buffer size: 1700 (rxctrl:64, csi:512)
+[   13.863393] s31radio: wifi: I (13802) wifi:
+[   13.863489] s31radio: wifi: Init static rx buffer num: 10
+[   13.863608] s31radio: wifi: I (13803) wifi:
+[   13.863696] s31radio: wifi: Init dynamic rx buffer num: 32
+[   13.865964] s31radio: glue: esp_wifi_init_internal 0 (0x0)
+[   13.866251] s31radio: glue: esp_wifi_register_wpa_cb_internal 0
+[   13.866340] s31radio: wifi: init returned 0 (0x0)
+[   13.866405] s31radio: wifi init: modem_conf=00000025 syscon clk_conf=00201002 clk_conf1=00000000 power_st=64646400
+[   13.866500] s31radio: wifi init: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   13.866597] s31radio: stat: sram pool 131072 bytes, used 30240, peak 30288, allocs 36, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   13.866682] s31radio: stat: timers 15, callbacks run 0, events 00000000
+[   13.866770] s31radio: stat: handlers: longest 0 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   13.866853] s31radio: stat: task switches out of radio tasks 7, with FS dirty 1
+[   13.866928] s31radio: stat: task timer pid 34 state 2
+[   13.866988] s31radio: stat: task cmd pid 42 state 0
+[   13.867044] s31radio: stat: task wifi pid 43 state 2
+[   13.867169] s31radio: glue: esp_wifi_set_storage 0
+[   13.868518] s31radio: glue: esp_wifi_set_mode(STA) 0 (0x0)
+[   13.870428] s31radio: wifi: I (13809) wifi:
+[   13.870621] s31radio: wifi: Set ps type: 0, coexist: 0
+[   13.871340] s31radio: glue: esp_wifi_set_ps(NONE) 0
+[   13.873354] s31radio: phy_init: I (13812) phy_init: phy_version 102,c74ba24,Sep 24 2026,10:10:07
+[   13.873708] s31radio: phy_init: E (13813) phy_init: esp_phy_load_cal_data_from_nvs: NVS has not been initialized. Call nvs_flash_init before starting WiFi/BT.
+[   13.873870] s31radio: phy_init: W (13813) phy_init: failed to load RF calibration data (0x1101), falling back to full calibration
+[   13.964119] s31radio: event WIFI_EVENT id 43, 16 bytes, first word c047ed00
+[   13.966386] s31radio: wifi: W (13905) wifi:
+[   13.966622] s31radio: wifi: (phy)rate:0x0(  LP-1Mbps), pwr:20, txing:20
+[   13.966755] s31radio: wifi: W (13906) wifi:
+[   13.966853] s31radio: wifi: (phy)rate:0x1(  LP-2Mbps), pwr:20, txing:20
+[   13.966984] s31radio: wifi: W (13906) wifi:
+[   13.967082] s31radio: wifi: (phy)rate:0x2(LP-5.5Mbps), pwr:20, txing:20
+[   13.967212] s31radio: wifi: W (13906) wifi:
+[   13.967310] s31radio: wifi: (phy)rate:0x3( LP-11Mbps), pwr:20, txing:20
+[   13.967442] s31radio: wifi: W (13906) wifi:
+[   13.967541] s31radio: wifi: (phy)rate:0x5(  SP-2Mbps), pwr:20, txing:20
+[   13.967672] s31radio: wifi: W (13907) wifi:
+[   13.967769] s31radio: wifi: (phy)rate:0x6(SP-5.5Mbps), pwr:20, txing:20
+[   13.967899] s31radio: wifi: W (13907) wifi:
+[   13.967998] s31radio: wifi: (phy)rate:0x7( SP-11Mbps), pwr:20, txing:20
+[   13.968128] s31radio: wifi: W (13907) wifi:
+[   13.968226] s31radio: wifi: (phy)rate:0x8(    48Mbps), pwr:18, txing:18
+[   13.968359] s31radio: wifi: W (13907) wifi:
+[   13.968459] s31radio: wifi: (phy)rate:0x9(    24Mbps), pwr:19, txing:19
+[   13.969108] s31radio: wifi: W (13908) wifi:
+[   13.969238] s31radio: wifi: (phy)rate:0xa(    12Mbps), pwr:20, txing:20
+[   13.969362] s31radio: wifi: W (13908) wifi:
+[   13.969459] s31radio: wifi: (phy)rate:0xb(     6Mbps), pwr:20, txing:20
+[   13.969583] s31radio: wifi: W (13909) wifi:
+[   13.969682] s31radio: wifi: (phy)rate:0xc(    54Mbps), pwr:18, txing:18
+[   13.969808] s31radio: wifi: W (13909) wifi:
+[   13.969905] s31radio: wifi: (phy)rate:0xd(    36Mbps), pwr:19, txing:19
+[   13.970030] s31radio: wifi: W (13909) wifi:
+[   13.970129] s31radio: wifi: (phy)rate:0xe(    18Mbps), pwr:20, txing:20
+[   13.970253] s31radio: wifi: W (13909) wifi:
+[   13.970353] s31radio: wifi: (phy)rate:0xf(     9Mbps), pwr:20, txing:20
+[   13.970465] s31radio: wifi: W (13909) wifi:
+[   13.970571] s31radio: wifi: (phy)rate:0x10, mcs:0x0, pwr(bw20:20, bw40:19), txing:20
+[   13.970681] s31radio: wifi: W (13910) wifi:
+[   13.970786] s31radio: wifi: (phy)rate:0x11, mcs:0x1, pwr(bw20:20, bw40:19), txing:20
+[   13.970896] s31radio: wifi: W (13910) wifi:
+[   13.971002] s31radio: wifi: (phy)rate:0x12, mcs:0x2, pwr(bw20:20, bw40:19), txing:20
+[   13.971111] s31radio: wifi: W (13910) wifi:
+[   13.971216] s31radio: wifi: (phy)rate:0x13, mcs:0x3, pwr(bw20:20, bw40:19), txing:20
+[   13.971325] s31radio: wifi: W (13910) wifi:
+[   13.971431] s31radio: wifi: (phy)rate:0x14, mcs:0x4, pwr(bw20:19, bw40:18), txing:19
+[   13.971542] s31radio: wifi: W (13910) wifi:
+[   13.971648] s31radio: wifi: (phy)rate:0x15, mcs:0x5, pwr(bw20:19, bw40:18), txing:19
+[   13.971757] s31radio: wifi: W (13911) wifi:
+[   13.971863] s31radio: wifi: (phy)rate:0x16, mcs:0x6, pwr(bw20:18, bw40:17), txing:18
+[   13.971972] s31radio: wifi: W (13911) wifi:
+[   13.972077] s31radio: wifi: (phy)rate:0x17, mcs:0x7, pwr(bw20:18, bw40:17), txing:18
+[   13.972186] s31radio: wifi: W (13911) wifi:
+[   13.972292] s31radio: wifi: (phy)rate:0x18, mcs:0x8, pwr(bw20:16, bw40:16), txing:16
+[   13.972401] s31radio: wifi: W (13911) wifi:
+[   13.972507] s31radio: wifi: (phy)rate:0x19, mcs:0x9, pwr(bw20:15, bw40:15), txing:15
+[   13.973306] s31radio: wifi: I (13912) wifi:
+[   13.973465] s31radio: wifi: 11ax coex: WDEVAX_PTI0(0x55777555), WDEVAX_PTI1(0x00003377).
+[   13.973546] s31radio: set_intr cpu 0 source 122 num 1 prio 1
+[   13.973635] s31radio: set_intr cpu 0 source 120 num 1 prio 1
+[   13.973713] s31radio: set_isr num 1 fn 0xc02677e0
+[   13.976332] s31radio: interrupt source 122 -> irq 28 on cpu1 (affinity 0)
+[   13.981608] s31radio: interrupt source 120 -> irq 30 on cpu1 (affinity 0)
+[   13.982720] s31radio: wifi: I (13922) wifi:
+[   13.982895] s31radio: wifi: mode : sta (xx:xx:xx:xx:xx:xx)
+[   13.983041] s31radio: wifi: I (13922) wifi:
+[   13.983126] s31radio: wifi: enable tsf
+[   13.983263] s31radio: event WIFI_EVENT id 2, 0 bytes, first word 00000000
+[   13.986691] s31radio: glue: esp_wifi_start 0 (0x0)
+[   13.986945] s31radio: wifi: start returned 0 (0x0)
+[   13.987019] s31radio: wifi: WIFI_EVENT_STA_START received
+[   13.987077] s31radio: wifi start: modem_conf=00000025 syscon clk_conf=00201002 clk_conf1=0038e7ff power_st=64646400
+[   13.987169] s31radio: wifi start: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=00000001 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   13.987264] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32560, allocs 44, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   13.987360] s31radio: stat: timers 18, callbacks run 0, events 00000004
+[   13.987425] s31radio: stat: interrupt 1 source 122 irq 28 on count 0
+[   13.987490] s31radio: stat: interrupt 1 source 120 irq 30 on count 0
+[   13.987567] s31radio: stat: handlers: longest 0 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   13.987645] s31radio: stat: task switches out of radio tasks 14, with FS dirty 1
+[   13.987709] s31radio: stat: task timer pid 34 state 2
+[   13.987766] s31radio: stat: task cmd pid 42 state 0
+[   13.987821] s31radio: stat: task wifi pid 43 state 2
+[   16.446645] s31radio: event WIFI_EVENT id 1, 8 bytes, first word 00000000
+[   16.485342] s31radio: glue: esp_wifi_scan_start 0 (0x0)
+[   16.485660] s31radio: glue: esp_wifi_scan_get_ap_num 0, 9 found, IE parse callbacks 8, failed 0
+[   16.485767] s31radio: wifi: scan returned 0 (0x0) after 2497 ms, 9 access points
+[   16.489240] s31radio: wifi: ap  1: channel  6 rssi  -30 auth wpa2 11bgnax ssid_len 4
+[   16.489609] s31radio: wifi: ap  2: channel  2 rssi  -44 auth wpa2 11bgnax ssid_len 6
+[   16.489687] s31radio: wifi: ap  3: channel  2 rssi  -45 auth wpa2 11bgn ssid_len 19
+[   16.489762] s31radio: wifi: ap  4: channel  1 rssi  -50 auth wpa2 11gnax ssid_len 14
+[   16.489832] s31radio: wifi: ap  5: channel 10 rssi  -61 auth wpa2 11bgnax ssid_len 6
+[   16.489903] s31radio: wifi: ap  6: channel 10 rssi  -62 auth wpa2 11bgn ssid_len 9
+[   16.489976] s31radio: wifi: ap  7: channel  6 rssi  -73 auth wpa2 11bgnax ssid_len 5
+[   16.490046] s31radio: wifi: ap  8: channel  1 rssi  -74 auth open 11bg ssid_len 11
+[   16.490121] s31radio: wifi: ap  9: channel  1 rssi  -83 auth wpa2 11bgn ssid_len 6
+[   16.490193] s31radio: wifi: scan done, 9 records
+[   16.490277] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36432, allocs 100, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   16.490360] s31radio: stat: timers 18, callbacks run 27, events 00000006
+[   16.490424] s31radio: stat: interrupt 1 source 122 irq 28 on count 0
+[   16.490488] s31radio: stat: interrupt 1 source 120 irq 30 on count 60
+[   16.490562] s31radio: stat: handlers: longest 434 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   16.490639] s31radio: stat: task switches out of radio tasks 144, with FS dirty 1
+[   16.490706] s31radio: stat: task timer pid 34 state 2
+[   16.490762] s31radio: stat: task cmd pid 42 state 0
+[   16.490822] s31radio: stat: task wifi pid 43 state 2
+
+## b10: /proc/interrupts after that scan
+           CPU0       CPU1       
+ 28:          0          0 esp-intmtx 122 Level     s31radio
+ 30:          0         60 esp-intmtx 120 Level     s31radio
+
+## b1: fresh boot, "echo phyen > /proc/s31radio": ESP-IDF esp_phy_enable() alone (phy_init.c compiled unmodified)
+[   32.804721] s31radio: phyen: s_ticks_per_us (rom) 40
+[   32.805430] s31radio: phy_init: I (32738) phy_init: phy_version 102,c74ba24,Sep 24 2026,10:10:07
+[   32.805658] s31radio: phy_init: E (32738) phy_init: esp_phy_load_cal_data_from_nvs: NVS has not been initialized. Call nvs_flash_init before starting WiFi/BT.
+[   32.805785] s31radio: phy_init: W (32738) phy_init: failed to load RF calibration data (0x1101), falling back to full calibration
+[   32.897597] s31radio: phyen: esp_phy_enable returned after 92460 us
+[   32.897958] s31radio: phyen: modem_conf=0000001d syscon clk_conf=00201002 clk_conf1=0038e080 power_st=64646400
+[   32.898092] s31radio: phyen: lpcon coex_lp=00000000 wifi_lp=00000000 clk_conf=00000004 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   32.898204] s31radio: phyen: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+
+## b1: the ICG switch strobe toggles (after the "wifi init" of that boot had strobed it a second time)
+[   72.600202] s31radio: r 207041c8 91480002
+[   72.610679] s31radio: r 20704030 08000000
+[   72.623020] s31radio: r 20704014 80000000
+[   72.636365] s31radio: w 207040f8 10000000 readback 00000000
+[   72.647085] s31radio: r 207041c8 91580002
+[   72.660412] s31radio: w 207040f8 10000000 readback 00000000
+[   72.672262] s31radio: r 207041c8 91480002
+
+## b4: user-space checks (tools/radio-payload/usertest/s31mmtest.c), fresh boot, radio not started
+s31mmtest | while read l; do echo "$l"; usleep 15000; done
+PASS mmap MAP_FIXED at 20000000 refused (Out of memory)
+PASS mmap MAP_FIXED across the end of 20000000 refused (Out of memory)
+PASS mmap hint inside 20000000 not honoured (Out of memory)
+PASS user read at 20000010 faults (signal 11)
+PASS mmap MAP_FIXED at 20400000 refused (Out of memory)
+PASS mmap MAP_FIXED across the end of 20400000 refused (Out of memory)
+PASS mmap hint inside 20400000 not honoured (Out of memory)
+PASS user read at 20400010 faults (signal 11)
+PASS mmap MAP_FIXED at 20800000 refused (Out of memory)
+PASS mmap MAP_FIXED across the end of 20800000 refused (Out of memory)
+PASS mmap hint inside 20800000 not honoured (Out of memory)
+PASS user read at 20800010 faults (signal 11)
+PASS mmap MAP_FIXED at 2c000000 refused (Out of memory)
+PASS mmap MAP_FIXED across the end of 2c000000 refused (Out of memory)
+PASS mmap hint inside 2c000000 not honoured (Out of memory)
+PASS user read at 2c000010 faults (signal 11)
+PASS mmap MAP_FIXED at 2f000000 refused (Out of memory)
+PASS mmap MAP_FIXED across the end of 2f000000 refused (Out of memory)
+PASS mmap hint inside 2f000000 not honoured (Out of memory)
+PASS user read at 2f000010 faults (signal 11)
+PASS mmap MAP_FIXED at 2f800000 refused (Out of memory)
+PASS mmap MAP_FIXED across the end of 2f800000 refused (Out of memory)
+PASS mmap hint inside 2f800000 not honoured (Out of memory)
+PASS user read at 2f800010 faults (signal 11)
+PASS mmap MAP_FIXED just below the first window works
+PASS F instruction in user mode traps (signal 4)
+PASS 40 forked children fault on the window and exit cleanly (40 ok)
+s31mmtest: 0 failures
+
+## b5: fresh boot, "s31mmtest spin 40 1 &" (user load and fork churn on the radio CPU), wifi all, then 6 more scans
+f955e8a03ea38c9216e44d1faf6af061  /bin/busybox
+1f2401dfab825f0dbd11ff1d55b138bd  /usr/bin/s31mmtest
+s31mmtest: 0 failures
+[   15.681200] s31radio: wifi: init returned 0 (0x0)
+[   15.681465] s31radio: stat: sram pool 131072 bytes, used 30240, peak 30288, allocs 36, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   15.681649] s31radio: stat: handlers: longest 0 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   15.801530] s31radio: wifi: start returned 0 (0x0)
+[   15.801602] s31radio: wifi: WIFI_EVENT_STA_START received
+[   15.801850] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32560, allocs 44, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   15.802163] s31radio: stat: handlers: longest 0 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   18.321348] s31radio: wifi: scan returned 0 (0x0) after 2518 ms, 10 access points
+[   18.329895] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 101, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   18.330211] s31radio: stat: handlers: longest 532 us, interrupted user mode 44 times (0 with FS on), left FS dirty 0 times
+[   20.905199] s31radio: wifi: scan returned 0 (0x0) after 2513 ms, 9 access points
+[   20.913721] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 158, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   20.914041] s31radio: stat: handlers: longest 532 us, interrupted user mode 86 times (0 with FS on), left FS dirty 0 times
+[   23.437350] s31radio: wifi: scan returned 0 (0x0) after 2512 ms, 8 access points
+[   23.442264] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 213, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   23.442586] s31radio: stat: handlers: longest 532 us, interrupted user mode 134 times (0 with FS on), left FS dirty 0 times
+[   25.978050] s31radio: wifi: scan returned 0 (0x0) after 2525 ms, 10 access points
+[   25.985420] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 269, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   25.985744] s31radio: stat: handlers: longest 532 us, interrupted user mode 176 times (0 with FS on), left FS dirty 0 times
+[   28.529055] s31radio: wifi: scan returned 0 (0x0) after 2528 ms, 8 access points
+[   28.533492] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 324, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   28.533814] s31radio: stat: handlers: longest 532 us, interrupted user mode 211 times (0 with FS on), left FS dirty 0 times
+[   31.076555] s31radio: wifi: scan returned 0 (0x0) after 2527 ms, 10 access points
+[   31.081146] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 383, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   31.081468] s31radio: stat: handlers: longest 532 us, interrupted user mode 264 times (0 with FS on), left FS dirty 0 times
+[   33.628791] s31radio: wifi: scan returned 0 (0x0) after 2536 ms, 8 access points
+[   33.637084] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 440, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   33.637406] s31radio: stat: handlers: longest 532 us, interrupted user mode 317 times (0 with FS on), left FS dirty 0 times
+[   15.681200] s31radio: wifi: init returned 0 (0x0)
+[   15.681465] s31radio: stat: sram pool 131072 bytes, used 30240, peak 30288, allocs 36, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   15.681649] s31radio: stat: handlers: longest 0 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   15.801530] s31radio: wifi: start returned 0 (0x0)
+[   15.801602] s31radio: wifi: WIFI_EVENT_STA_START received
+[   15.801850] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32560, allocs 44, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   15.802163] s31radio: stat: handlers: longest 0 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   18.321348] s31radio: wifi: scan returned 0 (0x0) after 2518 ms, 10 access points
+[   18.329895] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 101, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   18.330211] s31radio: stat: handlers: longest 532 us, interrupted user mode 44 times (0 with FS on), left FS dirty 0 times
+[   20.905199] s31radio: wifi: scan returned 0 (0x0) after 2513 ms, 9 access points
+[   20.913721] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 158, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   20.914041] s31radio: stat: handlers: longest 532 us, interrupted user mode 86 times (0 with FS on), left FS dirty 0 times
+[   23.437350] s31radio: wifi: scan returned 0 (0x0) after 2512 ms, 8 access points
+[   23.442264] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 213, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   23.442586] s31radio: stat: handlers: longest 532 us, interrupted user mode 134 times (0 with FS on), left FS dirty 0 times
+[   25.978050] s31radio: wifi: scan returned 0 (0x0) after 2525 ms, 10 access points
+[   25.985420] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 269, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   25.985744] s31radio: stat: handlers: longest 532 us, interrupted user mode 176 times (0 with FS on), left FS dirty 0 times
+[   28.529055] s31radio: wifi: scan returned 0 (0x0) after 2528 ms, 8 access points
+[   28.533492] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 324, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   28.533814] s31radio: stat: handlers: longest 532 us, interrupted user mode 211 times (0 with FS on), left FS dirty 0 times
+[   31.076555] s31radio: wifi: scan returned 0 (0x0) after 2527 ms, 10 access points
+[   31.081146] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 383, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   31.081468] s31radio: stat: handlers: longest 532 us, interrupted user mode 264 times (0 with FS on), left FS dirty 0 times
+[   33.628791] s31radio: wifi: scan returned 0 (0x0) after 2536 ms, 8 access points
+[   33.637084] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 440, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   33.637406] s31radio: stat: handlers: longest 532 us, interrupted user mode 317 times (0 with FS on), left FS dirty 0 times
+f955e8a03ea38c9216e44d1faf6af061  /bin/busybox
+1f2401dfab825f0dbd11ff1d55b138bd  /usr/bin/s31mmtest
+s31mmtest: 0 failures
+
+## b7: same boot as b6 (3 scans before), "s31mmtest spin 75 1 &" and "wifi scan x25": one line per scan, then the last counters
+[   65.677964] s31radio: wifi: scan returned 0 (0x0) after 2526 ms, 9 access points
+[   68.222030] s31radio: wifi: scan returned 0 (0x0) after 2534 ms, 9 access points
+[   70.753934] s31radio: wifi: scan returned 0 (0x0) after 2526 ms, 9 access points
+[   73.289499] s31radio: wifi: scan returned 0 (0x0) after 2530 ms, 10 access points
+[   75.813950] s31radio: wifi: scan returned 0 (0x0) after 2518 ms, 8 access points
+[   78.337458] s31radio: wifi: scan returned 0 (0x0) after 2514 ms, 9 access points
+[   80.853926] s31radio: wifi: scan returned 0 (0x0) after 2510 ms, 8 access points
+[   83.373593] s31radio: wifi: scan returned 0 (0x0) after 2514 ms, 8 access points
+[   85.893887] s31radio: wifi: scan returned 0 (0x0) after 2514 ms, 8 access points
+[   88.418085] s31radio: wifi: scan returned 0 (0x0) after 2518 ms, 8 access points
+[   90.949130] s31radio: wifi: scan returned 0 (0x0) after 2522 ms, 8 access points
+[   93.473494] s31radio: wifi: scan returned 0 (0x0) after 2519 ms, 8 access points
+[   96.010035] s31radio: wifi: scan returned 0 (0x0) after 2531 ms, 8 access points
+[   98.538016] s31radio: wifi: scan returned 0 (0x0) after 2522 ms, 9 access points
+[  101.074646] s31radio: wifi: scan returned 0 (0x0) after 2527 ms, 9 access points
+[  103.602001] s31radio: wifi: scan returned 0 (0x0) after 2519 ms, 8 access points
+[  106.129226] s31radio: wifi: scan returned 0 (0x0) after 2522 ms, 8 access points
+[  108.666362] s31radio: wifi: scan returned 0 (0x0) after 2532 ms, 8 access points
+[  111.197493] s31radio: wifi: scan returned 0 (0x0) after 2522 ms, 8 access points
+[  113.725822] s31radio: wifi: scan returned 0 (0x0) after 2522 ms, 8 access points
+[  116.245453] s31radio: wifi: scan returned 0 (0x0) after 2510 ms, 8 access points
+[  118.761153] s31radio: wifi: scan returned 0 (0x0) after 2510 ms, 8 access points
+[  121.305482] s31radio: wifi: scan returned 0 (0x0) after 2539 ms, 8 access points
+[  123.841415] s31radio: wifi: scan returned 0 (0x0) after 2530 ms, 8 access points
+[  126.369889] s31radio: wifi: scan returned 0 (0x0) after 2519 ms, 8 access points
+[  126.374764] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36560, allocs 1616, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  126.374920] s31radio: stat: interrupt 1 source 122 irq 28 on count 0
+[  126.374985] s31radio: stat: interrupt 1 source 120 irq 30 on count 1803
+[  126.375076] s31radio: stat: handlers: longest 494 us, interrupted user mode 1085 times (0 with FS on), left FS dirty 0 times
+[  126.375154] s31radio: stat: task switches out of radio tasks 3702, with FS dirty 1
+f955e8a03ea38c9216e44d1faf6af061  /bin/busybox
+f955e8a03ea38c9216e44d1faf6af061  /bin/busybox
+s31mmtest: 0 failures
+
+## b8: same boot, wifi stop, wifi start, wifi scan
+[  244.943201] s31radio: event WIFI_EVENT id 3, 0 bytes, first word 00000000
+[  244.949555] s31radio: wifi: stop sw txq
+[  244.951689] s31radio: glue: esp_wifi_stop 0 (0x0)
+[  244.952755] s31radio: wifi: stop returned 0 (0x0)
+[  249.518765] s31radio: glue: esp_wifi_set_storage 0
+[  249.521412] s31radio: glue: esp_wifi_set_mode(STA) 0 (0x0)
+[  249.523484] s31radio: glue: esp_wifi_set_ps(NONE) 0
+[  249.536994] s31radio: event WIFI_EVENT id 2, 0 bytes, first word 00000000
+[  249.538594] s31radio: glue: esp_wifi_start 0 (0x0)
+[  249.538813] s31radio: wifi: start returned 0 (0x0)
+[  249.538890] s31radio: wifi: WIFI_EVENT_STA_START received
+[  257.598030] s31radio: event WIFI_EVENT id 1, 8 bytes, first word 00000000
+[  257.644709] s31radio: glue: esp_wifi_scan_start 0 (0x0)
+[  257.645039] s31radio: glue: esp_wifi_scan_get_ap_num 0, 9 found, IE parse callbacks 214, failed 0
+[  257.645146] s31radio: wifi: scan returned 0 (0x0) after 2507 ms, 9 access points
+
+## b9: fresh boot, stage 1a commands still work: clk, phy
+[   12.256149] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   12.256492] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   12.268167] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   12.268435] s31radio: phy: calling register_chipv7_phy(init=(ptrval) cal=(ptrval) mode=2) stack=sram cpu1
+[   12.347000] s31radio: phy: #1 register_chipv7_phy returned 0 after 78295 us (sstatus before 00002022 after 00002022)
+[   12.347444] s31radio: phy: #1 cal[0..3]=66 00 00 00 cal[12..27]=26 00 bf 20 26 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=3dfdb40c
+[   12.347548] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669

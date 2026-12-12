@@ -30,7 +30,10 @@ question. Until it is settled, publish source and fetch scripts only.
    **1a done 2026-12-11: `register_chipv7_phy` returns 0 from a kernel thread, see
    `stage1a-phy-in-kernel.md`.** Not done: the rest of `esp_phy_enable`, any RF check, a
    proper (per-process) identity mapping, the F-state handling.
-2. Wi-Fi init and scan results in `dmesg`.
+2. Wi-Fi init and scan results in `dmesg`. **Done 2026-12-12: `esp_wifi_init_internal`,
+   `esp_wifi_start` and a station scan run from kernel threads and list 8 to 10 access points,
+   see `stage2-wifi-init-scan.md`.** Not done: a same-hour comparison with ESP-IDF, deinit,
+   power save, anything that transmits beyond a scan.
 3. cfg80211 scan (`iw dev wlan0 scan`).
 4. Connect to an open AP, data path.
 5. WPA2-PSK.
@@ -73,6 +76,23 @@ reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to 
 of the differences matter is not determined.
 
 Still to record for stage 0: BLE advertising, and PHY/analog (regi2c) state if stage 1 needs it.
+
+## Working with the stage 2 code
+
+- Kernel: branch `esp32s31-zero/radio-wip` of `src/linux`, local only. OS services for the
+  payload in `drivers/platform/espressif/esp32s31-radio-osal.c`, commands in
+  `esp32s31-radio.c`: `echo wifi all > /proc/s31radio` (or `wifi init`, `wifi start`,
+  `wifi scan [xN]`, `wifi stop`, `wifi stat`, `phyen`). Results go to the kernel log; run
+  `dmesg -n 1` first so the USB console does not slow the radio threads down.
+- Payload: `tools/radio-payload/build.sh` links the Wi-Fi libraries, ESP-IDF sources listed in
+  `idf-sources.txt` (compiled from `~/esp/s31-master`, needs the `tools/idf-radio-ref` build
+  for its `compile_commands.json`) and `glue/`. `imports.txt` is the list of kernel functions
+  the payload may use.
+- Image: a second Buildroot output, `BR_OUT=out-radio` with
+  `configs/radio-xip-usb-console.fragment` (standard layout, 7 MiB kernel slot, busybox
+  rootfs). `BR_OUT=out-radio tools/radio-payload/sync-kernel.sh`, then
+  `tools/radio-payload/flash-radio.sh <port>`.
+- `scripts/console-run.py` runs a list of shell commands on the board and logs the console.
 
 ## Working with the stage 1 code
 

@@ -49,13 +49,17 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   and status in `docs/radio/README.md`. Stage 0 (Wi-Fi scan under plain ESP-IDF) passed.
   Stage 1a passed: the ESP-IDF PHY library initialises from a Linux kernel thread (branch
   `esp32s31-zero/radio-wip` in `src/linux`, local only; `docs/radio/stage1a-phy-in-kernel.md`).
-  The board currently runs that experimental kernel with debug additions, not the clean image.
+  Stage 2 passed (2026-12-12): the Wi-Fi libraries initialise, start in station mode and scan
+  from kernel threads, access points listed in `dmesg` (`docs/radio/stage2-wifi-init-scan.md`).
+  The board currently runs that experimental kernel from a second Buildroot output
+  (`src/out-radio`, minimal busybox rootfs, standard flash layout with a 7 MiB kernel slot),
+  not the hello-python image. `echo wifi all > /proc/s31radio` runs the scan.
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
 ## Next steps
 
-- Radio stage 0 leftovers, then stage 1 (`docs/radio/README.md`).
+- Radio stage 3 (cfg80211 scan), and the open items of stage 2 (`docs/radio/README.md`).
 - Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
 
 - A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.

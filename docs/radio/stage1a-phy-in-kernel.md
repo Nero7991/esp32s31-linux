@@ -325,3 +325,26 @@ Running Linux from `src/buildroot/output/images/s31_full_flash.bin` (built 2026-
 machine time, sha256 `5a2ba71b346a39a4...`), written at 0x0 with `scripts/flash.sh`: kernel
 `radio-wip` plus the earlier debug additions, hello-python rootfs. Reset once more after the
 last test; it boots to the shell and no radio command has been run since that reset.
+
+## CORRECTION 2026-12-12 (from stage 2, `stage2-wifi-init-scan.md`)
+
+- **The ICG switch strobe toggles.** "Measurement traps" and "What was built" above describe
+  `clk` as setting `PMU_HP_ACTIVE_ICG_SYS_CLOCK_EN` and latching it with
+  `UPDATE_DIG_ICG_SWITCH`. Writing that strobe a second time turns the latched switch off again
+  (`clk_state0` `91580002` to `91480002`, and back on a third write), which is the state in
+  which the first baseband access hangs the CPU. Running `clk` twice in one boot would have
+  produced the stage 1a hang. Every stage 1a run used `clk` once per boot, so the results stand.
+  The driver now reads `PMU_CLK_STATE0` and only strobes when the latch is not in the wanted
+  state. The item "whether the PMU and modem settings survive a watchdog reset" stays open, and
+  matters more now: a surviving latch plus a blind strobe would switch it off.
+- **ROM delays were 8 times too short in stage 1a.** The ROM's `ets_delay_us` counts CPU cycles
+  against `s_ticks_per_us` (`0x2f07fa2c`), which holds 40 after reset under our boot chain
+  while the CPU runs at 320 MHz. ESP-IDF sets it to the CPU frequency. All stage 1a
+  calibrations (and the `phy` command still) ran with 40. They returned 0 with plausible data,
+  but the calibration bytes that differed from ESP-IDF "further apart than two ESP-IDF runs"
+  (offsets `0x28`, `0xe0`, `0xf2`, `0xf4`) were measured under that condition; the comparison
+  was not repeated with 320. Stage 2 calls `ets_update_cpu_frequency(320)` before anything
+  else. The statement "the PHY init path writes no F register" is unaffected.
+- **SRAM use.** `0x2f070000..0x2f07a000` (calibration data and stack of the `phy` command) is
+  still used by that command only. Stage 2 keeps its heap at `0x2f050000..0x2f070000`.
+- "What a proper solution needs", first item (identity megapages in every mm): done in stage 2.

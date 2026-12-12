@@ -5,10 +5,12 @@
 #    of src/linux (committed or not) into the kernel build directory.
 # 2. Copies the payload object (build.sh) next to the driver as
 #    esp32s31-radio-payload.o_shipped (untracked, gitignored).
-# 3. Enables CONFIG_ESP32S31_RADIO, runs olddefconfig, rebuilds the kernel and
+# 3. Applies kernel.config, runs olddefconfig, rebuilds the kernel and
 #    the images. Fails if xipImage was not rewritten.
 #
 # Usage: sync-kernel.sh [--no-build]
+# Environment: BR_OUT=<name> uses the Buildroot output directory src/<name>
+# (as scripts/build.sh does) instead of src/buildroot/output.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -16,10 +18,12 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 SRC="$ROOT/src/linux"
 BASE="${BASE:-esp32s31-zero/v6.18}"
 BR="$ROOT/src/buildroot"
-KBUILD="$(ls -d "$BR"/output/build/linux-[0-9a-f]*/ | head -1)"
+BRO="$BR/output"
+[ -n "${BR_OUT:-}" ] && BRO="$ROOT/src/$BR_OUT"
+KBUILD="$(ls -d "$BRO"/build/linux-[0-9a-f]*/ | head -1)"
 KBUILD="${KBUILD%/}"
 PAYLOAD="${PAYLOAD:-$ROOT/src/radio-payload/esp32s31-radio-payload.o}"
-CROSS="$BR/output/host/bin/riscv64-esp-linux-musl-"
+CROSS="$BRO/host/bin/riscv64-esp-linux-musl-"
 
 export ESP_ESPTOOL="$ROOT/.venv/bin/esptool"
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
@@ -40,19 +44,30 @@ cmp -s "$PAYLOAD" "$DST" || { cp "$PAYLOAD" "$DST"; echo "synced payload"; }
 [ "${1:-}" = "--no-build" ] && exit 0
 
 cd "$KBUILD"
-if ! grep -q '^CONFIG_ESP32S31_RADIO=y' .config; then
-	echo 'CONFIG_ESP32S31_RADIO=y' >> .config
-fi
+while read -r opt; do
+	case "$opt" in ''|'#'*) continue ;; esac
+	name="${opt%%=*}"
+	if grep -q -x "$opt" .config; then
+		continue
+	fi
+	sed -i -E "/^$name=|^# $name is not set/d" .config
+	echo "$opt" >> .config
+	echo "config: $opt"
+done < "$HERE/kernel.config"
 make ARCH=riscv CROSS_COMPILE="$CROSS" olddefconfig < /dev/null > /dev/null
-grep -q '^CONFIG_ESP32S31_RADIO=y' .config || { echo "CONFIG_ESP32S31_RADIO did not stick" >&2; exit 1; }
+while read -r opt; do
+	case "$opt" in ''|'#'*) continue ;; esac
+	grep -q -x "$opt" .config || { echo "$opt did not stick" >&2; exit 1; }
+done < "$HERE/kernel.config"
 
-IMG="$BR/output/images/xipImage"
+IMG="$BRO/images/xipImage"
 before="$(stat -c %Y "$IMG" 2>/dev/null || echo 0)"
-make -C "$BR" linux-rebuild < /dev/null > "$ROOT/src/radio-payload/linux-rebuild.log" 2>&1 ||
+make -C "$BR" O="$BRO" linux-rebuild < /dev/null > "$ROOT/src/radio-payload/linux-rebuild.log" 2>&1 ||
 	{ tail -40 "$ROOT/src/radio-payload/linux-rebuild.log"; exit 1; }
-make -C "$BR" < /dev/null > "$ROOT/src/radio-payload/images.log" 2>&1 ||
+make -C "$BR" O="$BRO" < /dev/null > "$ROOT/src/radio-payload/images.log" 2>&1 ||
 	{ tail -40 "$ROOT/src/radio-payload/images.log"; exit 1; }
 after="$(stat -c %Y "$IMG")"
 [ "$after" -gt "$before" ] || { echo "xipImage was not rebuilt" >&2; exit 1; }
 ls -l "$IMG"
-grep -E "s31r_|register_chipv7_phy" "$KBUILD/System.map" | head
+ls -l "$BRO/images/s31_full_flash.bin" "$BRO/images/"*.dtb
+grep -E " s31w_| s31k_init" "$KBUILD/System.map" | head

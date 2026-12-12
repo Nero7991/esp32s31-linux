@@ -7,8 +7,23 @@
  */
 SECTIONS
 {
-	.text : { *(.text .text.* .iram1 .iram1.*) }
-	.rodata : { *(.rodata .rodata.* .srodata .srodata.*) }
+	/*
+	 * .wifi*iram and .coexiram are the functions ESP-IDF keeps in internal
+	 * RAM (hot paths, and code that must run with the flash cache off). Here
+	 * they execute in place from flash like the rest of the kernel text.
+	 */
+	.text : {
+		*(.text .text.* .iram1 .iram1.*)
+		*(.wifi0iram .wifi0iram.* .wifirxiram .wifirxiram.*)
+		*(.wifiextrairam .wifiextrairam.* .wifislpiram .wifislpiram.*)
+		*(.wifislprxiram .wifislprxiram.* .coexiram .coexiram.*)
+	}
+	.rodata : {
+		*(.rodata .rodata.* .srodata .srodata.*)
+		*(.rodata_wlog_error .rodata_wlog_error.* .rodata_wlog_warning .rodata_wlog_warning.*)
+		*(.rodata_wlog_info .rodata_wlog_info.* .rodata_wlog_debug .rodata_wlog_debug.*)
+		*(.rodata_wlog_verbose .rodata_wlog_verbose.*)
+	}
 	.data : {
 		s31r_payload_data_start = .;
 		*(.data .data.* .sdata .sdata.* .dram1 .dram1.*)

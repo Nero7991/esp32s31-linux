@@ -1,9 +1,12 @@
 register_chipv7_phy
 get_phy_version_str
-phy_init_param_set
-phy_wakeup_init
-phy_close_rf
-phy_get_romfunc_addr
+s31w_init
+s31w_start
+s31w_stop
+s31w_scan
+s31w_scan_get
+s31w_phy_enable
+s31w_phy_disable
 s31r_payload_data_start
 s31r_payload_data_end
 s31r_payload_bss_start

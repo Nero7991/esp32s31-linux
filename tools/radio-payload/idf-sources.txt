@@ -1,0 +1,22 @@
+# ESP-IDF sources (Apache-2.0) compiled into the payload unmodified, straight
+# from the ESP-IDF checkout. Each is compiled with the include paths and
+# defines of the reference ESP-IDF build (compile_commands.json), but with
+# plain rv32imafc machine flags. Path suffix as it appears in that build.
+esp_hw_support/modem/modem_clock.c
+esp_hw_support/modem/port/esp32s31/modem_clock_impl.c
+hal/esp32s31/modem_clock_hal.c
+esp_hw_support/periph_ctrl.c
+esp_phy/src/phy_init.c
+esp_phy/src/phy_common.c
+esp_phy/esp32s31/phy_init_data.c
+esp_wifi/regulatory/esp_wifi_regulatory.c
+# The FTM calibration constants are referenced by library code that stays
+# linked; the reference build has FTM off, which leaves this file empty.
+esp_wifi/src/ftm_load_calibration.c -DCONFIG_ESP_WIFI_FTM_ENABLE=1
+# RSN/WPA information element parser of the supplicant, so that scan records
+# carry the real authentication mode. Only the two parse wrappers are
+# referenced; the rest of these files is discarded at link time.
+wpa_supplicant/esp_supplicant/src/esp_wpa_main.c
+wpa_supplicant/src/rsn_supp/wpa_ie.c
+wpa_supplicant/src/common/wpa_common.c
+wpa_supplicant/src/rsn_supp/wpa.c

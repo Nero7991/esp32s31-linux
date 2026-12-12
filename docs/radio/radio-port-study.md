@@ -844,3 +844,33 @@ Size estimates are new lines of our own code, rough.
 - Whether blob-owned buffers may live in PSRAM.
 - How much of GrieferPig's arch diff is radio-specific versus P4 or general SMP work.
 - Legal status of combining the Apache-2.0 binary libraries with a GPL-2.0-only kernel.
+
+## CORRECTION 2026-12-12 (from stage 2, `stage2-wifi-init-scan.md`)
+
+Claims above that hardware work has since overturned or settled. The original text is left in
+place.
+
+- **Section 2.6 and 4, "Free: 0x2F024000..0x2F030000 (48 K) and 0x2F070000..0x2F07CFB0 (about
+  52 K), roughly 100 K" is WITHDRAWN.** OpenSBI's footprint is not its ELF load segments: it
+  places one 8 KiB stack per hart and its heap (`heap-size = <0x7000>` in the U-Boot device
+  tree) after `_fw_end`, so it reaches `0x2f02f000` (from `firmware/fw_base.S`; not probed on
+  the board). The ROM also keeps data lower than section 2.3 lists: `s_ticks_per_us` at
+  `0x2f07fa2c`, `.data_btdm` from `0x2f07f978`, `.data_ets` at `0x2f07e600`, and its stack
+  sentry at `0x2f07a600`. Really free with the original device tree: about 4 KiB below the DMA
+  pool and `0x2f070000..0x2f07a600` (42 KiB). Stage 2 took `0x2f050000..0x2f070000` from the
+  DMA pool instead.
+- **Section 2.6, SRAM as "the tightest resource".** For Wi-Fi init, start and scan the
+  libraries used 36.6 KB of SRAM at peak with task stacks in PSRAM. GrieferPig's 250 K+ is not
+  a requirement of the libraries at this stage. Traffic was not measured.
+- **Section 4, "Expect to need CONFIG_PREEMPT and CONFIG_HIGH_RES_TIMERS".** Not for a scan.
+- **Section 2.5, "INTMTX_MAX_SRC must be raised".** Only for Bluetooth and coex sources
+  (128 and up). Wi-Fi asks for 120 and 122, both on one interrupt number.
+- **Section 7, answered:** Wi-Fi requests sources 122 and 120 at priority 1; nothing in the
+  Wi-Fi init, start and scan path needs M-mode or CLIC access from S-mode; post-gc size of a
+  Wi-Fi payload with our adapter is 525 KB text, 7 KB data, 18 KB bss; the IDF-master ROM
+  linker scripts match the rev v0.0 ROM well enough for all of the above.
+- **Section 2.4:** the non-ROM imports list misses that `libmesh` and `libespnow` objects are
+  needed to satisfy net80211's references (ESP-IDF links them too), and that the FTM
+  calibration constants are referenced even with FTM off in this link.
+- **Section 5, stage 2 size estimate** (2500 to 4000 lines, 3 to 5 weeks): about 2500 lines
+  were written, in one session; the scan worked on the second kernel image flashed.
