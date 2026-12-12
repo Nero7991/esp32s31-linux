@@ -476,6 +476,12 @@ Nothing below has run, on any build:
 
 ## The pending test: join an open network and ping (five minutes)
 
+**Superseded (2026-12-12, stage 5 preparation).** The current procedure, for an open network
+and for a WPA2-PSK network, on the image the board runs now (kernel #24), is in
+`stage5-prep-wpa2.md`, "The pending test: join a network and ping". The text below is the
+stage 4 version, kept as it was written; its image check (`#13`) and its `dmesg` filter no
+longer fit the board. The test itself has still not been run.
+
 Needs: an open access point of your own (a phone hotspot without a password, or a spare
 router), 2.4 GHz, channel 1 to 11, with DHCP. `<NAME>` is its name, `<GW>` its address.
 Board on the final image (`uname -v` shows `#13 SMP Sat Dec 12 00:16:04 MST 2026`); if not:
@@ -545,6 +551,11 @@ After a passing run: decide the fate of the join lock, add the capture to `docs/
 update this file's "untested" list.
 
 ## Design note for stage 5 (WPA2-PSK). Not implemented.
+
+**Update (2026-12-12).** Option A was built and tested without a network:
+`stage5-prep-wpa2.md`. Measured against the estimates below: 33 supplicant sources instead of
+the 12 named here plus crypto, 51 kB of payload text (estimate 50 to 80 kB), no import beyond
+five libc and FreeRTOS calls, no NVS. The note is kept as it was written.
 
 Common to both options: the pairwise and group data encryption (CCMP) is done by the MAC
 hardware and `libpp` once keys are installed with `esp_wifi_set_sta_key_internal()`; the

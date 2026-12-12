@@ -25,9 +25,12 @@
  *
  * Stage 4 adds the station connection for open networks (esp_wifi_set_config,
  * esp_wifi_connect, esp_wifi_disconnect, the two station events) and the data
- * path (esp_wifi_internal_tx, esp_wifi_internal_reg_rxcb). The step from
- * "access point found" to authentication goes through sta_connect_w() below,
- * which refuses unless the kernel allowed joining for this attempt.
+ * path (esp_wifi_internal_tx, esp_wifi_internal_reg_rxcb).
+ *
+ * Stage 5 replaces the placeholder supplicant table with ESP-IDF's supplicant
+ * (WPA2-PSK). The step from "access point found" to authentication goes
+ * through the join lock in supp/s31_supp.c, which refuses unless the kernel
+ * allowed joining for this attempt.
  *
  * Nothing here transmits on its own: no soft AP, no automatic reconnect.
  */
@@ -264,183 +267,16 @@ esp_err_t esp_efuse_mac_get_default(uint8_t *mac)
 
 /* ----------------------------------------------------------- crypto, WPA */
 
-static int crypto_unavailable(void)
-{
-	GLOG("crypto callback used, none is provided in stage 2");
-	return -1;
-}
-
-#define NOCRYPTO(type) ((type)(void *)crypto_unavailable)
-
-const wpa_crypto_funcs_t g_wifi_default_wpa_crypto_funcs = {
-	.size = sizeof(wpa_crypto_funcs_t),
-	.version = ESP_WIFI_CRYPTO_VERSION,
-	.hmac_sha256_vector = NOCRYPTO(esp_hmac_sha256_vector_t),
-	.pbkdf2_sha1 = NOCRYPTO(esp_pbkdf2_sha1_t),
-	.aes_128_encrypt = NOCRYPTO(esp_aes_128_encrypt_t),
-	.aes_128_decrypt = NOCRYPTO(esp_aes_128_decrypt_t),
-	.omac1_aes_128 = NOCRYPTO(esp_omac1_aes_128_t),
-	.ccmp_decrypt = NOCRYPTO(esp_ccmp_decrypt_t),
-	.ccmp_encrypt = NOCRYPTO(esp_ccmp_encrypt_t),
-	.aes_gmac = NOCRYPTO(esp_aes_gmac_t),
-	.sha256_vector = NOCRYPTO(esp_sha256_vector_t),
-	.aes_wrap = NOCRYPTO(esp_aes_wrap_t),
-	.aes_unwrap = NOCRYPTO(esp_aes_unwrap_t),
-};
-
 /*
- * Supplicant callback table, same layout as struct wpa_funcs in ESP-IDF's
- * components/wpa_supplicant/esp_supplicant/src/esp_wifi_driver.h at 2ef4b3a9.
- * No supplicant runs in stage 2: station init succeeds, everything that would
- * start or continue an association fails. The information element parser is
- * the real one, so scan records get their authentication mode.
+ * Since stage 5 the supplicant is ESP-IDF's own (supp-sources.txt): the crypto
+ * callback table g_wifi_default_wpa_crypto_funcs comes from its crypto_ops.c
+ * and the supplicant callback table from esp_supplicant_init(). The join lock,
+ * the scan frame hook and the self-test are in supp/s31_supp.c.
  */
-struct s31_wpa_funcs {
-	bool (*wpa_sta_init)(void);
-	bool (*wpa_sta_deinit)(void);
-	int (*wpa_sta_connect)(uint8_t *bssid);
-	void (*wpa_sta_connected_cb)(uint8_t *bssid);
-	void (*wpa_sta_disconnected_cb)(uint8_t reason_code);
-	int (*wpa_sta_rx_eapol)(uint8_t *src_addr, uint8_t *buf, uint32_t len);
-	bool (*wpa_sta_in_4way_handshake)(void);
-	void *(*wpa_ap_init)(void);
-	bool (*wpa_ap_deinit)(void *data);
-	bool (*wpa_ap_join)(void *join);
-	bool (*wpa_ap_remove)(uint8_t *bssid);
-	uint8_t *(*wpa_ap_get_wpa_ie)(size_t *len);
-	bool (*wpa_ap_rx_eapol)(void *hapd_data, void *sm, uint8_t *data, size_t data_len);
-	void (*wpa_ap_get_peer_spp_msg)(void *sm, bool *spp_cap, bool *spp_req);
-	char *(*wpa_config_parse_string)(const char *value, size_t *len);
-	int (*wpa_parse_wpa_ie)(const uint8_t *wpa_ie, size_t wpa_ie_len, void *data);
-	int (*wpa_config_bss)(uint8_t *bssid);
-	int (*wpa_michael_mic_failure)(uint16_t is_unicast);
-	uint8_t *(*wpa3_build_sae_msg)(uint8_t *bssid, uint32_t type, size_t *len);
-	int (*wpa3_parse_sae_msg)(uint8_t *buf, size_t len, uint32_t type, uint16_t status);
-	int (*wpa3_hostap_handle_auth)(uint8_t *buf, size_t len, uint32_t type, uint16_t status, uint8_t *bssid);
-	int (*wpa_sta_rx_mgmt)(uint8_t type, uint8_t *frame, size_t len, uint8_t *sender, int8_t rssi, uint8_t channel, uint64_t current_tsf);
-	void (*wpa_config_done)(void);
-	uint8_t *(*owe_build_dhie)(uint16_t group);
-	int (*owe_process_assoc_resp)(const uint8_t *rsn_ie, size_t rsn_len, const uint8_t *dh_ie, size_t dh_len);
-	void (*wpa_sta_clear_curr_pmksa)(void);
-	void (*wpa_config_reload)(void);
-	int (*wpa_parse_wpa_ie_scan_only)(const uint8_t *wpa_ie, size_t wpa_ie_len, void *data);
-};
-
-static uint32_t s_wpa_ie_parse_calls, s_wpa_ie_parse_fails;
-
-/* components/wpa_supplicant/esp_supplicant/src/esp_wpa_main.c, compiled in. */
-int wpa_parse_wpa_ie_wrapper(const uint8_t *wpa_ie, size_t wpa_ie_len, void *data);
-int wpa_parse_wpa_ie_scan_only_wrapper(const uint8_t *wpa_ie, size_t wpa_ie_len, void *data);
-
-/* components/wpa_supplicant/esp_supplicant/src/esp_wifi_driver.h */
-#define S31_NONE_AUTH	0x01
-uint8_t esp_wifi_sta_get_prof_authmode_internal(void);
-esp_err_t esp_wifi_sta_connect_internal(const uint8_t *bssid);
-
-static bool s_join_allowed;
-static uint32_t s_sta_connect_calls, s_sta_connect_refused;
-
-/*
- * wpa_sta_connect: the library has chosen a BSS for the configured network
- * and asks the supplicant to go on. ESP-IDF's wpa_sta_connect() (esp_wpa_main.c)
- * sets up the key management for the profile, adds its association request
- * elements (radio measurement, MBO) and calls esp_wifi_sta_connect_internal(),
- * which starts authentication. Here: open profiles only, no extra elements,
- * and only when the kernel driver allowed joining for this attempt. A refusal
- * means no authentication frame is sent.
- */
-static int sta_connect_w(uint8_t *bssid)
-{
-	uint8_t mode = esp_wifi_sta_get_prof_authmode_internal();
-	int r;
-
-	s_sta_connect_calls++;
-	if (!bssid || !s_join_allowed || mode != S31_NONE_AUTH) {
-		s_sta_connect_refused++;
-		GLOG("wpa_sta_connect refused: join %s, profile auth mode %u (open is %u)",
-		     s_join_allowed ? "allowed" : "not allowed", mode, S31_NONE_AUTH);
-		return -1;
-	}
-	r = esp_wifi_sta_connect_internal(bssid);
-	GLOG("wpa_sta_connect: esp_wifi_sta_connect_internal %d (0x%x)", r, r);
-	return r;
-}
-
-static bool wpa_true(void) { return true; }
-static bool wpa_false(void) { return false; }
-static int wpa_fail(void) { return -1; }
-static void wpa_void(void) { }
-static void *wpa_null(void) { return NULL; }
-static int wpa_parse_ie_w(const uint8_t *ie, size_t len, void *data)
-{
-	int r = wpa_parse_wpa_ie_wrapper(ie, len, data);
-
-	s_wpa_ie_parse_calls++;
-	if (r)
-		s_wpa_ie_parse_fails++;
-	return r;
-}
-
-static int wpa_parse_ie_scan_w(const uint8_t *ie, size_t len, void *data)
-{
-	int r = wpa_parse_wpa_ie_scan_only_wrapper(ie, len, data);
-
-	s_wpa_ie_parse_calls++;
-	if (r)
-		s_wpa_ie_parse_fails++;
-	return r;
-}
-
-/*
- * Beacons and probe responses, while a cfg80211 scan runs (stage 3). The
- * library calls this for the management subtypes registered with
- * esp_wifi_register_mgmt_frame_internal(); "frame" starts at the fixed fields
- * of the frame body (timestamp, beacon interval, capability) and is followed
- * by the information elements. Same use as esp-hosted-ng's firmware
- * (esp_hosted_ng/esp/esp_driver/network_adapter/main/cmd.c, sta_rx_probe).
- */
-static int sta_rx_mgmt_w(uint8_t type, uint8_t *frame, size_t len, uint8_t *sender,
-			 int8_t rssi, uint8_t channel, uint64_t tsf)
-{
-	if (!frame || !sender)
-		return -1;
-	s31k_scan_frame(type, frame, len, sender, rssi, channel,
-			(uint32_t)tsf, (uint32_t)(tsf >> 32));
-	return 0;
-}
-
-static struct s31_wpa_funcs s_wpa_cb = {
-	.wpa_sta_init = wpa_true,
-	.wpa_sta_deinit = wpa_true,
-	.wpa_sta_connect = sta_connect_w,
-	.wpa_sta_connected_cb = (void *)wpa_void,
-	.wpa_sta_disconnected_cb = (void *)wpa_void,
-	.wpa_sta_rx_eapol = (void *)wpa_fail,
-	.wpa_sta_in_4way_handshake = wpa_false,
-	.wpa_ap_init = wpa_null,
-	.wpa_ap_deinit = (void *)wpa_true,
-	.wpa_ap_join = (void *)wpa_false,
-	.wpa_ap_remove = (void *)wpa_true,
-	.wpa_ap_get_wpa_ie = (void *)wpa_null,
-	.wpa_ap_rx_eapol = (void *)wpa_false,
-	.wpa_ap_get_peer_spp_msg = (void *)wpa_void,
-	.wpa_config_parse_string = (void *)wpa_null,
-	.wpa_parse_wpa_ie = wpa_parse_ie_w,
-	.wpa_config_bss = NULL,
-	.wpa_michael_mic_failure = (void *)wpa_fail,
-	.wpa3_build_sae_msg = (void *)wpa_null,
-	.wpa3_parse_sae_msg = (void *)wpa_fail,
-	.wpa3_hostap_handle_auth = (void *)wpa_fail,
-	.wpa_sta_rx_mgmt = sta_rx_mgmt_w,
-	.wpa_config_done = wpa_void,
-	.owe_build_dhie = (void *)wpa_null,
-	.owe_process_assoc_resp = (void *)wpa_fail,
-	.wpa_sta_clear_curr_pmksa = wpa_void,
-	.wpa_config_reload = wpa_void,
-	.wpa_parse_wpa_ie_scan_only = wpa_parse_ie_scan_w,
-};
-
-int esp_wifi_register_wpa_cb_internal(struct s31_wpa_funcs *cb);
+int esp_supplicant_init(void);
+void s31s_join_allow(int allowed);
+int s31s_scan_frames(int on);
+void s31s_stat(uint32_t *out);
 
 /* ------------------------------------------------------- Wi-Fi OS adapter */
 
@@ -906,6 +742,18 @@ int s31w_init(int cpu_mhz, int static_rx, int dynamic_rx)
 	esp_wifi_power_domain_on();
 
 	cfg.nvs_enable = 0;
+	/*
+	 * WIFI_INIT_CONFIG_DEFAULT takes the feature bits from the reference
+	 * build's sdkconfig, which has WPA3, OWE, GMAC and enterprise on. The
+	 * supplicant in the payload has none of them (supp-config/sdkconfig.h),
+	 * and the library must not choose what the supplicant cannot do, for
+	 * example SAE on a network that offers WPA2 and WPA3. These are the bits
+	 * ESP-IDF itself leaves out when the options are off.
+	 */
+	cfg.feature_caps &= ~(uint64_t)(CONFIG_FEATURE_WPA3_SAE_BIT | CONFIG_FEATURE_GMAC_BIT |
+					CONFIG_FEATURE_WIFI_ENT_BIT | CONFIG_FEATURE_OWE_SOFTAP_BIT |
+					CONFIG_FEATURE_WPA3_OWE_STA_BIT);
+	GLOG("wifi feature caps 0x%x", (unsigned)cfg.feature_caps);
 	if (static_rx > 0)
 		cfg.static_rx_buf_num = static_rx;
 	if (dynamic_rx > 0)
@@ -915,8 +763,11 @@ int s31w_init(int cpu_mhz, int static_rx, int dynamic_rx)
 	if (r != ESP_OK)
 		return r;
 	esp_phy_modem_init(0);
-	r = esp_wifi_register_wpa_cb_internal(&s_wpa_cb);
-	GLOG("esp_wifi_register_wpa_cb_internal %d", r);
+	/* As esp_wifi_init() does next: the supplicant registers its callbacks. */
+	r = esp_supplicant_init();
+	GLOG("esp_supplicant_init %d (0x%x)", r, r);
+	if (r != ESP_OK)
+		return r;
 	modem_clock_configure_wifi_status(true);
 	s_inited = true;
 	return ESP_OK;
@@ -951,6 +802,7 @@ int s31w_stop(void)
 int s31w_scan(int *count)
 {
 	uint16_t n = 0;
+	uint32_t st[8];
 	int r;
 
 	r = esp_wifi_scan_start(NULL, true);
@@ -958,8 +810,9 @@ int s31w_scan(int *count)
 	if (r != ESP_OK)
 		return r;
 	r = esp_wifi_scan_get_ap_num(&n);
+	s31s_stat(st);
 	GLOG("esp_wifi_scan_get_ap_num %d, %u found, IE parse callbacks %u, failed %u", r, n,
-	     (unsigned)s_wpa_ie_parse_calls, (unsigned)s_wpa_ie_parse_fails);
+	     (unsigned)st[2], (unsigned)st[3]);
 	*count = n;
 	return r;
 }
@@ -1021,11 +874,6 @@ int s31w_phy_disable(void)
 
 /* ------------------------------------------- stage 3: cfg80211 entry points */
 
-int esp_wifi_register_mgmt_frame_internal(uint32_t type, uint32_t subtype);
-
-#define STYPE_PROBE_RESP	5
-#define STYPE_BEACON		8
-
 /* Station address as the library would read it, from eFuse. No Wi-Fi init needed. */
 int s31w_efuse_mac(uint8_t *mac)
 {
@@ -1085,7 +933,7 @@ int s31w_scan_begin(const struct s31w_scan_req *req)
 	cfg.scan_type = req->passive ? WIFI_SCAN_TYPE_PASSIVE : WIFI_SCAN_TYPE_ACTIVE;
 	cfg.channel_bitmap.ghz_2_channels = req->chan_bitmap & 0x7ffe;
 	if (req->frames) {
-		r = esp_wifi_register_mgmt_frame_internal((1u << STYPE_BEACON) | (1u << STYPE_PROBE_RESP), 0);
+		r = s31s_scan_frames(1);
 		if (r != ESP_OK)
 			GLOG("esp_wifi_register_mgmt_frame_internal %d (0x%x)", r, r);
 	}
@@ -1093,7 +941,7 @@ int s31w_scan_begin(const struct s31w_scan_req *req)
 	if (r != ESP_OK) {
 		GLOG("esp_wifi_scan_start %d (0x%x)", r, r);
 		if (req->frames)
-			esp_wifi_register_mgmt_frame_internal(0, 0);
+			s31s_scan_frames(0);
 	}
 	return r;
 }
@@ -1108,7 +956,7 @@ int s31w_scan_stop(void)
 
 int s31w_scan_end(void)
 {
-	return esp_wifi_register_mgmt_frame_internal(0, 0);
+	return s31s_scan_frames(0);
 }
 
 /* A scan record with what the kernel needs to describe a BSS to cfg80211. */
@@ -1204,18 +1052,36 @@ struct s31w_conn_req {
 	uint8_t channel;	/* hint, 0: none */
 	uint8_t join;		/* 0: look for the network only, never authenticate */
 	uint8_t frames;		/* deliver beacons and probe responses of the search */
-	uint8_t pad;
+	uint8_t auth;		/* S31W_AUTH_* */
+	uint8_t pmf_required;
+	uint8_t key_len;	/* 8..63: passphrase; 64: the PSK as hex digits */
+	uint8_t key[64];
 };
 
+#define S31W_AUTH_OPEN		0
+#define S31W_AUTH_WPA2_PSK	1	/* WPA2-PSK, or better if the access point offers it */
+#define S31W_AUTH_WPA_PSK	2	/* also accept WPA (version 1, TKIP) */
+
 /*
- * Configure the station for an open network and start connecting. Returns at
- * once; WIFI_EVENT_STA_CONNECTED or WIFI_EVENT_STA_DISCONNECTED follows.
- * No password, authentication threshold open, no protected management frames,
- * no retry inside the library (failure_retry_cnt 0): one attempt, one event.
+ * Configure the station and start connecting. Returns at once;
+ * WIFI_EVENT_STA_CONNECTED or WIFI_EVENT_STA_DISCONNECTED follows.
+ * No retry inside the library (failure_retry_cnt 0): one attempt, one event.
+ *
+ * Open: no password, authentication threshold open, no protected management
+ * frames. WPA2-PSK: the passphrase or the PSK goes into the station profile,
+ * from where ESP-IDF's supplicant takes it when the library has found the
+ * access point (wpa_sta_connect -> wpa_set_bss -> wpa_set_passphrase: PBKDF2
+ * for a passphrase, hexstr2bin for 64 hex digits); the threshold keeps the
+ * library from joining a network with weaker security under the same name.
+ * Protected management frames are used when the access point offers them,
+ * which is ESP-IDF's default.
+ *
+ * The key is never logged. The local copy is wiped before returning; the
+ * library keeps the profile until the next s31w_connect() replaces it.
  */
 int s31w_connect(const struct s31w_conn_req *req)
 {
-	wifi_config_t cfg;
+	static wifi_config_t cfg;	/* 300 bytes, kept off the 32 KiB stack */
 	int r;
 
 	memset(&cfg, 0, sizeof(cfg));
@@ -1230,29 +1096,42 @@ int s31w_connect(const struct s31w_conn_req *req)
 		cfg.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
 	}
 	cfg.sta.channel = req->channel;
-	cfg.sta.threshold.authmode = WIFI_AUTH_OPEN;
-	cfg.sta.pmf_cfg.capable = false;
-	cfg.sta.pmf_cfg.required = false;
 	cfg.sta.failure_retry_cnt = 0;
+	if (req->auth == S31W_AUTH_OPEN) {
+		cfg.sta.threshold.authmode = WIFI_AUTH_OPEN;
+		cfg.sta.pmf_cfg.capable = false;
+		cfg.sta.pmf_cfg.required = false;
+	} else {
+		if (req->key_len < 8 || req->key_len > 64)
+			return ESP_ERR_INVALID_ARG;
+		memcpy(cfg.sta.password, req->key, req->key_len);
+		cfg.sta.threshold.authmode = req->auth == S31W_AUTH_WPA_PSK ?
+					     WIFI_AUTH_WPA_PSK : WIFI_AUTH_WPA2_PSK;
+		cfg.sta.pmf_cfg.capable = true;
+		cfg.sta.pmf_cfg.required = req->pmf_required;
+	}
 
-	s_join_allowed = req->join;
+	s31s_join_allow(req->join);
 	r = esp_wifi_set_config(WIFI_IF_STA, &cfg);
+	memset(&cfg, 0, sizeof(cfg));
 	if (r != ESP_OK) {
 		GLOG("esp_wifi_set_config %d (0x%x)", r, r);
-		s_join_allowed = false;
+		s31s_join_allow(0);
 		return r;
 	}
 	if (req->frames) {
-		r = esp_wifi_register_mgmt_frame_internal((1u << STYPE_BEACON) | (1u << STYPE_PROBE_RESP), 0);
+		r = s31s_scan_frames(1);
 		if (r != ESP_OK)
 			GLOG("esp_wifi_register_mgmt_frame_internal %d (0x%x)", r, r);
 	}
 	r = esp_wifi_connect();
-	GLOG("esp_wifi_connect %d (0x%x), join %s", r, r, req->join ? "allowed" : "not allowed");
+	GLOG("esp_wifi_connect %d (0x%x), %s, join %s", r, r,
+	     req->auth == S31W_AUTH_OPEN ? "open" : req->key_len == 64 ? "WPA2-PSK (psk)" :
+	     "WPA2-PSK (passphrase)", req->join ? "allowed" : "not allowed");
 	if (r != ESP_OK) {
-		s_join_allowed = false;
+		s31s_join_allow(0);
 		if (req->frames)
-			esp_wifi_register_mgmt_frame_internal(0, 0);
+			s31s_scan_frames(0);
 	}
 	return r;
 }
@@ -1261,17 +1140,21 @@ int s31w_disconnect(void)
 {
 	int r;
 
-	s_join_allowed = false;
+	s31s_join_allow(0);
 	r = esp_wifi_disconnect();
 	GLOG("esp_wifi_disconnect %d (0x%x)", r, r);
 	return r;
 }
 
-/* out[0], out[1]: calls of the library's wpa_sta_connect hook, and how many were refused. */
+/*
+ * out[0], out[1]: calls of the library's wpa_sta_connect hook, and how many
+ * were refused by the join lock; [2], [3]: element parser calls and failures;
+ * [4]: EAPOL-Key frames received; [5]: EAPOL frames sent; [6]: keys installed;
+ * [7]: handshakes completed.
+ */
 void s31w_conn_stat(uint32_t *out)
 {
-	out[0] = s_sta_connect_calls;
-	out[1] = s_sta_connect_refused;
+	s31s_stat(out);
 }
 
 /* The access point the station is associated with, as a scan record. */

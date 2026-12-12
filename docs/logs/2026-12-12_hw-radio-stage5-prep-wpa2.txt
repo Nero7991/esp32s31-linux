@@ -1,0 +1,695 @@
+Radio stage 5 preparation: WPA2-PSK with ESP-IDF's supplicant inside the payload, tested without
+joining any network.
+Waveshare ESP32-S31-Zero, Linux 6.18 fork, branch esp32s31-zero/radio-wip at 37f9ba021, 2026-12-12.
+Console captures made with scripts/console-run.py, in the order they were taken. Removed: the
+boot log, library chatter (register dumps, "wifi: I/W (...)" lines), per-record and per-frame scan
+lines, repeated counter lines, empty prompts. Hardware addresses are blanked.
+The only network name given to the library is s31-no-such-network, which does not exist;
+not-allowed-name was refused by the driver before it reached the library. The keys are published
+test vectors: passphrase "password" with its PSK for the SSID "IEEE" (IEEE 802.11i-2004 H.4.3),
+and a made-up 63 character passphrase. The frames the self-test prints belong to a handshake made
+up for the test (tools/radio-payload/gen-supp-vectors.py); no real network, address or key is in
+this file. Lines starting with "[host" are the test runner's notes: the command it typed and the
+time on the host. Complete captures: out/stage5/ (not in git).
+
+====================================================================================================
+First image of stage 5 (kernel #22): the one self-test check that failed. The station's RSN
+element in message 2/4 was the short form; cause: the test did not tell the supplicant that the
+access point announces a complete element (see the stage document). Fixed in the test.
+(04-selftest.log, extract)
+====================================================================================================
+[   23.568593] s31radio: selftest: ok  : handshake: own RSN element generated
+[   24.029009] s31radio: selftest: ok  : handshake: message 1/4 accepted
+[   24.031330] s31radio: selftest: FAIL: handshake: message 2/4 is the expected frame (SNonce, RSN element, MIC)
+[   24.040435] s31radio: selftest:   sent 000: 020000000100020000000200888e0103006702010a0000000000000000000140
+[   24.050176] s31radio: selftest:   sent 032: 4142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f00
+[   24.060006] s31radio: selftest:   sent 064: 00000000000000000000000000000000000000000000000000000000000000b6
+[   24.069915] s31radio: selftest:   sent 096: 3904753a8fa05f82726ee1830d8910000830060100000fac04
+[   24.078362] s31radio: selftest:   want 000: 020000000100020000000200888e0103007502010a0000000000000000000140
+[   24.088473] s31radio: selftest:   want 032: 4142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f00
+[   24.098053] s31radio: selftest:   want 064: 000000000000000000000000000000000000000000000000000000000000007e
+[   24.107835] s31radio: selftest:   want 096: 7e86042c03058d813a00b521e590d5001630140100000fac040100000fac0401
+[   24.117748] s31radio: selftest:   want 128: 00000fac020020
+
+====================================================================================================
+Final image (kernel #24), fresh boot: memory, self-test before Wi-Fi is initialised, wiphy,
+self-test with Wi-Fi started, connect variants V1 to V16
+(40-final-a.log)
+====================================================================================================
+[host   10.03s] sent 'free'
+free
+              total        used        free      shared  buff/cache   available
+Mem:          14140        2696       10916           0         528       10476
+Swap:             0           0           0
+[host   11.64s] sent 'uname -v'
+uname -v
+#24 SMP Sat Dec 12 03:17:48 MST 2026
+[host   13.25s] sent "grep 'MemTotal\\|^Slab' /proc/meminfo"
+grep 'MemTotal\|^Slab' /proc/meminfo
+MemTotal:          14140 kB
+Slab:               1456 kB
+[host   14.85s] sent 'dmesg -n 1; dmesg -c > /dev/null'
+dmesg -n 1; dmesg -c > /dev/null
+[host   16.51s] sent 'echo "wpa selftest" > /proc/s31radio; echo rc=$?'
+echo "wpa selftest" > /proc/s31radio; echo rc=$?
+rc=0
+[host   24.08s] sent 'dmesg -c | grep "selftest" > /tmp/st.txt; wc -l < /tmp/st.txt'
+dmesg -c | grep "selftest" > /tmp/st.txt; wc -l < /tmp/st.txt
+59
+[host   25.84s] sent 's31p cat /tmp/st.txt'
+s31p cat /tmp/st.txt
+[   15.040974] s31radio: selftest: ok  : pbkdf2_sha1 IEEE 802.11i H.4.3 #1, 4096 iterations, 32 bytes, 445 ms
+[   15.483580] s31radio: selftest: ok  : pbkdf2_sha1 IEEE 802.11i H.4.3 #2, 4096 iterations, 32 bytes, 442 ms
+[   15.926069] s31radio: selftest: ok  : pbkdf2_sha1 IEEE 802.11i H.4.3 #3, 4096 iterations, 32 bytes, 442 ms
+[   15.926563] s31radio: selftest: ok  : pbkdf2_sha1 RFC 6070 #1, 1 iterations, 20 bytes, 0 ms
+[   15.927401] s31radio: selftest: ok  : pbkdf2_sha1 RFC 6070 #2, 2 iterations, 20 bytes, 0 ms
+[   16.148183] s31radio: selftest: ok  : pbkdf2_sha1 RFC 6070 #3, 4096 iterations, 20 bytes, 220 ms
+[   16.590649] s31radio: selftest: ok  : pbkdf2_sha1 RFC 6070 #5, 4096 iterations, 25 bytes, 442 ms
+[   17.032525] s31radio: selftest: ok  : pbkdf2_sha1 through the library's crypto table
+[   17.032762] s31radio: selftest: ok  : hexstr2bin of a 64 digit PSK
+[   17.033180] s31radio: selftest: ok  : sha1_prf IEEE 802.11i H.6.3 #1, 64 bytes
+[   17.033582] s31radio: selftest: ok  : sha1_prf IEEE 802.11i H.6.3 #2, 64 bytes
+[   17.033823] s31radio: selftest: ok  : hmac_sha1 RFC 2202 case 2
+[   17.034077] s31radio: selftest: ok  : hmac_md5 RFC 2202 case 2
+[   17.034299] s31radio: selftest: ok  : wpa_eapol_key_mic version 2 (HMAC-SHA1-128), RFC 2202 case 2
+[   17.034465] s31radio: selftest: ok  : wpa_eapol_key_mic version 1 (HMAC-MD5), RFC 2202 case 2
+[   17.035350] s31radio: selftest: ok  : wpa_eapol_key_mic version 3 (AES-128-CMAC), RFC 4493 example 2
+[   17.035766] s31radio: selftest: ok  : aes_unwrap RFC 3394 4.1
+[   17.036036] s31radio: selftest: ok  : aes_wrap RFC 3394 4.1
+[   17.036292] s31radio: selftest: ok  : aes_unwrap rejects a damaged key block
+[   17.036519] s31radio: selftest: ok  : aes_unwrap through the library's crypto table
+[   17.036967] s31radio: selftest: ok  : wpa_pmk_to_ptk: KCK, KEK and TK of the handshake vector
+[   17.037200] s31radio: selftest: ok  : handshake: own RSN element generated
+[   17.037329] s31radio: selftest: ok  : handshake: access point RSN element set
+[   17.481214] s31radio: selftest: ok  : handshake: PMK from the passphrase
+[   17.482010] s31radio: selftest: ok  : handshake: message 1/4 accepted
+[   17.482200] s31radio: selftest: ok  : handshake: message 2/4 is the expected frame (SNonce, RSN element, MIC)
+[   17.482338] s31radio: selftest:   sent 000: 020000000100020000000200888e0103007502010a0000000000000000000140
+[   17.482448] s31radio: selftest:   sent 032: 4142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f00
+[   17.482546] s31radio: selftest:   sent 064: 000000000000000000000000000000000000000000000000000000000000007e
+[   17.482646] s31radio: selftest:   sent 096: 7e86042c03058d813a00b521e590d5001630140100000fac040100000fac0401
+[   17.483238] s31radio: selftest:   sent 128: 00000fac020020
+[   17.483411] s31radio: selftest: ok  : handshake: PTK derived (KCK, KEK, TK as computed on the host)
+[   17.483772] s31radio: selftest: ok  : handshake: message 3/4 with one MIC bit flipped is dropped, nothing sent or installed
+[   17.484100] s31radio: selftest: ok  : handshake: message 3/4 made with another passphrase is dropped, nothing sent or installed
+[   17.484927] s31radio: selftest: ok  : handshake: message 3/4 accepted (MIC verified, key data unwrapped, RSN element matches)
+[   17.485117] s31radio: selftest: ok  : handshake: message 4/4 is the expected frame
+[   17.485242] s31radio: selftest:   sent 000: 020000000100020000000200888e0103005f02030a0000000000000000000200
+[   17.485352] s31radio: selftest:   sent 032: 0000000000000000000000000000000000000000000000000000000000000000
+[   17.485452] s31radio: selftest:   sent 064: 000000000000000000000000000000000000000000000000000000000000001c
+[   17.485549] s31radio: selftest:   sent 096: 2da055cc2069dd1927ad2d0b4344730000
+[   17.485641] s31radio: selftest: ok  : handshake: no key installed before 4/4 is on the air
+[   17.485826] s31radio: selftest: ok  : handshake: two keys installed after the transmit callback
+[   17.485949] s31radio: selftest: ok  : handshake: pairwise key is the TK, CCMP, index 0
+[   17.486039] s31radio: selftest: ok  : handshake: group key is the GTK of message 3/4, CCMP, index 1
+[   17.486140] s31radio: selftest: ok  : handshake: completed, the library is told once (esp_wifi_auth_done_internal)
+[   17.486258] s31radio: selftest: ok  : handshake: replayed message 3/4 is dropped, no key reinstalled
+[   17.487687] s31radio: selftest: ok  : group rekey: message 1/2 accepted
+[   17.487927] s31radio: selftest: ok  : group rekey: message 2/2 is the expected frame
+[   17.488052] s31radio: selftest:   sent 000: 020000000100020000000200888e0103005f0203020000000000000000000300
+[   17.488161] s31radio: selftest:   sent 032: 0000000000000000000000000000000000000000000000000000000000000000
+[   17.488263] s31radio: selftest:   sent 064: 0000000000000000000000000000000000000000000000000000000000000064
+[   17.488360] s31radio: selftest:   sent 096: b0abc7311ef610a3c2a5f0b992e55d0000
+[   17.488454] s31radio: selftest: ok  : group rekey: one more key installed
+[   17.488552] s31radio: selftest: ok  : group rekey: new group key, CCMP, index 2
+[   17.488649] s31radio: selftest: ok  : group rekey: state back to completed
+[   17.488767] s31radio: selftest: ok  : group rekey: replayed message 1/2 is dropped
+[   17.488884] s31radio: selftest: ok  : handshake: the supplicant never asked for a deauthentication
+[   17.488999] s31radio: selftest: 44 checks, 0 failed; one PMK derivation 445 ms
+[   17.489082] s31radio: wpa: selftest: 44 checks, 0 failed, PMK derivation 445 ms
+[host   34.72s] sent "iw phy > /tmp/phy.txt; grep -A3 'Supported Ciphers' /tmp/phy.txt; grep -i -A2 'extended features' /tmp/phy.txt"
+iw phy > /tmp/phy.txt; grep -A3 'Supported Ciphers' /tmp/phy.txt; grep -i -A
+2 'extended features' /tmp/phy.txt
+	Supported Ciphers:
+		* TKIP (00-0f-ac:2)
+		* CCMP-128 (00-0f-ac:4)
+		* CMAC (00-0f-ac:6)
+	Supported extended features:
+		* [ 4WAY_HANDSHAKE_STA_PSK ]: 4-way handshake with PSK in station mode
+		* [ MFP_OPTIONAL ]: MFP_OPTIONAL value in ATTR_USE_MFP
+[host   36.63s] sent 'ip link set wlan0 up; echo rc=$?'
+ip link set wlan0 up; echo rc=$?
+rc=0
+[host   40.29s] sent 'echo "wpa selftest" > /proc/s31radio; echo rc=$?'
+echo "wpa selftest" > /proc/s31radio; echo rc=$?
+rc=0
+[host   47.87s] sent 'dmesg -c | grep "selftest: [0-9]\\|selftest: FAIL\\|wpa: selftest\\|feature caps\\|esp_supplicant_init" > /tmp/st2.txt; s31p cat /tmp/st2.txt'
+dmesg -c | grep "selftest: [0-9]\|selftest: FAIL\|wpa: selftest\|feature cap
+s\|esp_supplicant_init" > /tmp/st2.txt; s31p cat /tmp/st2.txt
+[   34.748965] s31radio: glue: wifi feature caps 0x100
+[   34.781064] s31radio: glue: esp_supplicant_init 0 (0x0)
+[   41.263970] s31radio: selftest: 44 checks, 0 failed; one PMK derivation 439 ms
+[   41.264058] s31radio: wpa: selftest: 44 checks, 0 failed, PMK derivation 439 ms
+[host   52.09s] sent 'echo "cfg verbose 1" > /proc/s31radio'
+echo "cfg verbose 1" > /proc/s31radio
+[host   53.64s] sent 'iw event -t > /tmp/ev.txt 2>&1 &'
+iw event -t > /tmp/ev.txt 2>&1 &
+[host   55.20s] sent 'echo V1 open; iw dev wlan0 connect s31-no-such-network; echo rc=$?'
+echo V1 open; iw dev wlan0 connect s31-no-such-network; echo rc=$?
+V1 open
+rc=0
+[host   60.97s] sent 'echo V2 passphrase; echo "cfg psk password" > /proc/s31radio; echo rc=$?; iw dev wlan0 connect s31-no-such-network; echo rc=$?'
+echo V2 passphrase; echo "cfg psk password" > /proc/s31radio; echo rc=$?; iw
+ dev wlan0 connect s31-no-such-network; echo rc=$?
+V2 passphrase
+rc=0
+rc=0
+[host   66.79s] sent 'echo V3 hex psk; echo "cfg psk f42c6fc52df0ebef9ebb4b90b38a5f902e83fe1b135a70e23aed762e9710a12e" > /proc/s31radio; echo rc=$?; iw dev wlan0 connect s31-no-such-network; echo rc=$?'
+echo V3 hex psk; echo "cfg psk f42c6fc52df0ebef9ebb4b90b38a5f902e83fe1b135a7
+0e23aed762e9710a12e" > /proc/s31radio; echo rc=$?; iw dev wlan0 connect s31-no-s
+uch-network; echo rc=$?
+V3 hex psk
+rc=0
+rc=0
+[host   72.61s] sent 'echo V4 nl80211 psk from stdin; echo f42c6fc52df0ebef9ebb4b90b38a5f902e83fe1b135a70e23aed762e9710a12e | s31nlconn wlan0 s31-no-such-network -; echo rc=$?'
+echo V4 nl80211 psk from stdin; echo f42c6fc52df0ebef9ebb4b90b38a5f902e83fe1
+b135a70e23aed762e9710a12e | s31nlconn wlan0 s31-no-such-network -; echo rc=$?
+V4 nl80211 psk from stdin
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+rc=0
+[host   78.28s] sent 'echo V5 nl80211 no key; s31nlconn wlan0 s31-no-such-network nokey; echo rc=$?'
+echo V5 nl80211 no key; s31nlconn wlan0 s31-no-such-network nokey; echo rc=$
+?
+V5 nl80211 no key
+connect request (WPA2, CCMP, no PSK): Invalid argument (-22)
+rc=1
+[host   80.89s] sent 'echo V6 nl80211 wpa1 tkip; s31nlconn wlan0 s31-no-such-network wpa1 f42c6fc52df0ebef9ebb4b90b38a5f902e83fe1b135a70e23aed762e9710a12e; echo rc=$?'
+echo V6 nl80211 wpa1 tkip; s31nlconn wlan0 s31-no-such-network wpa1 f42c6fc5
+2df0ebef9ebb4b90b38a5f902e83fe1b135a70e23aed762e9710a12e; echo rc=$?
+V6 nl80211 wpa1 tkip
+connect request (WPA, TKIP, PSK attached): accepted (0)
+rc=0
+[host   86.56s] sent 'echo V7 short key; echo "cfg psk short" > /proc/s31radio; echo rc=$?'
+echo V7 short key; echo "cfg psk short" > /proc/s31radio; echo rc=$?
+V7 short key
+sh: write error: Invalid argument
+rc=1
+[host   88.12s] sent 'echo V8 64 characters not hex; echo "cfg psk 0123456789012345678901234567890123456789012345678901234567890xyz" > /proc/s31radio; echo rc=$?'
+echo V8 64 characters not hex; echo "cfg psk 0123456789012345678901234567890
+123456789012345678901234567890xyz" > /proc/s31radio; echo rc=$?
+V8 64 characters not hex
+sh: write error: Invalid argument
+rc=1
+[host   89.72s] sent 'echo V9 passphrase of 63 with spaces; echo "cfg psk a passphrase with spaces, sixty-three characters long, padded.." > /proc/s31radio; echo rc=$?; iw dev wlan0 connect s31-no-such-network; echo rc=$?'
+echo V9 passphrase of 63 with spaces; echo "cfg psk a passphrase with spaces
+, sixty-three characters long, padded.." > /proc/s31radio; echo rc=$?; iw dev wl
+an0 connect s31-no-such-network; echo rc=$?
+V9 passphrase of 63 with spaces
+rc=0
+rc=0
+[host   95.54s] sent 'echo V10 wep key; iw dev wlan0 connect s31-no-such-network key 0:abcde; echo rc=$?'
+echo V10 wep key; iw dev wlan0 connect s31-no-such-network key 0:abcde; echo
+ rc=$?
+V10 wep key
+command failed: Invalid argument (-22)
+rc=234
+[host   98.31s] sent 'echo V11 key and a name the lock refuses; echo "cfg psk password" > /proc/s31radio; iw dev wlan0 connect not-allowed-name; echo rc=$?'
+echo V11 key and a name the lock refuses; echo "cfg psk password" > /proc/s3
+1radio; iw dev wlan0 connect not-allowed-name; echo rc=$?
+V11 key and a name the lock refuses
+command failed: Operation not permitted (-1)
+rc=255
+[host  101.12s] sent 'echo V12 forget; s31psk -c; echo rc=$?'
+echo V12 forget; s31psk -c; echo rc=$?
+V12 forget
+key forgotten
+rc=0
+[host  102.72s] sent 'echo V13 s31psk prompt'
+echo V13 s31psk prompt
+V13 s31psk prompt
+[host  104.28s] sent 's31psk'
+s31psk
+WPA2 passphrase (not shown):
+[host  105.89s] sent a secret line (not logged)
+key set for the next connect
+[host  107.44s] sent 'iw dev wlan0 connect s31-no-such-network; echo rc=$?'
+iw dev wlan0 connect s31-no-such-network; echo rc=$?
+rc=0
+[host  113.21s] sent 'echo V14 key set, then down and up; echo "cfg psk password" > /proc/s31radio; ip link set wlan0 down; ip link set wlan0 up; echo rc=$?'
+echo V14 key set, then down and up; echo "cfg psk password" > /proc/s31radio
+; ip link set wlan0 down; ip link set wlan0 up; echo rc=$?
+V14 key set, then down and up
+rc=0
+[host  116.98s] sent 'iw dev wlan0 connect s31-no-such-network; echo rc=$?'
+iw dev wlan0 connect s31-no-such-network; echo rc=$?
+rc=0
+[host  122.76s] sent 'echo V15 key, connect, disconnect; echo "cfg psk password" > /proc/s31radio; iw dev wlan0 connect s31-no-such-network; usleep 500000; iw dev wlan0 disconnect; echo rc=$?'
+echo V15 key, connect, disconnect; echo "cfg psk password" > /proc/s31radio;
+ iw dev wlan0 connect s31-no-such-network; usleep 500000; iw dev wlan0 disconnec
+t; echo rc=$?
+V15 key, connect, disconnect
+rc=0
+[host  128.22s] sent 'echo V16 selftest while connecting; iw dev wlan0 connect s31-no-such-network; usleep 300000; echo "wpa selftest" > /proc/s31radio; echo rc=$?'
+echo V16 selftest while connecting; iw dev wlan0 connect s31-no-such-network
+; usleep 300000; echo "wpa selftest" > /proc/s31radio; echo rc=$?
+V16 selftest while connecting
+sh: write error: Resource busy
+rc=1
+[host  134.40s] sent 'echo "wifi stat" > /proc/s31radio'
+echo "wifi stat" > /proc/s31radio
+[host  135.95s] sent 's31p cat /tmp/ev.txt'
+s31p cat /tmp/ev.txt
+55.857482: wlan0 (phy #0): timed out
+61.669275: wlan0 (phy #0): timed out
+67.509136: wlan0 (phy #0): timed out
+73.197137: wlan0 (phy #0): timed out
+81.441368: wlan0 (phy #0): timed out
+90.449384: wlan0 (phy #0): timed out
+108.101148: wlan0 (phy #0): timed out
+117.629249: wlan0 (phy #0): timed out
+128.917525: wlan0 (phy #0): timed out
+[host  140.27s] sent 'dmesg | grep "cfg80211: \\(conn\\|key\\|disc\\|stat: \\(sec\\|supp\\|conn\\)\\)\\|glue: \\(esp_wifi_conn\\|wpa_sta\\|esp_wifi_disc\\)\\|WARN\\|BUG\\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt'
+dmesg | grep "cfg80211: \(conn\|key\|disc\|stat: \(sec\|supp\|conn\)\)\|glue
+: \(esp_wifi_conn\|wpa_sta\|esp_wifi_disc\)\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p
+ cat /tmp/d.txt
+[   53.470565] s31radio: glue: esp_wifi_connect 0 (0x0), open, join not allowed
+[   53.472230] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security open, join locked
+[   55.924571] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   59.081124] s31radio: cfg80211: key for the next connect: set (passphrase)
+[   59.282465] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[   59.285009] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[   61.736472] s31radio: cfg80211: connect failed after 2469 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   64.921885] s31radio: cfg80211: key for the next connect: set (PSK)
+[   65.121944] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[   65.122660] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[   67.576407] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   70.809232] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[   70.809718] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[   73.264403] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   76.405019] s31radio: cfg80211: connect refused: the request asks for WPA but brings no PSK, and none was set with "cfg psk"
+[   79.057818] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[   79.058298] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA or WPA2 PSK, join locked
+[   81.508313] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   87.861030] s31radio: cfg80211: key for the next connect: set (passphrase)
+[   88.065947] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[   88.066446] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[   90.516606] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   96.418431] s31radio: cfg80211: key for the next connect: set (passphrase)
+[   96.601656] s31radio: cfg80211: connect refused: joining is locked ("cfg join 1" in /proc/s31radio unlocks it)
+[   99.243977] s31radio: cfg80211: key for the next connect: none
+[  103.955745] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  105.713180] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  105.713679] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  108.168416] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  111.327814] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  115.244784] s31radio: glue: esp_wifi_connect 0 (0x0), open, join not allowed
+[  115.245294] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security open, join locked
+[  117.696453] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  120.883533] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  121.083893] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  121.084386] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  121.725548] s31radio: glue: esp_wifi_disconnect 0 (0x0)
+[  121.725883] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  126.528914] s31radio: glue: esp_wifi_connect 0 (0x0), open, join not allowed
+[  126.529433] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security open, join locked
+[  128.984886] s31radio: cfg80211: connect failed after 2472 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  132.477611] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 10 (ok 0, failed 9, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  132.477999] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 7 (PSK from the request 2), refused for want of a key 1, port authorized 0
+[  132.478091] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[host  148.95s] sent 'dmesg | grep -c "password\\|f42c6fc5\\|sixty"'
+dmesg | grep -c "password\|f42c6fc5\|sixty"
+0
+[host  150.66s] sent "ps | grep -c 'passw[o]rd'"
+ps | grep -c 'passw[o]rd'
+0
+[host  152.57s] sent 'kill %1'
+kill %1
+[host  154.12s] done
+
+====================================================================================================
+Same boot: s31wpatest 21 (21 connects with a key to the name that does not exist: passphrase from
+"cfg psk", PSK from "cfg psk", PSK in the nl80211 request, in turn; memory snapshots)
+(41-final-wpatest.log)
+====================================================================================================
+[host    1.56s] sent 's31wpatest 21'
+s31wpatest 21
+== snapshot: interface up, before
+[  162.972903] s31radio: stat: sram pool 131072 bytes, used 68624, peak 70752, allocs 732, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  162.974219] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 10 (ok 0, failed 9, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  162.974610] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 7 (PSK from the request 2), refused for want of a key 1, port authorized 0
+[  162.974704] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+Mem:          14140        3416        9692          28        1032        9488
+MemFree:            9692 kB MemAvailable:       9488 kB Slab:               1660 kB SUnreclaim:         1660 kB KernelStack:         400 kB
+connect 1 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 2 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+connect 3 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 4 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 5 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+connect 6 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 7 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+[  163.518115] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  163.714094] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  163.714609] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  166.173856] s31radio: cfg80211: connect failed after 2473 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  166.174516] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  166.533763] s31radio: cfg80211: key for the next connect: set (PSK)
+[  166.737554] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  166.738028] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  169.196959] s31radio: cfg80211: connect failed after 2477 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  169.197336] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  169.638278] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  169.638704] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  172.096852] s31radio: cfg80211: connect failed after 2476 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  172.097228] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  172.483962] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  172.693443] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  172.693788] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  175.148914] s31radio: cfg80211: connect failed after 2475 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  175.149289] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  175.575927] s31radio: cfg80211: key for the next connect: set (PSK)
+[  175.773705] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  175.774184] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  178.225099] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  178.225473] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  178.722515] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  178.724193] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  181.174519] s31radio: cfg80211: connect failed after 2472 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  181.175888] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  181.604004] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  181.804314] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  181.804785] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  184.261181] s31radio: cfg80211: connect failed after 2475 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  184.261567] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+== snapshot: after 7 connects with a key
+[  184.826541] s31radio: stat: sram pool 131072 bytes, used 68624, peak 70752, allocs 1041, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  184.828879] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 17 (ok 0, failed 16, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  184.829276] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 14 (PSK from the request 4), refused for want of a key 1, port authorized 0
+[  184.829370] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+Mem:          14140        3444        9652          40        1044        9448
+MemFree:            9652 kB MemAvailable:       9448 kB Slab:               1656 kB SUnreclaim:         1656 kB KernelStack:         400 kB
+connect 8 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+connect 9 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 10 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 11 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+connect 12 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 13 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 14 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+[  185.361862] s31radio: cfg80211: key for the next connect: set (PSK)
+[  185.564229] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  185.564721] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  188.032804] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  188.033186] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  188.470438] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  188.472120] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  190.928912] s31radio: cfg80211: connect failed after 2474 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  190.929281] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  191.322123] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  191.521241] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  191.521654] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  193.972825] s31radio: cfg80211: connect failed after 2470 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  193.973207] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  194.395491] s31radio: cfg80211: key for the next connect: set (PSK)
+[  194.597581] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  194.598024] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  197.048829] s31radio: cfg80211: connect failed after 2469 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  197.049208] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  197.517287] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  197.517736] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  199.973131] s31radio: cfg80211: connect failed after 2472 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  199.973504] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  200.395917] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  200.596369] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  200.596680] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  203.051644] s31radio: cfg80211: connect failed after 2477 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  203.052455] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  203.492894] s31radio: cfg80211: key for the next connect: set (PSK)
+[  203.686502] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  203.688469] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  206.144958] s31radio: cfg80211: connect failed after 2474 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  206.145330] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+== snapshot: after 14 connects with a key
+[  206.716692] s31radio: stat: sram pool 131072 bytes, used 68624, peak 70752, allocs 1346, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  206.717997] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 24 (ok 0, failed 23, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  206.718380] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 21 (PSK from the request 6), refused for want of a key 1, port authorized 0
+[  206.718475] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+Mem:          14140        3476        9612          48        1052        9408
+MemFree:            9612 kB MemAvailable:       9408 kB Slab:               1644 kB SUnreclaim:         1644 kB KernelStack:         400 kB
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+connect 15 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 16 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 17 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+connect 18 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 19 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 20 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect request (WPA2, CCMP, PSK attached): accepted (0)
+connect 21 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+[  207.293926] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  207.294289] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  209.749036] s31radio: cfg80211: connect failed after 2469 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  209.749415] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  210.155771] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  210.352536] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  210.353053] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  212.813124] s31radio: cfg80211: connect failed after 2477 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  212.813509] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  213.228875] s31radio: cfg80211: key for the next connect: set (PSK)
+[  213.425366] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  213.425869] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  215.882664] s31radio: cfg80211: connect failed after 2473 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  215.884161] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  216.361618] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  216.361960] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  218.819843] s31radio: cfg80211: connect failed after 2472 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  218.820518] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  219.250665] s31radio: cfg80211: key for the next connect: set (passphrase)
+[  219.450418] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  219.452102] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  221.905252] s31radio: cfg80211: connect failed after 2473 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  221.905915] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  222.327864] s31radio: cfg80211: key for the next connect: set (PSK)
+[  222.528373] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  222.528898] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  224.988777] s31radio: cfg80211: connect failed after 2475 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  224.989448] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[  225.457189] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  225.457680] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, security WPA2-PSK, join locked
+[  227.908835] s31radio: cfg80211: connect failed after 2468 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  227.909488] s31radio: cfg80211: connect failed: security WPA; supplicant totals: EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+== snapshot: after 21 connects with a key
+[  228.477067] s31radio: stat: sram pool 131072 bytes, used 68624, peak 70784, allocs 1648, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  228.478476] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 31 (ok 0, failed 30, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  228.480025] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 28 (PSK from the request 9), refused for want of a key 1, port authorized 0
+[  228.480153] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+Mem:          14140        3484        9604          48        1052        9400
+MemFree:            9604 kB MemAvailable:       9400 kB Slab:               1644 kB SUnreclaim:         1644 kB KernelStack:         400 kB
+== snapshot: after 21 connects with a key, end
+[  229.044450] s31radio: stat: sram pool 131072 bytes, used 68624, peak 70784, allocs 1648, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  229.045745] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 31 (ok 0, failed 30, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  229.046142] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 28 (PSK from the request 9), refused for want of a key 1, port authorized 0
+[  229.046241] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+Mem:          14140        3476        9604          56        1060        9400
+MemFree:            9604 kB MemAvailable:       9400 kB Slab:               1652 kB SUnreclaim:         1652 kB KernelStack:         400 kB
+== cfg80211 events seen by iw: 21 timed out, 0 failed, 0 connected
+== lines with the passphrase or the PSK in the kernel log since boot: 0
+s31wpatest: finished, 188 lines
+[host  111.14s] done
+
+====================================================================================================
+Same boot: s31conn 10 5, the stage 4 test (open profile: 28 connects, 15 scans, 5 down/up cycles)
+(42-final-s31conn.log, without the kernel lines of each connect and scan)
+====================================================================================================
+[host    0.00s] sent 's31conn 10 5'
+== snapshot: interface up, before
+[  286.036032] s31radio: stat: sram pool 131072 bytes, used 68624, peak 70784, allocs 1648, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  286.037693] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 31 (ok 0, failed 30, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  286.038082] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 28 (PSK from the request 9), refused for want of a key 1, port authorized 0
+[  286.038174] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+MemFree:            9636 kB MemAvailable:       9436 kB Slab:               1656 kB SUnreclaim:         1656 kB KernelStack:         400 kB
+connect A.1: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.1: iw exit 0, 13 bss
+connect A.2: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.2: iw exit 0, 14 bss
+connect A.3: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.3: iw exit 0, 13 bss
+connect A.4: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.4: iw exit 0, 13 bss
+connect A.5: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.5: iw exit 0, 14 bss
+connect A.6: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.6: iw exit 0, 13 bss
+connect A.7: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.7: iw exit 0, 14 bss
+connect A.8: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.8: iw exit 0, 13 bss
+connect A.9: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.9: iw exit 0, 13 bss
+connect A.10: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.10: iw exit 0, 13 bss
+== snapshot: after 10 connects, each followed by a scan
+[  346.085429] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 2705, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  346.087882] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 41 (ok 0, failed 40, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  346.088597] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 28 (PSK from the request 9), refused for want of a key 1, port authorized 0
+[  346.088747] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+MemFree:            9580 kB MemAvailable:       9400 kB Slab:               1668 kB SUnreclaim:         1668 kB KernelStack:         384 kB
+cycle 1: connect started (iw exit 0), down while it runs
+cycle 1: down exit 0
+cycle 1: up exit 0
+connect cycle 1, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 1: iw exit 0, 14 bss
+[  347.580799] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 2739, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 2: down exit 0
+cycle 2: up exit 0
+connect cycle 2, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 2: iw exit 0, 13 bss
+[  354.166359] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 2856, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 3: connect started (iw exit 0), down while it runs
+cycle 3: down exit 0
+cycle 3: up exit 0
+connect cycle 3, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 3: iw exit 0, 14 bss
+[  361.386343] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 2997, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 4: down exit 0
+cycle 4: up exit 0
+connect cycle 4, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 4: iw exit 0, 14 bss
+[  367.863681] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 3115, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 5: connect started (iw exit 0), down while it runs
+cycle 5: down exit 0
+cycle 5: up exit 0
+connect cycle 5, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 5: iw exit 0, 15 bss
+[  375.216740] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 3258, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+== snapshot: after 5 down/up cycles
+[  381.592625] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 3364, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  381.593978] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 49 (ok 0, failed 45, cancelled 4, watchdog 0), refused: not open 0, locked 1; disconnects 4, reported 0
+[  381.594378] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 28 (PSK from the request 9), refused for want of a key 1, port authorized 0
+[  381.594478] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+MemFree:            9524 kB MemAvailable:       9344 kB Slab:               1676 kB SUnreclaim:         1676 kB KernelStack:         384 kB
+connect B.1 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.2: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.3: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.4 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.5: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.6: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.7 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.8: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.9: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.10 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+== snapshot: after 10 more connects (every third cancelled), end
+[  407.354417] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 3731, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  407.356851] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 59 (ok 0, failed 52, cancelled 7, watchdog 0), refused: not open 0, locked 1; disconnects 7, reported 0
+[  407.357254] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 28 (PSK from the request 9), refused for want of a key 1, port authorized 0
+[  407.357351] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+MemFree:            9560 kB MemAvailable:       9380 kB Slab:               1668 kB SUnreclaim:         1668 kB KernelStack:         384 kB
+== cfg80211 events seen by iw: 22 timed out, 0 failed, 0 connected, 0 scans aborted
+s31conn: finished, 174 lines
+[host  143.96s] done
+
+====================================================================================================
+Same boot, after the down/up cycles: 6 more connects with a key, Bluetooth LE scans, Wi-Fi scan,
+self-test, interface down, counters
+(43-final-after.log)
+====================================================================================================
+[host    0.00s] port opened
+[host    0.00s] sent "s31wpatest 6 > /tmp/w6.txt 2>&1; grep 'connect [0-9]\\|snapshot\\|sram pool\\|Slab\\|events seen\\|lines with' /tmp/w6.txt | cut -c1-200 > /tmp/w6s.txt; s31p cat /tmp/w6s.txt"
+s31wpatest 6 > /tmp/w6.txt 2>&1; grep 'connect [0-9]\|snapshot\|sram pool\|S
+lab\|events seen\|lines with' /tmp/w6.txt | cut -c1-200 > /tmp/w6s.txt; s31p cat
+ /tmp/w6s.txt
+== snapshot: interface up, before
+[  430.164470] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 3731, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+MemFree:            9632 kB MemAvailable:       9452 kB Slab:               1672 kB SUnreclaim:         1672 kB KernelStack:         384 kB
+connect 1 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 2 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 3 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 4 (passphrase from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 5 (64 digit PSK from cfg psk, iw): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect 6 (PSK in the nl80211 request): exit 0, cfg80211 event: wlan0 (phy #0): timed out
+[  430.892274] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  434.010398] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  436.861644] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  439.881241] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join not allowed
+[  442.894483] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+[  445.752131] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join not allowed
+== snapshot: after 6 connects with a key, end
+[  448.703984] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72288, allocs 3989, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+MemFree:            9608 kB MemAvailable:       9428 kB Slab:               1668 kB SUnreclaim:         1668 kB KernelStack:         384 kB
+== cfg80211 events seen by iw: 6 timed out, 0 failed, 0 connected
+== lines with the passphrase or the PSK in the kernel log since boot: 0
+[host   36.63s] sent 's31bt up; s31bt lescan 10'
+s31bt up; s31bt lescan 10
+hci0 up: ok
+lescan passive extended 10 s: 1216 reports in 1216 events (122 per second), 64 advertisers (15 public, 49 random), rssi -93 to -44 dBm, 0 reports in the second after disable
+[host   51.38s] sent 's31bt mgmt watch 5'
+s31bt mgmt watch 5
+mgmt watch 5 s: 215 Device Found events, 48 advertisers (13 public, 35 random), rssi -93 to -48 dBm, 0 other events
+[host   60.96s] sent 's31bt down'
+s31bt down
+hci0 down: ok
+[host   62.57s] sent 's31scan | tail -n 2'
+s31scan | tail -n 2
+s31scan: 13 bss
+s31scan: iw exit 0, 1639 lines of iw output, stderr:
+[host   72.91s] sent 'dmesg -c > /dev/null; echo "wpa selftest" > /proc/s31radio; echo rc=$?'
+dmesg -c > /dev/null; echo "wpa selftest" > /proc/s31radio; echo rc=$?
+rc=0
+[host   80.48s] sent 'dmesg -c | grep "selftest: [0-9]\\|selftest: FAIL\\|wpa: selftest" > /tmp/st2.txt; s31p cat /tmp/st2.txt'
+dmesg -c | grep "selftest: [0-9]\|selftest: FAIL\|wpa: selftest" > /tmp/st2.
+txt; s31p cat /tmp/st2.txt
+[  505.434049] s31radio: selftest: 44 checks, 0 failed; one PMK derivation 450 ms
+[  505.434129] s31radio: wpa: selftest: 44 checks, 0 failed, PMK derivation 450 ms
+[host   84.50s] sent 'ip link set wlan0 down; echo rc=$?'
+ip link set wlan0 down; echo rc=$?
+rc=0
+[host   88.11s] sent 'echo "wifi stat" > /proc/s31radio'
+echo "wifi stat" > /proc/s31radio
+[host   89.66s] sent 'dmesg -c | grep "stat: sram\\|cfg80211: stat" > /tmp/d.txt; s31p cat /tmp/d.txt'
+dmesg -c | grep "stat: sram\|cfg80211: stat" > /tmp/d.txt; s31p cat /tmp/d.t
+xt
+[  517.627803] s31radio: stat: sram pool 131072 bytes, used 66576, peak 72480, allocs 7036, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  517.629044] s31radio: cfg80211: stat: wlan0 down, opens 7 stops 7, scans 16 (ok 16, aborted 0, not started 0), scan pending 0
+[  517.629142] s31radio: cfg80211: stat: frames received 216, held now 0, bss reported from frames 216, synthesised 0, tx dropped 0
+[  517.629223] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 65 (ok 0, failed 58, cancelled 7, watchdog 0), refused: not open 0, locked 1; disconnects 7, reported 0
+[  517.629339] s31radio: cfg80211: stat: events connected 0 disconnected 65 (stale 7, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  517.629431] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[  517.629524] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+[  517.629617] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 34 (PSK from the request 11), refused for want of a key 1, port authorized 0
+[  517.629709] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[host   95.18s] sent "cat /tmp/s31conn.txt /tmp/s31wpa.txt /tmp/w6.txt | grep -c 'WARN\\|BUG\\|Oops\\|Call Trace\\|PAYLOAD\\|bad header\\|exhausted\\|rcu'"
+cat /tmp/s31conn.txt /tmp/s31wpa.txt /tmp/w6.txt | grep -c 'WARN\|BUG\|Oops\
+|Call Trace\|PAYLOAD\|bad header\|exhausted\|rcu'
+0
+[host   97.14s] sent "free; grep '^Slab' /proc/meminfo"
+free; grep '^Slab' /proc/meminfo
+              total        used        free      shared  buff/cache   available
+Mem:          14140        3188        9716         124        1236        9568
+Swap:             0           0           0
+Slab:               1636 kB
+[host   98.80s] done
+
+====================================================================================================
+Board as it was left: images written once more, reset, nothing started
+(50-final-state.log)
+====================================================================================================
+[host   10.03s] sent 'free'
+free
+              total        used        free      shared  buff/cache   available
+Mem:          14140        2660       10952           0         528       10480
+Swap:             0           0           0
+[host   11.64s] sent 'uname -v'
+uname -v
+#24 SMP Sat Dec 12 03:17:48 MST 2026
+[host   13.25s] sent "grep 'MemTotal\\|^Slab' /proc/meminfo"
+grep 'MemTotal\|^Slab' /proc/meminfo
+MemTotal:          14140 kB
+Slab:               1456 kB
+[host   14.85s] sent "ip link show wlan0 | head -n 1 | cut -d' ' -f1-3; s31bt info | head -n 1"
+ip link show wlan0 | head -n 1 | cut -d' ' -f1-3; s31bt info | head -n 1
+3: wlan0: <BROADCAST,MULTICAST>
+hci0: bus virtual, flags 0x0: DOWN
+[host   16.71s] sent 'dmesg | grep -c "WARN\\|BUG\\|Oops\\|Call Trace"'
+dmesg | grep -c "WARN\|BUG\|Oops\|Call Trace"
+0
+[host   18.42s] sent 'echo "wifi stat" > /proc/s31radio; dmesg | grep "stat: sram\\|join \\|security:" | tail -n 3 | cut -c1-200'
+echo "wifi stat" > /proc/s31radio; dmesg | grep "stat: sram\|join \|security
+:" | tail -n 3 | cut -c1-200
+[   16.534925] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 240, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   16.616283] s31radio: cfg80211: stat: wlan0 down, opens 0 stops 0, scans 0 (ok 0, aborted 0, not started 0), scan pending 0
+[   16.638534] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 0 (ok 0, failed 0, cancelled 0, watchdog 0), refused: not open 0, locked 0; disconnects 0, reported 0
+[   16.694877] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 0 (PSK from the request 0), refused for want of a key 0, port authorized 0
+[   16.710435] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 0 (refused by the join lock 0), EAPOL-Key frames received 0, sent 0, keys installed 0, handshakes completed 0
+[host   20.72s] done

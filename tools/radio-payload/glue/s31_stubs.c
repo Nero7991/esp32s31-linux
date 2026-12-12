@@ -108,10 +108,7 @@ char *strtok(char *s, const char *delim)
 	return start;
 }
 
-int hexstr2bin(const char *hex, uint8_t *buf, size_t len)
-{
-	return -1;
-}
+/* hexstr2bin() is the supplicant's own (utils/common.c) since stage 5. */
 
 void abort(void)
 {
@@ -158,6 +155,41 @@ void _lock_release(void **lock)
 {
 	if (*lock)
 		s31k_mutex_unlock(*lock);
+}
+
+/* ----------------------- what the supplicant's OS port imports (stage 5) */
+
+/* port/os_xtensa.c: os_get_random() for the SNonce, os_get_time(), os_sleep(). */
+void esp_fill_random(void *buf, size_t len)
+{
+	s31k_get_random(buf, len);
+}
+
+int gettimeofday(long long *tv, void *tz)	/* struct timeval: 64-bit seconds, then microseconds */
+{
+	int64_t us = s31k_time_us();
+
+	tv[0] = us / 1000000;
+	((long *)&tv[1])[0] = (long)(us % 1000000);
+	return 0;
+}
+
+unsigned int sleep(unsigned int seconds)
+{
+	s31k_task_delay(seconds * 100);
+	return 0;
+}
+
+int usleep(unsigned int us)
+{
+	s31k_task_delay((us + 9999) / 10000);
+	return 0;
+}
+
+/* port/eloop.c waits with it; ticks are 10 ms as in the reference build. */
+void vTaskDelay(uint32_t ticks)
+{
+	s31k_task_delay(ticks);
 }
 
 /* ------------------------------------------- stubs for unused IDF services */

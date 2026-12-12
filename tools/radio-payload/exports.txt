@@ -18,6 +18,7 @@ s31w_conn_stat
 s31w_ap_info
 s31w_tx
 s31w_rx_enable
+s31w_selftest
 s31w_phy_enable
 s31w_phy_disable
 s31b_init

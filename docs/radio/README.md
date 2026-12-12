@@ -49,9 +49,19 @@ question. Until it is settled, publish source and fetch scripts only.
    in one boot. Never associated: no authentication, no frame sent or received for real.
    Joining is locked by default (`echo "cfg join 1" > /proc/s31radio` unlocks it). The
    five-minute test for the first real join is in that file.
-5. WPA2-PSK. Not started. Design note with two options and a recommendation (ESP-IDF's
-   supplicant inside the payload, PSK through cfg80211) at the end of
-   `stage4-prep-connect-path.md`.
+5. WPA2-PSK. **Prepared 2026-12-12, not yet run against a network: ESP-IDF's supplicant
+   (33 source files, its own C crypto, no mbedTLS) is compiled into the payload and registers
+   the real callback table; the wiphy announces TKIP, CCMP, BIP-CMAC and the 4-way handshake
+   offload; a connect takes the PSK from `NL80211_ATTR_PMK` or a passphrase from `cfg psk` in
+   `/proc/s31radio` (the `s31psk` prompt), never logged; see `stage5-prep-wpa2.md`.** Tested
+   without a network: 44 of 44 self-test checks on the board (`echo "wpa selftest" >
+   /proc/s31radio`: the IEEE 802.11i and RFC 6070 PBKDF2 vectors, PRF, MIC, AES key wrap, and a
+   complete made-up handshake with group rekey through the supplicant's state machine against
+   host-computed frames), 34 connects with a key to a name that does not exist in one boot
+   (reason 201 each, no leak, no WARN), open connect, scan and BLE scan in the same boot.
+   Never associated: the library has not yet called `wpa_sta_connect`, no EAPOL frame and no
+   key has passed between library and supplicant. Payload text +51 kB, xipImage +57 kB (74.6 %
+   of the slot). The procedure for the first real join, open and WPA2-PSK, is in that file.
 6. Bluetooth controller with HCI. Study: `bt-port-study.md` (libraries, what they need,
    HCI interface and its mapping to `hci_dev`, coexistence with Wi-Fi, plan 6a to 6f).
    **6a done 2026-12-12: ESP-IDF's BLE controller is linked into the payload next to Wi-Fi,
@@ -112,6 +122,28 @@ of the differences matter is not determined.
 
 Still to record for stage 0: PHY/analog (regi2c) state if a later stage needs it.
 
+## Working with the stage 5 preparation code (WPA2-PSK)
+
+- A key for `iw dev wlan0 connect`: `s31psk` asks for the passphrase without echo and hands it
+  to the driver (`cfg psk <passphrase or 64 hex digits>` in `/proc/s31radio`); it is used by
+  the next accepted connect and then forgotten (`s31psk -c`, or `wlan0` down, forgets it too).
+  Without a key the connect is for an open network, as in stage 4. Never put a real passphrase
+  on a command line or through `console-run.py` as a command; use its `secret:` step.
+- A connect request with `NL80211_ATTR_PMK` (what `wpa_supplicant -D nl80211` sends to a driver
+  with the 4-way handshake offload) is accepted; `s31nlconn wlan0 <name> -` sends one with the
+  PSK read from standard input (`tools/wifi/s31nlconn.c`).
+- The join lock is unchanged: while locked only names starting with `s31-no-such` are accepted
+  and the payload refuses the step to authentication.
+- `echo "wpa selftest" > /proc/s31radio`: the supplicant self-test; result line
+  `wpa: selftest: 44 checks, 0 failed`, details with `dmesg | grep selftest`. Refused (-EBUSY)
+  while a scan or a connect runs. `s31wpatest [n]`: connects with a key that never join.
+- `wifi stat` prints two more lines: `stat: security` (key set or not, connects with a key)
+  and `stat: supplicant` (hook calls, EAPOL frames, keys installed, handshakes).
+- Payload: the supplicant sources are in `supp-sources.txt`, their configuration in
+  `glue/supp-config/sdkconfig.h` and `SUPP_FLAGS` in `build.sh`, the glue in
+  `glue/supp/s31_supp.c`. The supplicant's debug output must stay compiled out (it dumps
+  keys). `gen-supp-vectors.py` regenerates the self-test vectors.
+
 ## Working with the stage 6b code (Bluetooth HCI device)
 
 - Kernel: `drivers/platform/espressif/esp32s31-radio-hci.c`; `CONFIG_BT` and friends are in
@@ -157,7 +189,8 @@ Still to record for stage 0: PHY/analog (regi2c) state if a later stage needs it
 
 ## Working with the stage 4 preparation code
 
-- `iw dev wlan0 connect <name>` (open networks only), `iw dev wlan0 disconnect`. The answer
+- `iw dev wlan0 connect <name>` (open; with a key since stage 5, see above),
+  `iw dev wlan0 disconnect`. The answer
   comes as an event: keep `iw event -t` running, or use `iw dev wlan0 connect -w`.
 - While joining is locked, only names starting with `s31-no-such` are passed to the library
   and the payload refuses to authenticate. `echo "cfg join 1" > /proc/s31radio` unlocks.

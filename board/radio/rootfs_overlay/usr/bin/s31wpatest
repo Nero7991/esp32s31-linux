@@ -1,0 +1,82 @@
+#!/bin/sh
+# Leak and crash check for the WPA2-PSK connect path WITHOUT joining anything:
+# every connect asks for a network name that does not exist, with a key, so
+# the request passes cfg80211 and the driver, the key reaches the library's
+# station profile, the library searches, finds nothing and reports "no access
+# point found". The three ways a key can arrive take turns: a passphrase from
+# "cfg psk", a PSK as 64 hex digits from "cfg psk", and the PSK inside the
+# nl80211 connect request (s31nlconn). The keys are the published test vector
+# for passphrase "password" and SSID "IEEE" (IEEE 802.11i-2004 H.4.3).
+# Everything goes to a file that is printed slowly at the end.
+#
+# Usage: s31wpatest [connects, default 21]
+N="${1:-21}"
+IF=wlan0
+NAME=s31-no-such-network
+PASS=password
+PSK=f42c6fc52df0ebef9ebb4b90b38a5f902e83fe1b135a70e23aed762e9710a12e
+OUT=/tmp/s31wpa.txt
+EV=/tmp/s31wpa-ev.txt
+KEEP='cfg80211: \(connect\|disconnect\|stat\|open\|command\|key\|scan [0-9]*: \(done\|ABORTED\)\)\|stat: sram\|glue: \(esp_wifi_connect\|wpa_sta\|supplicant\)\|returned\|PAYLOAD\|WARN\|BUG\|Oops\|rcu\|exhausted\|bad header\|Call Trace'
+: > "$OUT"
+: > "$EV"
+klog() { dmesg -c | grep "$KEEP" >> "$OUT"; }
+snap() {
+	echo "== snapshot: $1" >> "$OUT"
+	echo "wifi stat" > /proc/s31radio
+	klog
+	free | sed -n 2p >> "$OUT"
+	grep 'MemFree\|MemAvailable\|^Slab\|SUnreclaim\|KernelStack' /proc/meminfo | tr '\n' ' ' >> "$OUT"
+	echo >> "$OUT"
+}
+results() { grep -c 'timed out\|failed to connect\|connected' "$EV"; }
+# wait LABEL RC BEFORE: wait for cfg80211's answer to a connect that was started
+answer() {
+	t=0
+	while [ "$t" -lt 80 ] && [ "$(results)" -le "$3" ]; do
+		usleep 100000
+		t=$((t + 1))
+	done
+	if [ "$(results)" -gt "$3" ]; then
+		echo "connect $1: exit $2, cfg80211 event: $(tail -n 1 "$EV" | sed 's/^[0-9.]*: //')" >> "$OUT"
+	else
+		echo "connect $1: exit $2, NO cfg80211 event (80 polls)" >> "$OUT"
+	fi
+}
+dmesg -n 1
+dmesg -c > /dev/null
+ip link set $IF up || { echo "cannot bring $IF up"; exit 1; }
+echo "cfg verbose 1" > /proc/s31radio
+iw event -t > "$EV" 2>&1 &
+EVPID=$!
+usleep 300000
+snap "interface up, before"
+
+i=1
+while [ "$i" -le "$N" ]; do
+	before="$(results)"
+	case $((i % 3)) in
+	1)	echo "cfg psk $PASS" > /proc/s31radio
+		iw dev $IF connect $NAME >> "$OUT" 2>&1
+		answer "$i (passphrase from cfg psk, iw)" $? "$before" ;;
+	2)	echo "cfg psk $PSK" > /proc/s31radio
+		iw dev $IF connect $NAME >> "$OUT" 2>&1
+		answer "$i (64 digit PSK from cfg psk, iw)" $? "$before" ;;
+	0)	s31nlconn $IF $NAME $PSK >> "$OUT" 2>&1
+		answer "$i (PSK in the nl80211 request)" $? "$before" ;;
+	esac
+	if [ $((i % 7)) = 0 ]; then
+		klog
+		snap "after $i connects with a key"
+	fi
+	i=$((i + 1))
+done
+klog
+snap "after $N connects with a key, end"
+
+kill "$EVPID" 2> /dev/null
+echo "cfg verbose 0" > /proc/s31radio
+echo "== cfg80211 events seen by iw: $(grep -c 'timed out' "$EV") timed out, $(grep -c 'failed to connect' "$EV") failed, $(grep -c ' connected' "$EV") connected" >> "$OUT"
+echo "== lines with the passphrase or the PSK in the kernel log since boot: $(dmesg | grep -c "$PASS\|$PSK")" >> "$OUT"
+while IFS= read -r l; do echo "$l"; usleep 20000; done < "$OUT"
+echo "s31wpatest: finished, $(wc -l < "$OUT") lines"

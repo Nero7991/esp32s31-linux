@@ -1,0 +1,33 @@
+#!/bin/sh
+# Give the driver the WPA2 passphrase (8 to 63 characters) or PSK (64 hex
+# digits) for the next "iw dev wlan0 connect", typed at a prompt that does not
+# echo. The key is not on a command line (so not in the shell history and not
+# in "ps"), it is not printed, and the driver never logs it. It is used by the
+# next connect request that the driver accepts and then forgotten; taking
+# wlan0 down forgets it too.
+#
+# Usage: s31psk        ask for the key
+#        s31psk -c     forget a key that was set and not used
+if [ "$1" = "-c" ]; then
+	echo "cfg psk" > /proc/s31radio && echo "key forgotten"
+	exit $?
+fi
+printf 'WPA2 passphrase (not shown): '
+IFS= read -r -s P
+echo
+if [ "${#P}" -lt 8 ] || [ "${#P}" -gt 64 ]; then
+	unset P
+	echo "s31psk: a passphrase has 8 to 63 characters, a PSK 64 hex digits"
+	exit 1
+fi
+# echo is a shell builtin here, so the key does not become a process argument,
+# and it writes the line in one piece (the driver takes one command per write;
+# printf writes it in three).
+if echo "cfg psk $P" > /proc/s31radio; then
+	unset P
+	echo "key set for the next connect"
+else
+	unset P
+	echo "s31psk: the driver refused the key"
+	exit 1
+fi

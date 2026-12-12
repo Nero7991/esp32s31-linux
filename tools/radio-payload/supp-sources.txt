@@ -1,0 +1,53 @@
+# ESP-IDF's supplicant (components/wpa_supplicant, BSD/Apache-2.0), the part a
+# WPA2-PSK station needs, compiled into the payload unmodified from the
+# ESP-IDF checkout. Paths are relative to components/wpa_supplicant. Every
+# file is compiled with the include paths of the reference build's
+# rsn_supp/wpa.c and the flags in build.sh (SUPP_FLAGS): no WPA3 (SAE, OWE),
+# no enterprise (EAP, TLS), no WPS, no soft AP, crypto from the supplicant's
+# own C files instead of mbedTLS. Extra arguments after a path are passed to
+# the compiler for that file.
+#
+# The supplicant's ESP-IDF side. Some of its calls into the Wi-Fi library are
+# redirected to the payload glue (glue/supp/s31_supp.c), which passes them on:
+#   - the callback table registration, so that the join lock and the scan frame
+#     hook can be put in front of the supplicant's entries;
+#   - the management frame registration, so that it is merged with the scan's;
+#   - EAPOL transmit, key install, key read-back, "handshake done" and
+#     deauthenticate, so that the self-test can run a handshake against
+#     prepared access point messages without the radio.
+esp_supplicant/src/esp_wpa_main.c -Desp_wifi_register_wpa_cb_internal=s31s_register_wpa_cb -Desp_wifi_set_sta_key_internal=s31s_set_sta_key -Desp_wifi_get_sta_key_internal=s31s_get_sta_key -Desp_wifi_auth_done_internal=s31s_auth_done -Desp_wifi_deauthenticate_internal=s31s_deauthenticate
+esp_supplicant/src/esp_wpas_glue.c -Desp_wifi_internal_tx=s31s_eapol_tx
+esp_supplicant/src/esp_common.c -Desp_wifi_register_mgmt_frame_internal=s31s_register_mgmt_frames
+# State machine: 4-way handshake, group key handshake, PMK from the passphrase.
+src/rsn_supp/wpa.c
+src/rsn_supp/wpa_ie.c
+src/rsn_supp/pmksa_cache.c
+src/common/wpa_common.c
+src/utils/common.c
+src/utils/wpabuf.c
+src/utils/wpa_debug.c
+port/os_xtensa.c
+port/eloop.c
+# Crypto. crypto_ops.c is the table the Wi-Fi library gets at init
+# (g_wifi_default_wpa_crypto_funcs).
+src/crypto/crypto_ops.c
+src/crypto/sha1-internal.c
+src/crypto/sha1.c
+src/crypto/sha1-prf.c
+src/crypto/sha1-pbkdf2.c
+src/crypto/md5-internal.c
+src/crypto/md5.c
+src/crypto/rc4.c
+src/crypto/aes-internal.c
+src/crypto/aes-internal-enc.c
+src/crypto/aes-internal-dec.c
+src/crypto/aes-cbc.c
+src/crypto/aes-unwrap.c
+src/crypto/aes-wrap.c
+src/crypto/aes-omac1.c
+src/crypto/aes-ccm.c
+src/crypto/aes-gcm.c
+src/crypto/ccmp.c
+src/crypto/sha256-internal.c
+src/crypto/sha256.c
+src/crypto/sha256-prf.c

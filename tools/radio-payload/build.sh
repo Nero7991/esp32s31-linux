@@ -6,7 +6,8 @@
 #     here): libcore, libnet80211, libpp, libmesh, libespnow, libphy, libcoexist,
 #     and for Bluetooth libble_app, libbtdm_common, libbtbb;
 #   - a few ESP-IDF sources compiled unmodified from the ESP-IDF checkout
-#     (idf-sources.txt for Wi-Fi, bt-sources.txt for Bluetooth);
+#     (idf-sources.txt for Wi-Fi, supp-sources.txt for the WPA2-PSK supplicant,
+#     bt-sources.txt for Bluetooth);
 #   - our glue (glue/*.c, glue/bt/*.c): OS adapters, stubs, entry points.
 # They are linked into one relocatable object with unused sections discarded.
 # Every symbol that is still undefined must be one of:
@@ -82,6 +83,36 @@ while read -r src; do
 	python3 "$HERE/idfcc.py" "$CCJ" "$src1" "$o" "$@"
 	objs+=("$o")
 done < "$HERE/idf-sources.txt"
+# The supplicant subset (stage 5), every file with the include paths of the
+# reference build's wpa.c. -U removes what ESP-IDF's CMakeLists.txt defines for
+# the features left out; glue/supp-config/sdkconfig.h does the same for the
+# sdkconfig options. DEBUG_PRINT must stay undefined: the supplicant's debug
+# output includes key dumps.
+SUPP_FLAGS=(-iquote "$HERE/glue/supp-config"
+	-UCONFIG_CRYPTO_MBEDTLS -DCONFIG_CRYPTO_INTERNAL -UCONFIG_FAST_PSK
+	-UCONFIG_WPA3_SAE -UCONFIG_SAE -UCONFIG_SAE_H2E -UCONFIG_SAE_PK
+	-UCONFIG_OWE_STA -UCONFIG_OWE_SOFTAP -UCONFIG_WPA3_COMPAT -UCONFIG_GMAC
+	-UCONFIG_WPS -UCONFIG_ECC -UUSE_WPA2_TASK
+	-UEAP_PEER_METHOD -UEAP_GTC -UEAP_MSCHAPv2 -UEAP_PEAP -UEAP_TLS -UEAP_TTLS
+	-UDEBUG_PRINT)
+SUPP_LIKE="wpa_supplicant/src/rsn_supp/wpa.c"
+while read -r src; do
+	case "$src" in ''|'#'*) continue ;; esac
+	# shellcheck disable=SC2086
+	set -- $src
+	o="$WORK/obj/wpa_$(basename "$1" .c).o"
+	src1="$1"; shift
+	python3 "$HERE/idfcc.py" "$CCJ" "like:$SUPP_LIKE=$IDF/components/wpa_supplicant/$src1" "$o" \
+		"${SUPP_FLAGS[@]}" "$@"
+	objs+=("$o")
+done < "$HERE/supp-sources.txt"
+# Glue that needs the supplicant's private headers and configuration.
+for src in "$HERE"/glue/supp/*.c; do
+	o="$WORK/obj/$(basename "$src" .c).o"
+	python3 "$HERE/idfcc.py" "$CCJ" "like:$SUPP_LIKE=$src" "$o" "${SUPP_FLAGS[@]}" \
+		-I"$HERE/glue" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch
+	objs+=("$o")
+done
 for src in "$HERE"/glue/*.c; do
 	o="$WORK/obj/$(basename "$src" .c).o"
 	python3 "$HERE/idfcc.py" "$CCJ" "like:esp_wifi/src/wifi_init.c=$src" "$o" \

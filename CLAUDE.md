@@ -63,6 +63,15 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   five-minute join test and the stage 5 design note). Joining is locked by default;
   `echo "cfg join 1" > /proc/s31radio` unlocks it. Do not join any network without the
   owner's approval.
+  Stage 5 (WPA2-PSK) is prepared the same way (2026-12-12): ESP-IDF's supplicant is compiled
+  into the payload with its own C crypto (`tools/radio-payload/supp-sources.txt`), a connect
+  takes the PSK from `NL80211_ATTR_PMK` (4-way handshake offload) or a passphrase from the
+  `s31psk` prompt (`cfg psk` in `/proc/s31radio`), and `echo "wpa selftest" > /proc/s31radio`
+  runs published test vectors and a made-up handshake through the supplicant on the board (44
+  of 44 pass). Nothing beyond the search has run against an access point
+  (`docs/radio/stage5-prep-wpa2.md`, which has the join procedure for an open and for a
+  WPA2-PSK network). A passphrase must never appear in a log, a command line or a file: use
+  `s31psk`, and the `secret:` step of `scripts/console-run.py`. The board runs kernel build #24.
   **Bluetooth (2026-12-12):** BLE stage 0 passed under ESP-IDF (`docs/radio/stage0-ble.md`,
   app `tools/idf-ble-ref`). Stage 6a passed: ESP-IDF's BLE controller runs inside the kernel
   next to Wi-Fi, raw HCI from `/proc/s31radio` (`echo bt all`, `echo bt scan 10`, receive
@@ -86,9 +95,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Next steps
 
-- Radio stage 4: the first real join of an open network (needs the owner's approval; the
-  procedure is in `docs/radio/stage4-prep-connect-path.md`), then stage 5 (WPA2-PSK). Open
-  items of stages 2 and 3 in `docs/radio/README.md`.
+- Radio stages 4 and 5: the first real join, open network first, then WPA2-PSK (needs the
+  owner's approval and the owner's own access point; the procedure is in
+  `docs/radio/stage5-prep-wpa2.md`). Open items of stages 2 and 3 in `docs/radio/README.md`.
 - Bluetooth stage 6c: task deletion in the kernel OS layer so that closing hci0 can really
   disable the controller (`docs/radio/bt-port-study.md`, section 9). Then 6d (static data in
   SRAM) and, with approval, 6e (first transmissions).
