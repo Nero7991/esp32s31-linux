@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # Configure and build. Default is the article's hello-python image.
-# Usage: build.sh [defconfig]
+# Usage: build.sh [defconfig [make target...]]
 # Set BR_FRAGMENT=<file> to merge a Buildroot config fragment (see configs/) on top.
+# Several files, separated by spaces, are merged in the order given (a later one
+# overrides an earlier one), for example the XIP radio fragment followed by the
+# non-XIP differences.
+# Make targets after the defconfig replace the default full build, for example
+# "linux-extract" to unpack the kernel before tools/radio-payload/sync-kernel.sh
+# copies the radio branch into it.
 # Set BR_OUT=<name> to build in src/<name> instead of src/buildroot/output, so several
 # configurations can coexist.
 # After changing patches or the fragment, rebuild the affected packages first:
@@ -26,8 +32,15 @@ if [ -n "${BR_OUT:-}" ]; then
 fi
 [ -f "$CFG" ] || make "${OARG[@]}" BR2_EXTERNAL="$ROOT/src/esp-buildroot-external" "$DEFCONFIG"
 if [ -n "${BR_FRAGMENT:-}" ]; then
-    support/kconfig/merge_config.sh -m -O "$(dirname "$CFG")" "$CFG" "$(cd "$ROOT" && realpath "$BR_FRAGMENT")"
+    FRAGS=()
+    for f in $BR_FRAGMENT; do FRAGS+=("$(cd "$ROOT" && realpath "$f")"); done
+    support/kconfig/merge_config.sh -m -O "$(dirname "$CFG")" "$CFG" "${FRAGS[@]}"
     make "${OARG[@]}" olddefconfig
 fi
-make "${OARG[@]}" -j"$(nproc)"
+if [ $# -gt 1 ]; then
+    shift
+    make "${OARG[@]}" -j"$(nproc)" "$@" < /dev/null
+    exit 0
+fi
+make "${OARG[@]}" -j"$(nproc)" < /dev/null
 ls -l "$OUT/images/s31_full_flash.bin"

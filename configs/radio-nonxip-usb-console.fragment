@@ -1,0 +1,21 @@
+# Buildroot config fragment for the non-XIP variant of the radio image: the same
+# image as radio-xip-usb-console.fragment, but the kernel is an Image inside a FIT
+# that U-Boot copies to PSRAM (0x50000000) instead of an xipImage executed from flash.
+# It holds only the differences and is merged AFTER the XIP fragment, in its own
+# Buildroot output:
+#   BR_OUT=out-radio-nonxip \
+#   BR_FRAGMENT="configs/radio-xip-usb-console.fragment configs/radio-nonxip-usb-console.fragment" \
+#   scripts/build.sh espressif_esp32s31_function_core_board_1_xip_nor_defconfig
+# Same flash layout, same SPL, OpenSBI and U-Boot, same device tree and cramfs
+# root: only the kernel slot (0x500000) differs between the two variants.
+# The device tree needs the 32 MB memory node of esp32s31-zero.dts to leave
+# room: the kernel now occupies about 5.4 MB of RAM.
+# $(TOPDIR) is src/buildroot.
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../board/radio/linux-nonxip-cramfs.fragment $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1.config $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1-test-generic.config $(TOPDIR)/../../board/usb-console/linux.fragment"
+BR2_LINUX_KERNEL_IMAGE_TARGET_NAME="Image"
+# mkimage for the kernel FIT.
+BR2_PACKAGE_HOST_UBOOT_TOOLS=y
+BR2_PACKAGE_HOST_UBOOT_TOOLS_FIT_SUPPORT=y
+# The BSP's post-image.sh pairs an Image kernel with a JFFS2 root. Ours packs the
+# FIT with the cramfs root in the standard layout.
+BR2_ROOTFS_POST_IMAGE_SCRIPT="$(TOPDIR)/../../board/radio/post-image-nonxip.sh"

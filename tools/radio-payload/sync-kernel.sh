@@ -6,11 +6,15 @@
 # 2. Copies the payload object (build.sh) next to the driver as
 #    esp32s31-radio-payload.o_shipped (untracked, gitignored).
 # 3. Applies kernel.config, runs olddefconfig, rebuilds the kernel and
-#    the images. Fails if xipImage was not rewritten.
+#    the images. Fails if the kernel image was not rewritten: xipImage, or
+#    fit_kernel.itb when the output builds a non-XIP kernel
+#    (BR2_LINUX_KERNEL_IMAGE_TARGET_NAME="Image", see
+#    configs/radio-nonxip-usb-console.fragment).
 #
 # Usage: sync-kernel.sh [--no-build]
 # Environment: BR_OUT=<name> uses the Buildroot output directory src/<name>
-# (as scripts/build.sh does) instead of src/buildroot/output.
+# (as scripts/build.sh does) instead of src/buildroot/output. The radio image
+# has two: out-radio (XIP) and out-radio-nonxip.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -71,14 +75,20 @@ while read -r opt; do
 	esac
 done < "$HERE/kernel.config"
 
-IMG="$BRO/images/xipImage"
+case "$(sed -n 's/^BR2_LINUX_KERNEL_IMAGE_TARGET_NAME="\(.*\)"$/\1/p' "$BRO/.config")" in
+Image)	IMGNAME=fit_kernel.itb
+	# A non-XIP kernel must not have picked XIP up from a stale .config.
+	! grep -q '^CONFIG_XIP_KERNEL=y' .config || { echo "CONFIG_XIP_KERNEL is on in a non-XIP output" >&2; exit 1; } ;;
+*)	IMGNAME=xipImage ;;
+esac
+IMG="$BRO/images/$IMGNAME"
 before="$(stat -c %Y "$IMG" 2>/dev/null || echo 0)"
 make -C "$BR" O="$BRO" linux-rebuild < /dev/null > "$ROOT/src/radio-payload/linux-rebuild.log" 2>&1 ||
 	{ tail -40 "$ROOT/src/radio-payload/linux-rebuild.log"; exit 1; }
 make -C "$BR" O="$BRO" < /dev/null > "$ROOT/src/radio-payload/images.log" 2>&1 ||
 	{ tail -40 "$ROOT/src/radio-payload/images.log"; exit 1; }
 after="$(stat -c %Y "$IMG")"
-[ "$after" -gt "$before" ] || { echo "xipImage was not rebuilt" >&2; exit 1; }
+[ "$after" -gt "$before" ] || { echo "$IMGNAME was not rebuilt" >&2; exit 1; }
 ls -l "$IMG"
 ls -l "$BRO/images/s31_full_flash.bin" "$BRO/images/"*.dtb
 grep -E " s31w_| s31k_init" "$KBUILD/System.map" | head

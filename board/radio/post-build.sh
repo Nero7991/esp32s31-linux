@@ -9,6 +9,11 @@ CC="$HOST_DIR/bin/riscv64-esp-linux-musl-gcc"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31bt" "$ROOT/tools/bt/s31bt.c"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31nlconn" "$ROOT/tools/wifi/s31nlconn.c"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31gpio" "$ROOT/tools/gpio/s31gpio.c"
+# Memory pattern test and the benchmarks of tools/bench (static, as in its README).
+"$CC" -Os -Wall -Werror -static -s -o "$TARGET/usr/bin/s31memprobe" "$ROOT/tools/bench/s31memprobe.c"
+for t in s31bench s31bench2 s31mm; do
+	"$CC" -O2 -static -s -o "$TARGET/usr/bin/$t" "$ROOT/tools/bench/$t.c"
+done
 
 # SSH: a host key that stays the same across builds, and the builder's public
 # keys as root's authorized_keys. Both come from outside the repository:

@@ -62,6 +62,8 @@ esptool --chip esp32s31 -p /dev/ttyUSB0 -b 921600 write-flash 0x0 output/images/
 - Emulator, no hardware needed:
   `esp-emu --chip esp32s31 --firmware output/images/s31_full_flash.bin --psram-size 16M --net user`
   (guest gets DHCP, host reachable at 192.168.4.1). Install steps: not stated.
+  `--psram-size 32M` is accepted and is what the Zero's device tree needs (32 MB memory node;
+  with 16M that tree hangs the emulated kernel early, as it would an R16 board).
 
 ## Flash layout (hello-python image)
 

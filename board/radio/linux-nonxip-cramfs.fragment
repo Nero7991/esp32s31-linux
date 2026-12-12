@@ -1,0 +1,24 @@
+# Non-XIP radio kernel: the whole kernel is copied to PSRAM by U-Boot (FIT image
+# in the kernel slot), the read-only cramfs root is still mapped from flash.
+# Used in place of the BSP's linux-xip-cramfs.fragment by
+# configs/radio-nonxip-usb-console.fragment.
+CONFIG_PHYS_RAM_BASE_FIXED=y
+CONFIG_PHYS_RAM_BASE=0x50000000
+# CONFIG_XIP_KERNEL is not set
+# CONFIG_STRICT_KERNEL_RWX is not set
+# Turning XIP off makes these selectable and default y. EFI is dead weight here.
+# ZICBOM selects DMA_DIRECT_REMAP, which conflicts with the DMA_GLOBAL_POOL of the
+# S31 cache driver and adds a 128 KiB atomic pool; the CPU does not have it.
+# CONFIG_EFI is not set
+# CONFIG_RISCV_ISA_ZICBOM is not set
+CONFIG_MTD=y
+CONFIG_MTD_ROM=y
+CONFIG_MTD_PHYSMAP=y
+CONFIG_MTD_PHYSMAP_OF=y
+CONFIG_CRAMFS=y
+CONFIG_CRAMFS_MTD=y
+# U-Boot's FIT boot path passes "root=mtd:rootfs rootfstype=jffs2 rw" (bootargsnor,
+# compiled into U-Boot). Until U-Boot is rebuilt for another reason the kernel
+# carries its own command line: the one U-Boot passes on the XIP path.
+CONFIG_CMDLINE="earlycon=sbi console=ttyS0 console=ttyGS1 root=mtd:rootfs rootfstype=cramfs ro swiotlb=128"
+CONFIG_CMDLINE_FORCE=y

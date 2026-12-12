@@ -1,0 +1,1436 @@
+PSRAM 32 MB and the non-XIP radio kernel, 2026-12-12, Waveshare ESP32-S31-Zero N32R32 (chip revision v0.0).
+Console captures of scripts/console-run.py over USB Serial/JTAG, in the order the stages were run.
+Lines of the radio driver's own log ("s31radio:") are removed except its statistics, self-test and
+connection summary lines; nothing else is cut inside a section. Addresses are replaced by A.B.C.D,
+the network name by <ssid>; scans print counts only.
+Records: docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md,
+docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md
+
+====================================================================================================
+Stage 0b. Kernel #28 (XIP, 16 MB memory node). Pattern test of 0x51000000..0x51ffffff through /dev/mem.
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #28 SMP Sat Dec 12 13:01:52 MST 2026 riscv32 GNU/Linux
+~ #
+[host    1.61s] sent 'free'
+free
+              total        used        free      shared  buff/cache   available
+Mem:          14136        3224        9780           4        1132        9640
+Swap:             0           0           0
+~ #
+[host    3.21s] sent 'cat /proc/meminfo | head -5'
+cat /proc/meminfo | head -5
+MemTotal:          14136 kB
+MemFree:            9760 kB
+MemAvailable:       9620 kB
+Buffers:               0 kB
+Cached:             1132 kB
+~ #
+[host    4.87s] sent 'ls /usr/bin | wc -l'
+ls /usr/bin | wc -l
+142
+~ #
+[host    6.68s] sent 'which devmem md5sum base64 s31bench s31bench2 s31mm'
+which devmem md5sum base64 s31bench s31bench2 s31mm
+/sbin/devmem
+/usr/bin/md5sum
+/bin/base64
+~ #
+[host    8.28s] sent 'df /tmp'
+df /tmp
+Filesystem           1K-blocks      Used Available Use% Mounted on
+tmpfs                     7068         0      7068   0% /tmp
+~ #
+[host    9.89s] sent 'jobs; ps | tail -15'
+jobs; ps | tail -15
+   34 root     [s31r/timer]
+   35 root     [s31r/cfg]
+   36 root     [s31r/data]
+   37 root     [s31r/bt]
+   38 root     [s31r/btrx]
+   39 root     [kworker/u9:1-hc]
+   41 root     /bin/sh --
+   42 root     /bin/sh --
+   43 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+   44 root     {s31wifi} /bin/sh /usr/bin/s31wifi
+   45 root     [s31r/btdm]
+   47 root     sleep 3600
+   65 root     [s31r/wifi]
+  137 root     ps
+  138 root     tail -15
+~ #
+[host   11.75s] done
+
+
+[host    0.00s] port opened
+
+[host    0.00s] sent 'md5sum /usr/bin/* | md5sum; md5sum /bin/busybox /lib/libc.so'
+md5sum /usr/bin/* | md5sum; md5sum /bin/busybox /lib/libc.so
+
+[host    1.56s] sent "cat /proc/uptime; grep -E 'MemFree|Slab' /proc/meminfo"
+cat /proc/uptime; grep -E 'MemFree|Slab' /proc/meminfo
+
+[host    3.11s] sent '/tmp/s31memprobe dev 51000000 01000000 2'
+/tmp/s31memprobe dev 51000000 01000000 2
+480f64652bbfa59e8b46449a65cf4e94  -
+f955e8a03ea38c9216e44d1faf6af061  /bin/busybox
+md5sum: can't open '/lib/libc.so': No such file or directory
+~ # cat /proc/uptime; grep -E 'MemFree|Slab' /proc/meminfo
+1091.25 2079.04
+MemFree:            8924 kB
+Slab:               1652 kB
+~ # /tmp/s31memprobe dev 51000000 01000000 2
+dev: physical 51000000..51ffffff (16384 KiB), 2 round(s)
+round 1: address 598 ms, complement 572 ms, walking 424 ms, mismatches 0
+round 2: address 573 ms, complement 570 ms, walking 423 ms, mismatches 0
+RESULT: PASS, 0 mismatched words
+~ #
+[host   94.68s] sent 'echo rc=$?'
+echo rc=$?
+rc=0
+~ #
+[host   96.24s] sent 'md5sum /usr/bin/* | md5sum; md5sum /bin/busybox /lib/libc.so'
+md5sum /usr/bin/* | md5sum; md5sum /bin/busybox /lib/libc.so
+
+[host   97.79s] sent 'dmesg | tail -5'
+dmesg | tail -5
+
+[host   99.35s] sent 'devmem 0x51000000; devmem 0x51fffffc; devmem 0x50000000'
+devmem 0x51000000; devmem 0x51fffffc; devmem 0x50000000
+
+[host  100.90s] done
+
+[host    0.00s] port opened
+
+f955e8a03ea38c9216e44d1faf6af061  /bin/busybox
+md5sum: can't open '/lib/libc.so': No such file or directory
+~ # dmesg | tail -5
+~ # devmem 0x51000000; devmem 0x51fffffc; devmem 0x50000000
+0x7FFFFFFF
+0xAE000003
+0x57AC6E9D
+~ #
+[host    8.03s] sent 'md5sum /usr/bin/* | md5sum'
+md5sum /usr/bin/* | md5sum
+480f64652bbfa59e8b46449a65cf4e94  -
+~ #
+[host   17.61s] sent 'devmem 0x51000000; devmem 0x51fffffc'
+devmem 0x51000000; devmem 0x51fffffc
+0x7FFFFFFF
+0xAE000003
+~ #
+[host   19.27s] sent "dmesg | grep -c -E 'WARN|BUG|Oops'; dmesg | tail -3"
+dmesg | grep -c -E 'WARN|BUG|Oops'; dmesg | tail -3
+0
+~ #
+[host   21.03s] done
+
+====================================================================================================
+Stage 1. Device tree with the 32 MB memory node written to 0x300000 (kernel still #28). First boot.
+====================================================================================================
+[host    0.05s] port opened
+[    2.248478] printk: legacy console [ttyGS1] enabled
+[    2.257637] printk: legacy bootconsole [sbi0] disabled
+[    2.297033] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.340842] i2c_dev: i2c /dev entries driver
+[    2.352702] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 126
+[    2.372932] Synopsys Designware Multimedia Card Interface Driver
+[    2.381048] usbcore: registered new interface driver usbhid
+[    2.383613] usbhid: USB HID core driver
+[    2.387943] NET: Registered PF_PACKET protocol family
+[    2.500861] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    2.577202] dwc2 20300000.usb: DWC OTG Controller
+[    2.580509] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.584189] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.621145] hub 1-0:1.0: USB hub found
+[    2.624869] hub 1-0:1.0: 1 port detected
+[    2.664331] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.683847] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.744897] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    2.761639] s31radio: hci: hci0 registered
+[    2.766981] clk: Disabling unused clocks
+[    2.776090] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.776989] check access for rdinit=/init failed: -2, ignoring
+[    2.780298] cfg80211: failed to load regulatory.db
+[    2.785527] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.791866] cramfs: linear cramfs image on mtd:rootfs appears to be 3184 KB in size
+[    2.797205] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.801997] devtmpfs: mounted
+[    2.808109] Freeing unused kernel image (initmem) memory: 24K
+[    2.812216] This architecture does not have kernel memory protection.
+[    2.816228] Run /sbin/init as init process
+[    2.850753] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 62185 us, status 1
+[    2.994731] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+[    3.418044] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 365033 us, status 2
+[    3.447010] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 239, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+~ #
+[host   12.09s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #28 SMP Sat Dec 12 13:01:52 MST 2026 riscv32 GNU/Linux
+~ #
+[host   13.70s] sent "dmesg | grep -E 'Memory:|Normal|Kernel command|Machine model|physmap|tsens|Zone ranges'"
+dmesg | grep -E 'Memory:|Normal|Kernel command|Machine model|physmap|tsens|Z
+one ranges'
+[    0.000000] Machine model: Waveshare ESP32-S31-Zero
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000050000000-0x0000000051ffffff]
+[    0.000000] On node 0, zone Normal: 24576 pages in unavailable ranges
+[    0.000000] Kernel command line: earlycon=sbi console=ttyS0 console=ttyGS1 root=mtd:rootfs rootfstype=cramfs ro swiotlb=128
+[    0.125713] Memory: 30060K/32768K available (4090K kernel code, 314K rwdata, 643K rodata, 147K init, 193K bss, 2300K reserved, 0K cma-reserved)
+[    2.297033] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.352702] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 126
+~ #
+[host   15.45s] sent 'free'
+free
+              total        used        free      shared  buff/cache   available
+Mem:          30492        3160       26580           4         752       25908
+Swap:             0           0           0
+~ #
+[host   17.06s] sent 'head -3 /proc/meminfo'
+head -3 /proc/meminfo
+MemTotal:          30492 kB
+MemFree:           26564 kB
+MemAvailable:      25900 kB
+~ #
+[host   18.66s] done
+
+====================================================================================================
+Stage 1. Read speed of the two halves, allocate-and-verify over 24 MiB.
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent '/tmp/s31memprobe read 50400000 400000 3; /tmp/s31memprobe read 51400000 400000 3; /tmp/s31memprobe read 50c00000 400000 2; /tmp/s31memprobe read 51c00000 400000 2'
+/tmp/s31memprobe read 50400000 400000 3; /tmp/s31memprobe read 51400000 4000
+00 3; /tmp/s31memprobe read 50c00000 400000 2; /tmp/s31memprobe read 51c00000 40
+0000 2
+read 50400000..507fffff: 64174 us, 61 ns/word, 65.3 MB/s
+read 50400000..507fffff: 59841 us, 57 ns/word, 70.0 MB/s
+read 50400000..507fffff: 59960 us, 57 ns/word, 69.9 MB/s
+read 51400000..517fffff: 67803 us, 64 ns/word, 61.8 MB/s
+read 51400000..517fffff: 59631 us, 56 ns/word, 70.3 MB/s
+read 51400000..517fffff: 59567 us, 56 ns/word, 70.4 MB/s
+read 50c00000..50ffffff: 65275 us, 62 ns/word, 64.2 MB/s
+read 50c00000..50ffffff: 60899 us, 58 ns/word, 68.8 MB/s
+read 51c00000..51ffffff: 65396 us, 62 ns/word, 64.1 MB/s
+read 51c00000..51ffffff: 59450 us, 56 ns/word, 70.5 MB/s
+~ #
+[host    5.37s] sent '/tmp/s31memprobe anon 24 10'
+/tmp/s31memprobe anon 24 10
+anon: 24 MiB at virtual 93f20000, 10 round(s)
+pagemap: 6144 of 6144 pages present, 3458 at or above 0x51000000, frames 500ec000..51f35000
+round 1: 2771 ms, mismatches 0
+round 2: 1687 ms, mismatches 0
+round 3: 1686 ms, mismatches 0
+round 4: 1686 ms, mismatches 0
+round 5: 1691 ms, mismatches 0
+round 6: 1687 ms, mismatches 0
+round 7: 1672 ms, mismatches 0
+round 8: 1686 ms, mismatches 0
+round 9: 1685 ms, mismatches 0
+round 10: 1686 ms, mismatches 0
+RESULT: PASS, 0 mismatched words
+~ #
+[host   81.94s] sent "free; grep -E 'MemFree|Slab' /proc/meminfo"
+free; grep -E 'MemFree|Slab' /proc/meminfo
+              total        used        free      shared  buff/cache   available
+Mem:          30492        3460       26072         184         960       25420
+Swap:             0           0           0
+MemFree:           26072 kB
+Slab:               1472 kB
+~ #
+[host   83.59s] done
+
+====================================================================================================
+Stage 1. Benchmarks on the XIP kernel (the baseline for the comparison).
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent 'jobs; cat /proc/uptime; cat /sys/class/hwmon/hwmon0/temp1_input'
+jobs; cat /proc/uptime; cat /sys/class/hwmon/hwmon0/temp1_input
+161.75 296.23
+47145
+~ #
+[host    1.66s] sent '/tmp/s31bench'
+/tmp/s31bench
+spin (2 insn)              20000000 ops  201991 us      10 ns/op
+aligned load L1             4000000 ops   68346 us      17 ns/op
+misaligned load L1            40000 ops    1481 us      37 ns/op
+aligned store L1            4000000 ops   55619 us      13 ns/op
+misaligned store L1           40000 ops     766 us      19 ns/op
+seq read 4MB (word)         1048576 ops   56125 us      53 ns/op
+seq read 4MB again          1048576 ops   53645 us      51 ns/op
+random read 4MB              200000 ops  149955 us     749 ns/op
+random read 64KB             200000 ops   27169 us     135 ns/op
+page-stride read (4K)        200000 ops  151814 us     759 ns/op
+call noinline fn            2000000 ops   62775 us      31 ns/op
+u64 / u32                    200000 ops   52190 us     260 ns/op
+u32 / u32                   2000000 ops   96681 us      48 ns/op
+atomic add (lr/sc|amo)      1000000 ops   67971 us      67 ns/op
+atomic cas                  1000000 ops   87953 us      87 ns/op
+syscall getppid              100000 ops  150680 us    1506 ns/op
+malloc/free 64B              200000 ops 5980946 us   29904 ns/op
+snprintf %d                  100000 ops  428576 us    4285 ns/op
+double mul+add (softfp)      200000 ops  199243 us     996 ns/op
+memcpy 4K L1                 100000 ops  956658 us    9566 ns/op
+memcpy 1MB                        4 ops  124777 us  31194281 ns/op
+~ #
+[host   18.67s] sent '/tmp/s31bench2'
+/tmp/s31bench2
+malloc/free 16 (fresh)           20000 ops   679636 us   33981 ns/op  faults 296
+malloc/free 16 (1 pinned)        20000 ops    19012 us     950 ns/op  faults 0
+malloc/free 64 (fresh)           20000 ops    67302 us    3365 ns/op  faults 0
+malloc/free 64 (1 pinned)        20000 ops    23020 us    1151 ns/op  faults 0
+malloc/free 256 (fresh)          20000 ops    70232 us    3511 ns/op  faults 0
+malloc/free 256 (1 pinned)       20000 ops    28974 us    1448 ns/op  faults 0
+malloc/free 1024 (fresh)         20000 ops   420511 us   21025 ns/op  faults 230
+malloc/free 1024 (1 pinned)      20000 ops    31751 us    1587 ns/op  faults 0
+malloc/free 4096 (fresh)         20000 ops   900760 us   45038 ns/op  faults 966
+malloc/free 4096 (1 pinned)      20000 ops    33007 us    1650 ns/op  faults 1
+malloc/free 16384 (fresh)        20000 ops   905931 us   45296 ns/op  faults 966
+malloc/free 16384 (1 pinned)     20000 ops   806739 us   40336 ns/op  faults 770
+mmap+munmap 4K (untouched)       20000 ops 16070660 us  803533 ns/op  faults 0
+mmap+touch+munmap 4K             20000 ops 33473905 us 1673695 ns/op  faults 20000
+first-touch page fault             512 ops    52942 us  103403 ns/op  faults 512
+re-touch same pages                512 ops     1228 us    2399 ns/op  faults 0
+brk grow+shrink 4K               20000 ops     4273 us     213 ns/op  faults 0
+fork+exit+wait                     200 ops  2362948 us 11814742 ns/op  faults 200
+vfork+exec /bin/true+wait          100 ops  3872595 us 38725952 ns/op  faults 100
+pipe write+read 64B              50000 ops   692465 us   13849 ns/op  faults 0
+~ #
+[host  104.26s] sent "for m in 'spin 20000' 'getppid 100000' 'pipe 20000' 'mmap 5000' 'fault 1024' 'fork 100'; do /tmp/s31mm $m; done"
+for m in 'spin 20000' 'getppid 100000' 'pipe 20000' 'mmap 5000' 'fault 1024'
+ 'fork 100'; do /tmp/s31mm $m; done
+spin      20000 ops   338913 us    16945 ns/op
+getppid  100000 ops   155264 us     1552 ns/op
+pipe      20000 ops   237937 us    11896 ns/op
+mmap       5000 ops  2866165 us   573233 ns/op
+fault      1024 ops   108798 us   106248 ns/op
+fork        100 ops  1116882 us 11168825 ns/op
+~ #
+[host  118.72s] sent '/tmp/s31bench2'
+/tmp/s31bench2
+malloc/free 16 (fresh)           20000 ops   679498 us   33974 ns/op  faults 296
+malloc/free 16 (1 pinned)        20000 ops    18891 us     944 ns/op  faults 0
+malloc/free 64 (fresh)           20000 ops    66500 us    3325 ns/op  faults 0
+malloc/free 64 (1 pinned)        20000 ops    22948 us    1147 ns/op  faults 0
+malloc/free 256 (fresh)          20000 ops    69472 us    3473 ns/op  faults 0
+malloc/free 256 (1 pinned)       20000 ops    29058 us    1452 ns/op  faults 0
+malloc/free 1024 (fresh)         20000 ops   454412 us   22720 ns/op  faults 230
+malloc/free 1024 (1 pinned)      20000 ops    30921 us    1546 ns/op  faults 0
+malloc/free 4096 (fresh)         20000 ops  1032317 us   51615 ns/op  faults 966
+malloc/free 4096 (1 pinned)      20000 ops    31503 us    1575 ns/op  faults 1
+malloc/free 16384 (fresh)        20000 ops  1004242 us   50212 ns/op  faults 966
+malloc/free 16384 (1 pinned)     20000 ops   803219 us   40160 ns/op  faults 770
+mmap+munmap 4K (untouched)       20000 ops 16165566 us  808278 ns/op  faults 0
+mmap+touch+munmap 4K             20000 ops 33527124 us 1676356 ns/op  faults 20000
+first-touch page fault             512 ops    55273 us  107956 ns/op  faults 512
+re-touch same pages                512 ops      541 us    1057 ns/op  faults 0
+brk grow+shrink 4K               20000 ops     4535 us     226 ns/op  faults 0
+fork+exit+wait                     200 ops  2363932 us 11819663 ns/op  faults 200
+vfork+exec /bin/true+wait          100 ops  3829644 us 38296440 ns/op  faults 100
+pipe write+read 64B              50000 ops   599183 us   11983 ns/op  faults 0
+~ #
+[host  204.57s] done
+
+====================================================================================================
+Stage 1. Reset to shell prompt, XIP kernel (scripts/boot-time.py, five runs).
+====================================================================================================
+run 1: reset to prompt 5.65 s; kernel uptime at prompt about 3.66 s; before the kernel about 1.99 s
+run 2: reset to prompt 5.59 s; kernel uptime at prompt about 3.62 s; before the kernel about 1.97 s
+run 3: reset to prompt 5.54 s; kernel uptime at prompt about 3.55 s; before the kernel about 1.99 s
+run 4: reset to prompt 5.54 s; kernel uptime at prompt about 3.57 s; before the kernel about 1.97 s
+run 5: reset to prompt 5.42 s; kernel uptime at prompt about 3.46 s; before the kernel about 1.96 s
+
+====================================================================================================
+Stage 1. Regression: boot log, memory, sensor, SSH server, WPA self-test, s31stress 20 20 (20 scans, 20 link cycles, 20 scans), BLE scan, both together.
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent 'uname -a; cat /proc/uptime; jobs'
+uname -a; cat /proc/uptime; jobs
+Linux esp32s31 6.18.0 #28 SMP Sat Dec 12 13:01:52 MST 2026 riscv32 GNU/Linux
+37.15 65.77
+~ #
+[host    1.66s] sent 'dmesg -n 1; dmesg > /tmp/boot.txt; wc -l /tmp/boot.txt; while IFS= read -r l; do echo "$l"; usleep 15000; done < /tmp/boot.txt'
+dmesg -n 1; dmesg > /tmp/boot.txt; wc -l /tmp/boot.txt; while IFS= read -r l
+; do echo "$l"; usleep 15000; done < /tmp/boot.txt
+190 /tmp/boot.txt
+[    0.000000] Booting Linux on hartid 0
+[    0.000000] Linux version 6.18.0 (builder@host) (riscv64-esp-linux-musl-gcc (esp-linux-14.1.1_20260922) 14.1.1 20240710, GNU ld (esp-linux-14.1.1_20260922) 2.42.0.20240618) #28 SMP Sat Dec 12 13:01:52 MST 2026
+[    0.000000] Machine model: Waveshare ESP32-S31-Zero
+[    0.000000] SBI specification v2.0 detected
+[    0.000000] SBI implementation ID=0x1 Version=0x10006
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] SBI SRST extension detected
+[    0.000000] SBI DBCN extension detected
+[    0.000000] earlycon: sbi0 at I/O port 0x0 (options '')
+[    0.000000] printk: legacy bootconsole [sbi0] enabled
+[    0.000000] Reserved memory: created DMA memory pool at 0x2f030000, size 0 MiB
+[    0.000000] OF: reserved mem: initialized node dma-pool@2f030000, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: 0x2f030000..0x2f04ffff (128 KiB) nomap non-reusable dma-pool@2f030000
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000050000000-0x0000000051ffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000050000000-0x0000000051ffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000050000000-0x0000000051ffffff]
+[    0.000000] On node 0, zone Normal: 24576 pages in unavailable ranges
+[    0.000000] SBI HSM extension detected
+[    0.000000] riscv: base ISA extensions acim
+[    0.000000] riscv: ELF capabilities acim
+[    0.000000] Ticket spinlock: enabled
+[    0.000000] percpu: Embedded 11 pages/cpu s22284 r0 d22772 u45056
+[    0.000000] pcpu-alloc: s22284 r0 d22772 u45056 alloc=11*4096
+[    0.000000] pcpu-alloc: [0] 0 [0] 1
+[    0.000000] Kernel command line: earlycon=sbi console=ttyS0 console=ttyGS1 root=mtd:rootfs rootfstype=cramfs ro swiotlb=128
+[    0.000000] printk: log buffer data + meta data: 65536 + 204800 = 270336 bytes
+[    0.000000] Dentry cache hash table entries: 4096 (order: 2, 16384 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size roundup to 0MB
+[    0.000000] software IO TLB: mapped [mem 0x51f55000-0x51fd5000] (0MB)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 8192
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] riscv-intc: 16 custom local interrupts mapped
+[    0.000000] esp-clic: 32 external slots (IDs 16-47), chained on /cpus/cpu@0/interrupt-controller
+[    0.000000] esp-intmtx: 170 sources, parent /soc/interrupt-controller@10a00000; 32 CLIC slots available, 2 windows
+[    0.000000] irq_esp_ipi: IPIs on the CPU_FROM_CPU doorbells, irq 1
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x49cd42e204, max_idle_ns: 440795202125 ns
+[    0.000000] clocksource: esp32s31-systimer: mask: 0xfffffffffffff max_cycles: 0x3b0a9be80, max_idle_ns: 440795202120 ns
+[    0.000015] sched_clock: 52 bits at 16MHz, resolution 62ns, wraps every 2199023255531ns
+[    0.007899] esp32s31-systimer: 16000000 Hz clocksource+clockevent, irq 11
+[    0.015646] Calibrating delay loop (skipped), value calculated using timer frequency.. 640.00 BogoMIPS (lpj=1280000)
+[    0.025524] pid_max: default: 4096 minimum: 301
+[    0.031476] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.037551] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.078305] ASID allocator using 9 bits (512 entries)
+[    0.082885] rcu: Hierarchical SRCU implementation.
+[    0.083275] rcu: 	Max phase no-delay instances is 1000.
+[    0.100289] smp: Bringing up secondary CPUs ...
+[    0.122559] smp: Brought up 1 node, 2 CPUs
+[    0.125715] Memory: 30060K/32768K available (4090K kernel code, 314K rwdata, 643K rodata, 147K init, 193K bss, 2300K reserved, 0K cma-reserved)
+[    0.141345] devtmpfs: initialized
+[    0.194424] DMA: default coherent area is set
+[    0.194881] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.198293] posixtimers hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.205329] futex hash table entries: 16 (1024 bytes on 1 NUMA nodes, total 1 KiB, linear).
+[    0.214513] pinctrl core: initialized pinctrl subsystem
+[    0.227077] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.243089] esp32s31-cache: DMA cache ops registered via vendor SBI ecall
+[    0.351403] usbcore: registered new interface driver usbfs
+[    0.353576] usbcore: registered new interface driver hub
+[    0.354878] usbcore: registered new device driver usb
+[    0.358787] pps_core: LinuxPPS API ver. 1 registered
+[    0.361837] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.371316] PTP clock support registered
+[    0.390959] Bluetooth: Core ver 2.22
+[    0.391907] NET: Registered PF_BLUETOOTH protocol family
+[    0.392135] Bluetooth: HCI device and connection manager initialized
+[    0.396136] Bluetooth: HCI socket layer initialized
+[    0.400801] Bluetooth: L2CAP socket layer initialized
+[    0.409178] clocksource: Switched to clocksource esp32s31-systimer
+[    0.482351] NET: Registered PF_INET protocol family
+[    0.486033] IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.494446] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.495143] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.500935] TCP established hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.508946] TCP bind hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.515324] TCP: Hash tables configured (established 1024 bind 1024)
+[    0.522911] UDP hash table entries: 128 (order: 0, 4096 bytes, linear)
+[    0.528836] UDP-Lite hash table entries: 128 (order: 0, 4096 bytes, linear)
+[    0.537879] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.593394] workingset: timestamp_bits=30 max_order=13 bucket_order=0
+[    1.491981] io scheduler mq-deadline registered
+[    1.493191] io scheduler kyber registered
+[    1.493610] io scheduler bfq registered
+[    1.549735] esp32s31-clk 20587000.syscon:clock-controller: esp clk provider registered (22 clocks)
+[    1.554469] esp32s31-reset 20587000.syscon:reset-controller: ESP32-S31 reset provider registered
+[    1.585144] 2038a000.serial: ttyS0 at MMIO 0x2038a000 (irq = 14, base_baud = 2500000) is a ESP32S3 UART
+[    1.586021] printk: legacy console [ttyS0] enabled
+[    2.238717] 20391000.syscon: ttyGS1 at MMIO 0x20391000 (irq = 15, base_baud = 0) is a ESP32S3 ACM
+[    2.247268] printk: legacy console [ttyGS1] enabled
+[    2.255730] printk: legacy bootconsole [sbi0] disabled
+[    2.294961] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.336816] i2c_dev: i2c /dev entries driver
+[    2.350017] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 134
+[    2.370517] Synopsys Designware Multimedia Card Interface Driver
+[    2.378435] usbcore: registered new interface driver usbhid
+[    2.381346] usbhid: USB HID core driver
+[    2.385718] NET: Registered PF_PACKET protocol family
+[    2.501318] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    2.575198] dwc2 20300000.usb: DWC OTG Controller
+[    2.578534] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.582428] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.619905] hub 1-0:1.0: USB hub found
+[    2.624972] hub 1-0:1.0: 1 port detected
+[    2.666050] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.686537] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.749693] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    2.766729] s31radio: hci: hci0 registered
+[    2.771760] clk: Disabling unused clocks
+[    2.782808] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.783374] cfg80211: failed to load regulatory.db
+[    2.819544] check access for rdinit=/init failed: -2, ignoring
+[    2.825540] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.835863] cramfs: linear cramfs image on mtd:rootfs appears to be 3184 KB in size
+[    2.838172] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 63625 us, status 1
+[    2.841978] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.848147] devtmpfs: mounted
+[    2.850135] Freeing unused kernel image (initmem) memory: 24K
+[    2.855534] This architecture does not have kernel memory protection.
+[    2.857716] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    2.861180] Run /sbin/init as init process
+[    2.866992]   with arguments:
+[    2.870462]     /sbin/init
+[    2.877494]   with environment:
+[    2.883298]     HOME=/
+[    2.888935]     TERM=linux
+[    3.461232] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 579490 us, status 2
+[    3.489266] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 239, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+~ #
+[host   20.45s] sent "free; grep -E 'MemTotal|MemFree|MemAvailable|^Slab|SReclaimable|SUnreclaim|KernelStack|PageTables|VmallocUsed' /proc/meminfo"
+free; grep -E 'MemTotal|MemFree|MemAvailable|^Slab|SReclaimable|SUnreclaim|K
+ernelStack|PageTables|VmallocUsed' /proc/meminfo
+              total        used        free      shared  buff/cache   available
+Mem:          30492        3600       25948         200         944       25280
+Swap:             0           0           0
+MemTotal:          30492 kB
+MemFree:           25948 kB
+MemAvailable:      25280 kB
+Slab:               1468 kB
+SReclaimable:          0 kB
+SUnreclaim:         1468 kB
+KernelStack:         384 kB
+PageTables:          128 kB
+SecPageTables:         0 kB
+VmallocUsed:          76 kB
+~ #
+[host   22.26s] sent 'cat /sys/class/hwmon/hwmon0/temp1_input; cat /sys/class/hwmon/hwmon0/name; ps | grep -v grep | grep dropbear'
+cat /sys/class/hwmon/hwmon0/temp1_input; cat /sys/class/hwmon/hwmon0/name; p
+s | grep -v grep | grep dropbear
+48461
+esp32s31_tsens
+   43 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+~ #
+[host   24.37s] sent "cat /proc/mtd; mount | grep ' / '; cat /proc/cmdline"
+cat /proc/mtd; mount | grep ' / '; cat /proc/cmdline
+dev:    size   erasesize  name
+mtd0: 00400000 00400000 "rootfs"
+mtd:rootfs on / type cramfs (ro,relatime)
+earlycon=sbi console=ttyS0 console=ttyGS1 root=mtd:rootfs rootfstype=cramfs ro swiotlb=128
+~ #
+[host   26.12s] sent 'dmesg -c > /dev/null; echo \'wpa selftest\' > /proc/s31radio; sleep 3; dmesg -c > /tmp/wpa.txt; wc -l /tmp/wpa.txt; while IFS= read -r l; do echo "$l"; usleep 15000; done < /tmp/wpa.txt'
+dmesg -c > /dev/null; echo 'wpa selftest' > /proc/s31radio; sleep 3; dmesg -
+c > /tmp/wpa.txt; wc -l /tmp/wpa.txt; while IFS= read -r l; do echo "$l"; usleep
+ 15000; done < /tmp/wpa.txt
+
+[host   31.73s] sent 's31stress 20 20'
+s31stress 20 20
+59 /tmp/wpa.txt
+[   66.354730] s31radio: selftest: 44 checks, 0 failed; one PMK derivation 451 ms
+[   66.354834] s31radio: wpa: selftest: 44 checks, 0 failed, PMK derivation 451 ms
+~ # s31stress 20 20
+== snapshot: interface up, before
+[   73.960071] s31radio: stat: sram pool 131072 bytes, used 66576, peak 66624, allocs 289, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   73.991856] s31radio: stat: sram pool 131072 bytes, used 68624, peak 68864, allocs 296, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   74.021667] s31radio: stat: sram pool 131072 bytes, used 68624, peak 68864, allocs 297, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   74.022939] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 0 (ok 0, aborted 0, not started 0), scan pending 0
+Mem:          30492        3592       25880         208        1020       25236
+MemFree:           25880 kB MemAvailable:      25248 kB Slab:               1644 kB SUnreclaim:         1644 kB KernelStack:         408 kB
+scan A.1: iw exit 0, 14 bss
+scan A.2: iw exit 0, 14 bss
+scan A.3: iw exit 0, 14 bss
+scan A.4: iw exit 0, 14 bss
+scan A.5: iw exit 0, 13 bss
+scan A.6: iw exit 0, 13 bss
+scan A.7: iw exit 0, 14 bss
+scan A.8: iw exit 0, 13 bss
+scan A.9: iw exit 0, 13 bss
+scan A.10: iw exit 0, 12 bss
+scan A.11: iw exit 0, 14 bss
+scan A.12: iw exit 0, 13 bss
+scan A.13: iw exit 0, 13 bss
+scan A.14: iw exit 0, 14 bss
+scan A.15: iw exit 0, 13 bss
+scan A.16: iw exit 0, 13 bss
+scan A.17: iw exit 0, 13 bss
+scan A.18: iw exit 0, 13 bss
+scan A.19: iw exit 0, 13 bss
+scan A.20: iw exit 0, 15 bss
+== snapshot: after 20 scans
+[  131.578563] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 1556, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  131.579988] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 20 (ok 20, aborted 0, not started 0), scan pending 0
+Mem:          30492        3776       25384         216        1332       24904
+MemFree:           25384 kB MemAvailable:      24904 kB Slab:               1672 kB SUnreclaim:         1672 kB KernelStack:         408 kB
+cycle 1: down exit 0
+cycle 1: up exit 0
+cycle 1: scan after up: 14 bss
+[  132.150072] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 1566, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 2: down while a scan runs
+cycle 2: down exit 0
+cycle 2: up exit 0
+cycle 2: scan after up: 15 bss
+[  136.235582] s31radio: cfg80211: scan 22: ABORTED after 827 ms (active, channels all): frames 5 beacon 5 presp (0 called beacon by the library), kept 10 (0 weaker, 0 dropped, 10 in atomic context), bss from frames 10, malformed 0, ds channel differs 0, no channel 0
+[  136.325928] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 1682, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 3: down exit 0
+cycle 3: up exit 0
+cycle 3: scan after up: 13 bss
+[  139.657927] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 1758, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 4: down exit 0
+cycle 4: up exit 0
+cycle 4: scan after up: 13 bss
+[  142.959084] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 1830, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 5: down exit 0
+cycle 5: up exit 0
+cycle 5: scan after up: 13 bss
+[  146.259680] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 1902, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 6: down exit 0
+cycle 6: up exit 0
+cycle 6: scan after up: 14 bss
+[  149.573983] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 1980, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 7: down exit 0
+cycle 7: up exit 0
+cycle 7: scan after up: 13 bss
+[  152.886397] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2054, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 8: down exit 0
+cycle 8: up exit 0
+cycle 8: scan after up: 13 bss
+[  156.195036] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2127, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 9: down exit 0
+cycle 9: up exit 0
+cycle 9: scan after up: 14 bss
+[  159.502518] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2200, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 10: down exit 0
+cycle 10: up exit 0
+cycle 10: scan after up: 14 bss
+[  162.826308] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2273, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 11: down exit 0
+cycle 11: up exit 0
+cycle 11: scan after up: 15 bss
+[  166.138135] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2347, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 12: down exit 0
+cycle 12: up exit 0
+cycle 12: scan after up: 13 bss
+[  169.470343] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2422, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 13: down exit 0
+cycle 13: up exit 0
+cycle 13: scan after up: 15 bss
+[  172.772035] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2493, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 14: down exit 0
+cycle 14: up exit 0
+cycle 14: scan after up: 13 bss
+[  176.095388] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2569, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 15: down exit 0
+cycle 15: up exit 0
+cycle 15: scan after up: 13 bss
+[  179.393169] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2642, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 16: down exit 0
+cycle 16: up exit 0
+cycle 16: scan after up: 13 bss
+[  182.700075] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2713, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 17: down exit 0
+cycle 17: up exit 0
+cycle 17: scan after up: 13 bss
+[  185.995908] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2786, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 18: down exit 0
+cycle 18: up exit 0
+cycle 18: scan after up: 13 bss
+[  189.294329] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2858, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 19: down exit 0
+cycle 19: up exit 0
+cycle 19: scan after up: 16 bss
+[  192.595135] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 2931, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+cycle 20: down exit 0
+cycle 20: up exit 0
+cycle 20: scan after up: 14 bss
+[  195.925476] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 3006, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+== snapshot: after 20 down/up cycles
+[  199.115817] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 3070, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  199.118491] s31radio: cfg80211: stat: wlan0 up, opens 21 stops 20, scans 41 (ok 40, aborted 1, not started 0), scan pending 0
+Mem:          30492        3752       25368         256        1372       24888
+MemFree:           25368 kB MemAvailable:      24888 kB Slab:               1656 kB SUnreclaim:         1656 kB KernelStack:         408 kB
+scan B.1: iw exit 0, 13 bss
+scan B.2: iw exit 0, 14 bss
+scan B.3: iw exit 0, 15 bss
+scan B.4: iw exit 0, 13 bss
+scan B.5: iw exit 0, 14 bss
+scan B.6: iw exit 0, 12 bss
+scan B.7: iw exit 0, 13 bss
+scan B.8: iw exit 0, 14 bss
+scan B.9: iw exit 0, 13 bss
+scan B.10: iw exit 0, 14 bss
+scan B.11: iw exit 0, 12 bss
+scan B.12: iw exit 0, 13 bss
+scan B.13: iw exit 0, 13 bss
+scan B.14: iw exit 0, 13 bss
+scan B.15: iw exit 0, 14 bss
+scan B.16: iw exit 0, 13 bss
+scan B.17: iw exit 0, 13 bss
+scan B.18: iw exit 0, 13 bss
+scan B.19: iw exit 0, 13 bss
+scan B.20: iw exit 0, 14 bss
+== snapshot: after 20 more scans, end
+[  256.322439] s31radio: stat: sram pool 131072 bytes, used 68624, peak 72576, allocs 4305, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  256.323845] s31radio: cfg80211: stat: wlan0 up, opens 21 stops 20, scans 61 (ok 60, aborted 1, not started 0), scan pending 0
+Mem:          30492        3744       25372         260        1376       24892
+MemFree:           25372 kB MemAvailable:      24892 kB Slab:               1668 kB SUnreclaim:         1668 kB KernelStack:         408 kB
+s31stress: finished, 600 lines
+~ #
+[host  281.56s] sent 's31bt up; s31bt lescan 10'
+s31bt up; s31bt lescan 10
+hci0 up: ok
+lescan passive extended 10 s: 1208 reports in 1208 events (121 per second), 73 advertisers (16 public, 57 random), rssi -93 to -41 dBm, 0 reports in the second after disable
+~ #
+[host  296.29s] sent 's31bt lescan 25 > /tmp/le.txt 2>&1 & for i in 1 2 3 4 5 6; do echo "scan $i: $(iw dev wlan0 scan | grep -c \'^BSS\') bss"; done; wait; cat /tmp/le.txt'
+s31bt lescan 25 > /tmp/le.txt 2>&1 & for i in 1 2 3 4 5 6; do echo "scan $i:
+ $(iw dev wlan0 scan | grep -c '^BSS') bss"; done; wait; cat /tmp/le.txt
+scan 1: 13 bss
+scan 2: 13 bss
+scan 3: 13 bss
+scan 4: 13 bss
+scan 5: 14 bss
+scan 6: 15 bss
+lescan passive extended 25 s: 1748 reports in 1748 events (70 per second), 73 advertisers (16 public, 57 random), rssi -95 to -41 dBm, 0 reports in the second after disable
+[1]+  Done                       s31bt lescan 25 1>/tmp/le.txt 2>&1
+~ #
+[host  332.93s] sent 'dmesg -c > /dev/null; echo \'wifi stat\' > /proc/s31radio; echo \'bt stat\' > /proc/s31radio; sleep 1; dmesg -c > /tmp/stat.txt; while IFS= read -r l; do echo "$l"; usleep 15000; done < /tmp/stat.txt'
+dmesg -c > /dev/null; echo 'wifi stat' > /proc/s31radio; echo 'bt stat' > /p
+roc/s31radio; sleep 1; dmesg -c > /tmp/stat.txt; while IFS= read -r l; do echo "
+$l"; usleep 15000; done < /tmp/stat.txt
+[  370.206252] s31radio: stat: sram pool 131072 bytes, used 68624, peak 75456, allocs 11335, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  370.207686] s31radio: cfg80211: stat: wlan0 up, opens 21 stops 20, scans 67 (ok 66, aborted 1, not started 0), scan pending 0
+[  370.222108] s31radio: hci: stat: hci0 registered, open, opens 2, closes 1 (reset failed 0), credits 5, tx queue 0
+[  370.222799] s31radio: stat: sram pool 131072 bytes, used 68624, peak 75456, allocs 11335, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+~ #
+[host  342.85s] sent 'cat /sys/class/hwmon/hwmon0/temp1_input; ps | grep -v grep | grep dropbear; iw dev wlan0 link'
+cat /sys/class/hwmon/hwmon0/temp1_input; ps | grep -v grep | grep dropbear;
+iw dev wlan0 link
+47584
+   43 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+Not connected.
+~ #
+[host  344.96s] sent "free; grep -E 'MemTotal|MemFree|MemAvailable|^Slab|SReclaimable|SUnreclaim|KernelStack|PageTables' /proc/meminfo"
+free; grep -E 'MemTotal|MemFree|MemAvailable|^Slab|SReclaimable|SUnreclaim|K
+ernelStack|PageTables' /proc/meminfo
+              total        used        free      shared  buff/cache   available
+Mem:          30492        3612       25412         280        1468       24964
+Swap:             0           0           0
+MemTotal:          30492 kB
+MemFree:           25412 kB
+MemAvailable:      24964 kB
+Slab:               1644 kB
+SReclaimable:          0 kB
+SUnreclaim:         1644 kB
+KernelStack:         376 kB
+PageTables:          128 kB
+SecPageTables:         0 kB
+~ #
+[host  346.66s] sent 'grep -i -E \'WARN|BUG|Oops|panic|fault|exhausted|bad header|assert|abort|rcu\' /tmp/boot.txt /tmp/wpa.txt /tmp/stat.txt /tmp/s31stress.txt > /tmp/bad.txt; wc -l /tmp/bad.txt; while IFS= read -r l; do echo "$l"; usleep 15000; done < /tmp/bad.txt'
+grep -i -E 'WARN|BUG|Oops|panic|fault|exhausted|bad header|assert|abort|rcu'
+ /tmp/boot.txt /tmp/wpa.txt /tmp/stat.txt /tmp/s31stress.txt > /tmp/bad.txt; wc
+-l /tmp/bad.txt; while IFS= read -r l; do echo "$l"; usleep 15000; done < /tmp/b
+ad.txt
+14 /tmp/bad.txt
+/tmp/boot.txt:[    0.000000] rcu: Hierarchical RCU implementation.
+/tmp/boot.txt:[    0.000000] rcu: 	RCU event tracing is enabled.
+/tmp/boot.txt:[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+/tmp/boot.txt:[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+/tmp/boot.txt:[    0.025524] pid_max: default: 4096 minimum: 301
+/tmp/boot.txt:[    0.082885] rcu: Hierarchical SRCU implementation.
+/tmp/boot.txt:[    0.083275] rcu: 	Max phase no-delay instances is 1000.
+/tmp/boot.txt:[    0.194424] DMA: default coherent area is set
+/tmp/stat.txt:[  370.207686] s31radio: cfg80211: stat: wlan0 up, opens 21 stops 20, scans 67 (ok 66, aborted 1, not started 0), scan pending 0
+/tmp/s31stress.txt:[   74.022939] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 0 (ok 0, aborted 0, not started 0), scan pending 0
+/tmp/s31stress.txt:[  131.579988] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 20 (ok 20, aborted 0, not started 0), scan pending 0
+/tmp/s31stress.txt:[  136.235582] s31radio: cfg80211: scan 22: ABORTED after 827 ms (active, channels all): frames 5 beacon 5 presp (0 called beacon by the library), kept 10 (0 weaker, 0 dropped, 10 in atomic context), bss from frames 10, malformed 0, ds channel differs 0, no channel 0
+/tmp/s31stress.txt:[  199.118491] s31radio: cfg80211: stat: wlan0 up, opens 21 stops 20, scans 41 (ok 40, aborted 1, not started 0), scan pending 0
+/tmp/s31stress.txt:[  256.323845] s31radio: cfg80211: stat: wlan0 up, opens 21 stops 20, scans 61 (ok 60, aborted 1, not started 0), scan pending 0
+~ #
+[host  353.73s] sent 'cat /proc/uptime'
+cat /proc/uptime
+390.83 653.11
+~ #
+[host  355.33s] done
+
+====================================================================================================
+Stage 2. Non-XIP radio kernel #1, first boot after flashing: oops 2.49 s after reset, then no answer.
+====================================================================================================
+[host    0.00s] port opened
+[    1.848309] printk: legacy console [ttyGS1] enabled
+[    1.857771] printk: legacy bootconsole [sbi0] disabled
+[    1.876345] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    1.892633] i2c_dev: i2c /dev entries driver
+[    1.900170] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 125
+[    1.913328] Synopsys Designware Multimedia Card Interface Driver
+[    1.917832] usbcore: registered new interface driver usbhid
+[    1.921631] usbhid: USB HID core driver
+[    1.926855] NET: Registered PF_PACKET protocol family
+[    1.959115] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    1.989832] dwc2 20300000.usb: DWC OTG Controller
+[    1.992155] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    1.994656] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.006525] hub 1-0:1.0: USB hub found
+[    2.008567] hub 1-0:1.0: 1 port detected
+[    2.020076] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.028792] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.051422] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    2.058855] s31radio: hci: hci0 registered
+[    2.061398] clk: Disabling unused clocks
+[    2.065596] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.069504] cfg80211: failed to load regulatory.db
+[    2.109218] check access for rdinit=/init failed: -2, ignoring
+[    2.112476] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.115418] cramfs: linear cramfs image on mtd:rootfs appears to be 3264 KB in size
+[    2.121108] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.125956] devtmpfs: mounted
+[    2.133570] Freeing unused kernel image (initmem) memory: 196K
+[    2.137481] Kernel memory protection not selected by kernel config.
+[    2.142488] Run /sbin/init as init process
+[    2.158018] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 95094 us, status 1
+[    2.174651] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+[    2.490516] Unable to handle kernel access to user memory without uaccess routines at virtual address 00000004
+[    2.494149] Current mkdir pgtable: 4K pagesize, 32-bit VAs, pgdp=0x0000000050a89000
+[    2.500633] [0000000000000004] pgd=0000000000000000, p4d=0000000000000000, pud=0000000000000000, pmd=0000000000000000
+[    2.511229] Oops [#1]
+[    2.513403] CPU: 1 UID: 0 PID: 46 Comm: mkdir Not tainted 6.18.0 #1 NONE
+[    2.520155] Hardware name: Waveshare ESP32-S31-Zero (DT)
+[    2.525452] epc : 0xc03eedb4
+[    2.528311]  ra : 0xc03eeda0
+[    2.531176] epc : c03eedb4 ra : c03eeda0 sp : c0a7dcf0
+[    2.536297]  gp : c051d260 tp : c0a46e00 t0 : c0a7dd20
+[    2.541417]  t1 : c03ee8d6 t2 : c0434a7c s0 : c0a7de88
+[    2.546539]  s1 : 00000004 a0 : c0a7dcf0 a1 : 00000000
+[    2.551659]  a2 : 00000000 a3 : c0a7dd20 a4 : 00000008
+[    2.556780]  a5 : 00000004 a6 : c0a7de88 a7 : 00000000
+[    2.561902]  s2 : c0a7de88 s3 : c0a7de88 s4 : 69121000
+[    2.567023]  s5 : 00000000 s6 : c0a11880 s7 : 00000000
+[    2.572143]  s8 : 00000002 s9 : 00000001 s10: c0a7de88
+[    2.577265]  s11: 9576a5a0 t3 : 00000c5a t4 : 65151537
+[    2.582387]  t5 : 9d56c8b8 t6 : c0a11cb8
+[    2.586293] status: 00000120 badaddr: 00000004 cause: 0000000d
+[    2.592115] [<c03eedb4>] 0xc03eedb4
+[    2.595585] [<c0094d1c>] 0xc0094d1c
+[    2.599051] [<c0094ef8>] 0xc0094ef8
+[    2.602527] [<c00952b2>] 0xc00952b2
+[    2.605998] [<c0095830>] 0xc0095830
+[    2.609472] [<c008d402>] 0xc008d402
+[    2.612941] [<c008d6f8>] 0xc008d6f8
+[    2.616421] [<c03fbb6e>] 0xc03fbb6e
+[    2.619884] [<c04011c0>] 0xc04011c0
+[    2.623406] Code: 5458 4791 5482 03e3 fef7 4783 0294 850a 078a 97a6 (439c) d43e
+[    2.631373] ---[ end trace 0000000000000000 ]---
+
+[host   14.05s] sent 'uname -a'
+
+[host   17.56s] write failed: Write timeout
+
+[host   21.07s] write failed: Write timeout
+
+[host   22.57s] done
+
+[host    0.00s] port opened
+
+[host    5.01s] write failed: Write timeout
+
+[host    6.52s] done
+
+====================================================================================================
+Stage 2. Second boot of the same image (reset through esptool): shell, memory.
+====================================================================================================
+[host    0.00s] port opened
+[    1.848679] printk: legacy console [ttyGS1] enabled
+[    1.858063] printk: legacy bootconsole [sbi0] disabled
+[    1.876806] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    1.892881] i2c_dev: i2c /dev entries driver
+[    1.900264] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 148
+[    1.913497] Synopsys Designware Multimedia Card Interface Driver
+[    1.917931] usbcore: registered new interface driver usbhid
+[    1.921735] usbhid: USB HID core driver
+[    1.926964] NET: Registered PF_PACKET protocol family
+[    1.959023] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    1.989920] dwc2 20300000.usb: DWC OTG Controller
+[    1.992180] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    1.994684] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.006464] hub 1-0:1.0: USB hub found
+[    2.008625] hub 1-0:1.0: 1 port detected
+[    2.020416] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.028832] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.051546] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    2.059355] s31radio: hci: hci0 registered
+[    2.062079] clk: Disabling unused clocks
+[    2.069344] check access for rdinit=/init failed: -2, ignoring
+[    2.074660] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.078225] cramfs: linear cramfs image on mtd:rootfs appears to be 3264 KB in size
+[    2.082612] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.086532] devtmpfs: mounted
+[    2.093690] Freeing unused kernel image (initmem) memory: 196K
+[    2.098561] Kernel memory protection not selected by kernel config.
+[    2.102845] Run /sbin/init as init process
+[    2.132759] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 66094 us, status 1
+[    2.255587] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+[    2.401980] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.409208] cfg80211: failed to load regulatory.db
+[    2.478892] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 203791 us, status 2
+[    2.507521] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 239, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+[host   14.05s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #1 SMP Sat Dec 12 13:52:00 MST 2026 riscv32 GNU/Linux
+~ #
+[host   15.60s] sent 'cat /proc/uptime'
+cat /proc/uptime
+13.25 23.35
+~ #
+[host   17.16s] done
+
+[host    0.00s] port opened
+
+[host    0.00s] sent "dmesg | grep -E 'Memory:|Normal|Kernel command|Machine model|Freeing|protection|alternativ|ISA|isa|DMA|cma|hwcap|misaligned|unaligned'"
+dmesg | grep -E 'Memory:|Normal|Kernel command|Machine model|Freeing|protect
+ion|alternativ|ISA|isa|DMA|cma|hwcap|misaligned|unaligned'
+[    0.000000] Machine model: Waveshare ESP32-S31-Zero
+[    0.000000] Reserved memory: created DMA memory pool at 0x2f030000, size 0 MiB
+[    0.000000]   Normal   [mem 0x0000000050000000-0x0000000051ffffff]
+[    0.000000] On node 0, zone Normal: 24576 pages in unavailable ranges
+[    0.000000] riscv: base ISA extensions acim
+[    0.000000] Kernel command line: earlycon=sbi console=ttyS0 console=ttyGS1 root=mtd:rootfs rootfstype=cramfs ro swiotlb=128
+[    0.076728] Memory: 25196K/32768K available (4096K kernel code, 323K rwdata, 611K rodata, 202K init, 197K bss, 7164K reserved, 0K cma-reserved)
+[    0.106001] DMA: default coherent area is set
+[    0.141187] esp32s31-cache: DMA cache ops registered via vendor SBI ecall
+[    1.858063] printk: legacy bootconsole [sbi0] disabled
+[    2.062079] clk: Disabling unused clocks
+[    2.093690] Freeing unused kernel image (initmem) memory: 196K
+[    2.098561] Kernel memory protection not selected by kernel config.
+~ #
+[host    1.71s] sent "free; cat /proc/mtd; mount | grep ' / '"
+free; cat /proc/mtd; mount | grep ' / '
+              total        used        free      shared  buff/cache   available
+Mem:          25800        3352       21692           4         756       21108
+Swap:             0           0           0
+dev:    size   erasesize  name
+mtd0: 00400000 00400000 "rootfs"
+mtd:rootfs on / type cramfs (ro,relatime)
+~ #
+[host    3.31s] done
+
+====================================================================================================
+Stage 2. Eight more boots of non-XIP #1.
+====================================================================================================
+bootloop: 8 resets, 10 s of console each, then 'echo ALIVE-$((40+2))'
+run 1: alive  run 2: alive  run 3: alive  run 4: alive  run 5: NO ANSWER  run 6: alive  run 7: NO ANSWER  run 8: alive
+
+last lines of run 5 and run 7:
+--- run 5
+[    2.292677] s31radio: phy_init: E (2244) phy_init: esp_phy_load_cal_data_from_nvs: NVS has not been initialized. Call nvs_flash_init before starting WiFi/BT.
+[    2.292812] s31radio: phy_init: W (2244) phy_init: failed to load RF calibration data (0x1101), falling back to full calibration
+[    2.382253] s31radio: phy: libbtbb version: c9cd63c, Sep 24 2026, 10:10:11
+[    2.386457] s31radio: bt esp_intr_alloc source, flags: 0000007c 00000408
+[    2.391342] s31radio: set_intr cpu 0 source 124 num 9 prio 3
+[    2.397144] s31radio: set_isr num 9 fn 0xc02c3ad0
+[    2.403748] s31radio: interrupt source 124 -> irq 28 on cpu1 (affinity 0)
+echo ALIVE-$((40+2))
+--- run 7
+[    2.093448] Run /sbin/init as init process
+[    2.093852] s31radio: BTDM_SLEEP: I (2045) BTDM_SLEEP: Using 136 kHz RC as clock source
+[    2.168790] s31radio: bt esp_intr_alloc source, flags: 0000007f 00000408
+[    2.175088] s31radio: set_intr cpu 0 source 127 num 8 prio 3
+[    2.180633] s31radio: set_isr num 8 fn 0xc02c4274
+[    2.186854] s31radio: interrupt source 127 -> irq 26 on cpu1 (affinity 0)
+[    2.192368] s31radio: BLE_CTRL_INIT: I (2144) BLE_CTRL_INIT: BLE controller compile version [fa8c337]
+[    2.203581] s31radio: BLE_CTRL_INIT: I (2155) BLE_CTRL_INIT: Bluetooth MAC: xx:xx:xx:xx:xx:xx
+
+====================================================================================================
+Stage 2. Non-XIP #1, a boot that reached the shell: two background exec loops; the console never answered again.
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent 'uname -v; cat /proc/uptime'
+uname -v; cat /proc/uptime
+#1 SMP Sat Dec 12 13:52:00 MST 2026
+87.56 171.98
+~ #
+[host    1.56s] sent '(while :; do /bin/true; done) & (while :; do ls /usr/bin > /dev/null; done) &'
+(while :; do /bin/true; done) & (while :; do ls /usr/bin > /dev/null; done)
+&
+~ #
+[host    3.11s] sent 's31btstress 20 2 2'
+[  130.747690] rcu: INFO: rcu_sched self-detected stall on CPU
+[  130.749570] rcu: 	0-...!: (5249 ticks this GP) idle=b2cc/1/0x40000000 softirq=229/229 fqs=2
+[  130.752267] rcu: 	(t=5250 jiffies g=-995 q=12440 ncpus=2)
+[  130.757644] rcu: rcu_sched kthread timer wakeup didn't happen for 5245 jiffies! g-995 f0x0 RCU_GP_WAIT_FQS(5) ->state=0x402
+[  130.768752] rcu: 	Possible timer handling issue on cpu=1 timer-softirq=50
+[  130.775523] rcu: rcu_sched kthread starved for 5246 jiffies! g-995 f0x0 RCU_GP_WAIT_FQS(5) ->state=0x402 ->cpu=1
+[  130.785677] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  130.794616] rcu: RCU grace-period kthread stack dump:
+[  130.799656] task:rcu_sched       state:I stack:0     pid:12    tgid:12    ppid:2      task_flags:0x208040 flags:0x00000000
+[  130.810679] Call Trace:
+[  130.813108] [<c03fdb46>] 0xc03fdb46
+[  130.816579] [<c00516c4>] 0xc00516c4
+[  130.820050] [<c00516c4>] 0xc00516c4
+[  130.823519] [<c00539a0>] 0xc00539a0
+[  130.826992] [<c03fdbf0>] 0xc03fdbf0
+[  130.830464] [<c0400690>] 0xc0400690
+[  130.833937] [<c005b300>] 0xc005b300
+[  130.837408] [<c0052928>] 0xc0052928
+[  130.840883] [<c0054bf2>] 0xc0054bf2
+[  130.844353] [<c0054b74>] 0xc0054b74
+[  130.847824] [<c002805a>] 0xc002805a
+[  130.851298] [<c000a1a6>] 0xc000a1a6
+[  130.854767] [<c0027fa8>] 0xc0027fa8
+[  130.858238] [<c040124e>] 0xc040124e
+[  130.861724] rcu: Stack dump where RCU GP kthread last ran:
+[  130.867184] Sending NMI from CPU 0 to CPUs 1:
+[  140.873332] CPU: 0 UID: 0 PID: 60 Comm: true Not tainted 6.18.0 #1 NONE
+[  140.873408] Hardware name: Waveshare ESP32-S31-Zero (DT)
+[  140.873433] epc : 956cfd24 ra : 956d0542 sp : 9d4f6a60
+[  140.873468]  gp : 9566b000 tp : 95716fc4 t0 : 957155a0
+[  140.873500]  t1 : 00000000 t2 : 00000000 s0 : 957155a0
+[  140.873528]  s1 : 00000003 a0 : 00000000 a1 : 00000000
+[  140.873554]  a2 : 6904b000 a3 : 000b141c a4 : 957127e0
+[  140.873584]  a5 : 00000003 a6 : 00000000 a7 : 95670be4
+[  140.873614]  s2 : 0000000a s3 : 00000003 s4 : 00000000
+[  140.873639]  s5 : 6904f87c s6 : 0000000c s7 : 000020dc
+[  140.873667]  s8 : 00000003 s9 : 00096054 s10: 690fc41c
+[  140.873696]  s11: 957155a0 t3 : 00000c5a t4 : 65151537
+[  140.873727]  t5 : 9d4f6b28 t6 : 690e1054
+[  140.873754] status: 00000020 badaddr: 00000000 cause: 80000011
+[  162.115601] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  162.117649] rcu: 	1-...!: (1 GPs behind) idle=b28c/1/0x40000000 softirq=98/99 fqs=0
+[  162.120163] rcu: 	(detected by 0, t=5252 jiffies, g=-991, q=12441 ncpus=2)
+[  162.126853] Sending NMI from CPU 0 to CPUs 1:
+[  172.128536] rcu: rcu_sched kthread starved for 5252 jiffies! g-991 f0x0 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  172.133125] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  172.142065] rcu: RCU grace-period kthread stack dump:
+[  172.147105] task:rcu_sched       state:R  running task     stack:0     pid:12    tgid:12    ppid:2      task_flags:0x208040 flags:0x00000000
+[  172.159690] Call Trace:
+[  172.162120] [<c03fdb46>] 0xc03fdb46
+[  172.165589] [<c00516c4>] 0xc00516c4
+[  172.169062] [<c00516c4>] 0xc00516c4
+[  172.172531] [<c00539a0>] 0xc00539a0
+[  172.176004] [<c03fdbf0>] 0xc03fdbf0
+[  172.179476] [<c0400690>] 0xc0400690
+[  172.182948] [<c005b300>] 0xc005b300
+[  172.186420] [<c0052928>] 0xc0052928
+[  172.189891] [<c005482a>] 0xc005482a
+[  172.193366] [<c0054bf2>] 0xc0054bf2
+[  172.196836] [<c0054b74>] 0xc0054b74
+[  172.200307] [<c002805a>] 0xc002805a
+[  172.203781] [<c000a1a6>] 0xc000a1a6
+[  172.207250] [<c0027fa8>] 0xc0027fa8
+[  172.210721] [<c040124e>] 0xc040124e
+[  172.214206] rcu: Stack dump where RCU GP kthread last ran:
+[  172.219682] CPU: 0 UID: 0 PID: 29 Comm: kswapd0 Not tainted 6.18.0 #1 NONE
+[  172.226608] Hardware name: Waveshare ESP32-S31-Zero (DT)
+[  172.231901] epc : 0xc0068d2e
+[  172.234764]  ra : 0xc0068b14
+[  172.237628] epc : c0068d2e ra : c0068b14 sp : c0933be0
+[  172.242749]  gp : c051d260 tp : c0916700 t0 : c0933bf0
+[  172.247870]  t1 : c042f380 t2 : c0434a7c s0 : c1fde3c0
+[  172.252992]  s1 : 00000002 a0 : 00000000 a1 : ffffffff
+[  172.258113]  a2 : 00000001 a3 : 00000011 a4 : c1fe9780
+[  172.263233]  a5 : 00000001 a6 : c051e5cc a7 : 00000001
+[  172.268355]  s2 : 00000000 s3 : c0933c50 s4 : c0916c04
+[  172.273476]  s5 : 00000002 s6 : 00000000 s7 : c001003c
+[  172.278596]  s8 : 00000001 s9 : 00000001 s10: 00000000
+[  172.283717]  s11: 00000001 t3 : ffffffff t4 : 00000001
+[  172.288840]  t5 : 00000001 t6 : c0933dd8
+[  172.292746] status: 00000120 badaddr: 00000000 cause: 80000011
+[  172.298563] [<c0068d2e>] 0xc0068d2e
+[  172.302034] [<c03fa41a>] 0xc03fa41a
+[  172.305507] [<c0068d7a>] 0xc0068d7a
+[  172.308976] [<c0083bd8>] 0xc0083bd8
+[  172.312447] [<c00100ec>] 0xc00100ec
+[  172.315921] [<c00101b0>] 0xc00101b0
+[  172.319391] [<c008fccc>] 0xc008fccc
+[  172.322863] [<c008f92e>] 0xc008f92e
+[  172.326336] [<c0077e9a>] 0xc0077e9a
+[  172.329821] [<c007934c>] 0xc007934c
+[  172.333293] [<c007977e>] 0xc007977e
+[  172.336751] [<c003b6e0>] 0xc003b6e0
+[  172.340231] [<c00794f0>] 0xc00794f0
+[  172.343695] [<c002805a>] 0xc002805a
+[  172.347169] [<c000a1a6>] 0xc000a1a6
+[  172.350638] [<c0027fa8>] 0xc0027fa8
+[  172.354110] [<c040124e>] 0xc040124e
+
+[host   99.87s] sent 'echo STILL-ALIVE; cat /proc/uptime; dmesg | grep -c Oops'
+
+[host  101.37s] done
+
+====================================================================================================
+Stage 2. Non-XIP kernel without the radio driver (variant 'noradio'): two minutes of two parallel exec loops.
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent 'uname -v'
+[
+sh: missing ]
+~ #
+~ #
+~ #
+~ # ~ # uname -v
+/bin/sh: /: Permission denied
+~ #
+[host    1.56s] sent '(while :; do /bin/true; done) & (while :; do ls /usr/bin > /dev/null; done) &'
+(while :; do /bin/true; done) & (while :; do ls /usr/bin > /dev/null; done)
+&
+~ #
+[host   43.16s] sent 'echo STRESS-1; cat /proc/uptime'
+echo STRESS-1; cat /proc/uptime
+STRESS-1
+49.97 13.93
+~ #
+[host   84.85s] sent 'echo STRESS-2; cat /proc/uptime'
+echo STRESS-2; cat /proc/uptime
+STRESS-2
+91.65 13.93
+~ #
+[host  126.50s] sent 'echo STRESS-3; cat /proc/uptime; dmesg | tail -3'
+echo STRESS-3; cat /proc/uptime; dmesg | tail -3
+STRESS-3
+133.31 13.93
+[    2.103179]   with environment:
+[    2.103213]     HOME=/
+[    2.103250]     TERM=linux
+~ #
+[host  128.25s] done
+
+====================================================================================================
+Stage 2. Variant with all identity windows mapped with 4 KiB pages, radio running, fourth boot: oops and RCU stall.
+====================================================================================================
+[    2.220032] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 152695 us, status 1
+[    2.366194] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 101130 us, status 2
+[    2.594780] Unable to handle kernel access to user memory without uaccess routines at virtual address 00000000
+[    2.614825] Oops [#1]
+[    2.617092] CPU: 0 UID: 0 PID: 41 Comm: sh Not tainted 6.18.0 #17 NONE
+[    2.623672] Hardware name: Waveshare ESP32-S31-Zero (DT)
+[    2.628969] epc : 0xc009c32e
+[    2.634692] epc : c009c32e ra : c009c2b8 sp : c0a33ca0
+[    2.689810] status: 00000100 badaddr: 00000000 cause: 0000000d
+[    2.695631] [<c009c32e>] 0xc009c32e
+[    2.699103] [<c009c56c>] 0xc009c56c
+[    2.702571] [<c009d1ac>] 0xc009d1ac
+[    2.706040] [<c0086424>] 0xc0086424
+[    2.709512] [<c0094e22>] 0xc0094e22
+[    2.712988] [<c00952b2>] 0xc00952b2
+[    2.716459] [<c0095830>] 0xc0095830
+[    2.719932] [<c008d402>] 0xc008d402
+[    2.723402] [<c008d6f8>] 0xc008d6f8
+[    2.726881] [<c03fbb6e>] 0xc03fbb6e
+[    2.730344] [<c03fbd82>] 0xc03fbd82
+[    2.733816] [<c04011c0>] 0xc04011c0
+[   23.600192] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[   23.602243] rcu: 	1-...!: (0 ticks this GP) idle=0f4c/1/0x40000000 softirq=90/90 fqs=0
+[   23.604844] rcu: 	(detected by 0, t=5252 jiffies, g=-1015, q=41 ncpus=2)
+[   33.613215] rcu: rcu_sched kthread timer wakeup didn't happen for 5251 jiffies! g-1015 f0x0 RCU_GP_WAIT_FQS(5) ->state=0x402
+[   33.619001] rcu: 	Possible timer handling issue on cpu=1 timer-softirq=49
+[   33.625775] rcu: rcu_sched kthread starved for 5252 jiffies! g-1015 f0x0 RCU_GP_WAIT_FQS(5) ->state=0x402 ->cpu=1
+[   33.636016] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[   33.644955] rcu: RCU grace-period kthread stack dump:
+[   33.649994] task:rcu_sched       state:I stack:0     pid:12    tgid:12    ppid:2      task_flags:0x208040 flags:0x00000000
+[   33.663449] [<c03fdb46>] 0xc03fdb46
+[   33.666918] [<c00516c4>] 0xc00516c4
+[   33.670389] [<c00516c4>] 0xc00516c4
+[   33.673858] [<c00539a0>] 0xc00539a0
+[   33.677331] [<c03fdbf0>] 0xc03fdbf0
+[   33.680803] [<c0400690>] 0xc0400690
+[   33.684275] [<c005b300>] 0xc005b300
+[   33.687747] [<c0052928>] 0xc0052928
+[   33.691218] [<c005482a>] 0xc005482a
+[   33.694693] [<c0054bf2>] 0xc0054bf2
+[   33.698163] [<c0054b74>] 0xc0054b74
+[   33.701634] [<c002805a>] 0xc002805a
+[   33.705108] [<c000a1a6>] 0xc000a1a6
+[   33.708577] [<c0027fa8>] 0xc0027fa8
+[   33.712049] [<c040124e>] 0xc040124e
+
+====================================================================================================
+Stage 2. Reset to shell prompt, non-XIP kernel #19 (final sources), four runs; then the first commands after a boot.
+====================================================================================================
+run 1: reset to prompt 4.91 s; kernel uptime at prompt about 2.54 s; before the kernel about 2.37 s
+run 2: reset to prompt 4.79 s (uptime not read)
+run 3: reset to prompt 4.91 s; kernel uptime at prompt about 2.56 s; before the kernel about 2.35 s
+run 4: reset to prompt 4.75 s; kernel uptime at prompt about 2.40 s; before the kernel about 2.35 s
+
+
+[host    0.00s] port opened
+
+[host    0.00s] sent 'uname -v; cat /proc/uptime; cat /run/s31wifi.status; free | sed -n 2p'
+uname -v; cat /proc/uptime; cat /run/s31wifi.status; free | sed -n 2p
+#19 SMP Sat Dec 12 15:50:01 MST 2026
+14.15 22.47
+11.05 connected A.B.C.D/24
+
+[host    3.61s] write failed: Write timeout
+
+[host   13.14s] write failed: Write timeout
+
+[host   22.66s] write failed: Write timeout
+
+[host   24.17s] done
+
+====================================================================================================
+Final image. XIP kernel #30, 32 MB, root filesystem with the stored network: join at boot.
+====================================================================================================
+[host    0.00s] port opened
+[    2.209200] printk: legacy console [ttyGS1] enabled
+[    2.217682] printk: legacy bootconsole [sbi0] disabled
+[    2.252466] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.296546] i2c_dev: i2c /dev entries driver
+[    2.306710] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 113
+[    2.326960] Synopsys Designware Multimedia Card Interface Driver
+[    2.335671] usbcore: registered new interface driver usbhid
+[    2.337757] usbhid: USB HID core driver
+[    2.343014] NET: Registered PF_PACKET protocol family
+[    2.455423] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    2.524907] dwc2 20300000.usb: DWC OTG Controller
+[    2.527980] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.531868] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.564401] hub 1-0:1.0: USB hub found
+[    2.569039] hub 1-0:1.0: 1 port detected
+[    2.607548] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.626921] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.691414] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    2.709359] s31radio: hci: hci0 registered
+[    2.714718] clk: Disabling unused clocks
+[    2.728764] check access for rdinit=/init failed: -2, ignoring
+[    2.737200] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.741539] cramfs: linear cramfs image on mtd:rootfs appears to be 3308 KB in size
+[    2.751533] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.756925] devtmpfs: mounted
+[    2.768556] Freeing unused kernel image (initmem) memory: 24K
+[    2.770888] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 47762 us, status 1
+[    2.772218] This architecture does not have kernel memory protection.
+[    2.778279] Run /sbin/init as init process
+[    2.779952] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    3.139608] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    3.144064] cfg80211: failed to load regulatory.db
+[    3.357348] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 552190 us, status 2
+
+[    3.386074] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 239, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    4.083740] s31radio: stat: sram pool 131072 bytes, used 66576, peak 66624, allocs 277, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    4.584084] s31radio: stat: sram pool 131072 bytes, used 68624, peak 68864, allocs 284, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    8.250858] s31radio: cfg80211: connected after 2727 ms: channel 6, association id 41, 1 frames heard, bss from the search, security WPA, port authorized
+
+[host   14.05s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #30 SMP Sat Dec 12 15:49:19 MST 2026 riscv32 GNU/Linux
+~ #
+[host   37.68s] sent 'cat /proc/uptime; cat /run/s31wifi.status'
+cat /proc/uptime; cat /run/s31wifi.status
+35.71 60.51
+11.12 connected A.B.C.D/24
+~ #
+[host   39.34s] sent "ip addr show wlan0 | grep -c 'inet '; iw dev wlan0 link | grep -c Connected; cat /sys/class/net/wlan0/carrier"
+ip addr show wlan0 | grep -c 'inet '; iw dev wlan0 link | grep -c Connected;
+ cat /sys/class/net/wlan0/carrier
+1
+command failed: Not supported (-95)
+1
+1
+~ #
+[host   41.29s] sent "ping -c 5 -q $(ip route | awk '/default/{print $3}') | tail -2"
+ping -c 5 -q $(ip route | awk '/default/{print $3}') | tail -2
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 32.573/43.676/58.155 ms
+~ #
+[host   48.87s] done
+
+====================================================================================================
+Final image. 'iw dev wlan0 disconnect', then the service reconnects.
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent 'cat /proc/uptime; iw dev wlan0 disconnect; sleep 1; cat /sys/class/net/wlan0/carrier; cat /run/s31wifi.status'
+cat /proc/uptime; iw dev wlan0 disconnect; sleep 1; cat /sys/class/net/wlan0
+/carrier; cat /run/s31wifi.status
+63.08 112.28
+[   63.295460] s31radio: cfg80211: disconnected: reason 8 (ASSOC_LEAVE), signal -15 dBm, reported to cfg80211 as reason 3, locally generated
+0
+11.12 connected A.B.C.D/24
+[   70.647763] s31radio: cfg80211: connected after 2720 ms: channel 6, association id 34, 1 frames heard, bss from the search, security WPA, port authorized
+
+[host   10.94s] sent 'cat /proc/uptime; cat /run/s31wifi.status; cat /sys/class/net/wlan0/carrier'
+cat /proc/uptime; cat /run/s31wifi.status; cat /sys/class/net/wlan0/carrier
+73.99 129.92
+73.49 connected A.B.C.D/24
+1
+~ #
+[host   22.68s] sent "cat /proc/uptime; cat /run/s31wifi.status; cat /sys/class/net/wlan0/carrier; ip addr show wlan0 | grep -c 'inet '"
+cat /proc/uptime; cat /run/s31wifi.status; cat /sys/class/net/wlan0/carrier;
+ ip addr show wlan0 | grep -c 'inet '
+85.75 152.62
+73.49 connected A.B.C.D/24
+1
+1
+~ #
+[host   34.57s] sent "cat /proc/uptime; cat /run/s31wifi.status; ping -c 5 -q $(ip route | awk '/default/{print $3}') | tail -2"
+cat /proc/uptime; cat /run/s31wifi.status; ping -c 5 -q $(ip route | awk '/d
+efault/{print $3}') | tail -2
+97.64 175.47
+73.49 connected A.B.C.D/24
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 33.299/46.392/68.352 ms
+~ #
+[host   43.25s] sent 'ps | grep -v grep | grep -c udhcpc; ps | grep -v grep | grep udhcpc'
+ps | grep -v grep | grep -c udhcpc; ps | grep -v grep | grep udhcpc
+1
+  193 root     udhcpc -i wlan0 -b -S
+~ #
+[host   45.61s] done
+
+====================================================================================================
+Final image. s31soak, 8 cycles, BLE scan in every second cycle.
+====================================================================================================
+[host    0.00s] port opened
+
+[host    0.00s] sent 'dmesg -n 1; cat /proc/uptime; free | sed -n 2p'
+dmesg -n 1; cat /proc/uptime; free | sed -n 2p
+122.90 222.48
+Mem:          30492        3592       25732          12        1168       25272
+~ #
+[host    1.76s] sent 's31soak A.B.C.D:8731 8 ble'
+s31soak A.B.C.D:8731 8 ble
+cycle 1 ping 10/10 avg/max 27.071/57.530 down rc=0 1982kbit/s up rc=0 1485kbit/s carrier 1 free 24472kB
+cycle 2 ping 10/10 avg/max 28.240/53.439 down rc=0 2119kbit/s up rc=0 1197kbit/s carrier 1 free 24988kB ble 875 reports 65 advertisers
+cycle 3 ping 10/10 avg/max 16.480/27.533 down rc=0 2108kbit/s up rc=0 1485kbit/s carrier 1 free 24484kB
+cycle 4 ping 10/10 avg/max 26.654/57.200 down rc=0 2122kbit/s up rc=0 1200kbit/s carrier 1 free 24576kB ble 907 reports 65 advertisers
+cycle 5 ping 10/10 avg/max 17.348/27.846 down rc=0 2191kbit/s up rc=0 1528kbit/s carrier 1 free 24416kB
+cycle 6 ping 10/10 avg/max 27.584/57.049 down rc=0 2075kbit/s up rc=0 1161kbit/s carrier 1 free 24640kB ble 901 reports 69 advertisers
+cycle 7 ping 10/10 avg/max 15.359/32.083 down rc=0 2124kbit/s up rc=0 1579kbit/s carrier 1 free 24504kB
+cycle 8 ping 10/10 avg/max 28.331/61.003 down rc=0 2228kbit/s up rc=0 1142kbit/s carrier 1 free 24588kB ble 874 reports 64 advertisers
+soak done
+~ #
+[host  278.76s] sent "cat /proc/uptime; free | sed -n 2p; echo 'wifi stat' > /proc/s31radio; dmesg | grep 'stat: sram' | tail -1"
+cat /proc/uptime; free | sed -n 2p; echo 'wifi stat' > /proc/s31radio; dmesg
+ | grep 'stat: sram' | tail -1
+401.63 627.31
+Mem:          30492        3660       25576          12        1256       25160
+[  401.827468] s31radio: stat: sram pool 131072 bytes, used 70144, peak 130816, allocs 43617, misses 78; kmalloc overflow 78 allocs, 0 bytes live
+~ #
+[host  280.77s] done
+
+====================================================================================================
+Final image after the non-XIP attempts: XIP kernel #30 written back, regression on the joined board.
+====================================================================================================
+[host    0.15s] port opened
+[    2.247201] printk: legacy console [ttyGS1] enabled
+[    2.256083] printk: legacy bootconsole [sbi0] disabled
+[    2.293464] physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+[    2.336620] i2c_dev: i2c /dev entries driver
+[    2.348315] esp32s31-tsens 20818000.temperature-sensor: found ctrl 00000000 clk 00000000 pmu 40000000 (powered up here); range dac 15 offset 0, calibration -67 (0.1 C), code 129
+[    2.368912] Synopsys Designware Multimedia Card Interface Driver
+[    2.376627] usbcore: registered new interface driver usbhid
+[    2.379316] usbhid: USB HID core driver
+[    2.383359] NET: Registered PF_PACKET protocol family
+[    2.497794] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    2.568817] dwc2 20300000.usb: DWC OTG Controller
+[    2.572147] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.575903] dwc2 20300000.usb: irq 22, io mem 0x20300000
+[    2.612151] hub 1-0:1.0: USB hub found
+[    2.615801] hub 1-0:1.0: 1 port detected
+[    2.652597] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 24
+[    2.672013] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    2.732800] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    2.749517] s31radio: hci: hci0 registered
+[    2.754836] clk: Disabling unused clocks
+[    2.761034] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.766846] cfg80211: failed to load regulatory.db
+[    2.767442] check access for rdinit=/init failed: -2, ignoring
+[    2.773602] cramfs: checking physical address 0x40b00000 for linear cramfs image
+[    2.777176] cramfs: linear cramfs image on mtd:rootfs appears to be 3308 KB in size
+[    2.783949] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.788751] devtmpfs: mounted
+[    2.793389] Freeing unused kernel image (initmem) memory: 24K
+[    2.797741] This architecture does not have kernel memory protection.
+[    2.801687] Run /sbin/init as init process
+[    2.941674] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 164960 us, status 1
+[    2.970158] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+[    3.340922] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 312282 us, status 2
+[    3.369366] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 239, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    4.107973] s31radio: stat: sram pool 131072 bytes, used 66576, peak 66624, allocs 277, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    4.608319] s31radio: stat: sram pool 131072 bytes, used 68624, peak 68864, allocs 284, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    8.293614] s31radio: cfg80211: connected after 2729 ms: channel 6, association id 35, 1 frames heard, bss from the search, security WPA, port authorized
+
+[host   14.20s] sent 'uname -a'
+uname -a
+Linux esp32s31 6.18.0 #30 SMP Sat Dec 12 15:49:19 MST 2026 riscv32 GNU/Linux
+~ #
+[host   35.87s] sent 'dmesg -n 1; cat /proc/uptime; cat /run/s31wifi.status; cat /sys/class/net/wlan0/carrier'
+dmesg -n 1; cat /proc/uptime; cat /run/s31wifi.status; cat /sys/class/net/wl
+an0/carrier
+33.98 56.38
+13.94 connected A.B.C.D/24
+1
+~ #
+[host   37.63s] sent "dmesg | grep -E 'Memory:|Normal  |Machine model'"
+dmesg | grep -E 'Memory:|Normal  |Machine model'
+[    0.000000] Machine model: Waveshare ESP32-S31-Zero
+[    0.000000]   Normal   [mem 0x0000000050000000-0x0000000051ffffff]
+[    0.125610] Memory: 30060K/32768K available (4090K kernel code, 314K rwdata, 643K rodata, 147K init, 193K bss, 2300K reserved, 0K cma-reserved)
+~ #
+[host   39.34s] sent 'free'
+free
+              total        used        free      shared  buff/cache   available
+Mem:          30492        3476       25900          12        1116       25412
+Swap:             0           0           0
+~ #
+[host   40.94s] sent 'cat /sys/class/hwmon/hwmon0/temp1_input; ps | grep -v grep | grep dropbear'
+cat /sys/class/hwmon/hwmon0/temp1_input; ps | grep -v grep | grep dropbear
+48022
+   43 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+~ #
+[host   42.95s] sent "ping -c 5 -q $(ip route | awk '/default/{print $3}') | tail -2"
+ping -c 5 -q $(ip route | awk '/default/{print $3}') | tail -2
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 32.440/39.772/59.346 ms
+~ #
+[host   50.53s] sent 's31bt up; s31bt lescan 5'
+s31bt up; s31bt lescan 5
+hci0 up: ok
+lescan passive extended 5 s: 220 reports in 220 events (44 per second), 50 advertisers (13 public, 37 random), rssi -92 to -41 dBm, 0 reports in the second after disable
+~ #
+[host   60.31s] sent "iw dev wlan0 scan | grep -c '^BSS'"
+iw dev wlan0 scan | grep -c '^BSS'
+14
+~ #
+[host   66.89s] sent 's31memprobe anon 20 3'
+s31memprobe anon 20 3
+anon: 20 MiB at virtual 94337000, 3 round(s)
+pagemap: 5120 of 5120 pages present, 2528 at or above 0x51000000, frames 500c9000..51f0f000
+round 1: 2638 ms, mismatches 0
+round 2: 1464 ms, mismatches 0
+round 3: 1545 ms, mismatches 0
+RESULT: PASS, 0 mismatched words
+~ #
+[host   93.53s] sent "echo 'wpa selftest' > /proc/s31radio; sleep 3; dmesg | grep 'wpa: selftest' | tail -1"
+echo 'wpa selftest' > /proc/s31radio; sleep 3; dmesg | grep 'wpa: selftest'
+| tail -1
+sh: write error: Resource busy
+~ #
+[host   98.14s] sent "echo 'wifi stat' > /proc/s31radio; dmesg | grep 'stat: sram' | tail -1; dmesg | grep -c -E 'WARN|BUG|Oops|rcu.*stall'; cat /run/s31wifi.status; cat /proc/uptime"
+echo 'wifi stat' > /proc/s31radio; dmesg | grep 'stat: sram' | tail -1; dmes
+g | grep -c -E 'WARN|BUG|Oops|rcu.*stall'; cat /run/s31wifi.status; cat /proc/up
+time
+[   96.277157] s31radio: stat: sram pool 131072 bytes, used 69920, peak 79728, allocs 2588, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+0
+13.94 connected A.B.C.D/24
+96.76 166.64
+~ #
+[host  100.35s] done

@@ -18,7 +18,28 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   Function-CoreBoard-1. See `docs/hardware/README.md`. No Ethernet, no UART bridge; the only
   connection is USB Serial/JTAG. Port and reset notes are in `CLAUDE.local.md`.
 - **Linux boots on it with a shell over USB** (`ttyGS1`). Init starts 2.4 s into the kernel
-  log. 2 CPUs, 16 MB of memory. Only 16 MB of flash and PSRAM are used (the SPL maps no more).
+  log. 2 CPUs.
+- **Memory: all 32 MB of PSRAM** (2026-12-12): the SPL already mapped it; the memory node of
+  `esp32s31-zero.dts` now says 32 MB (`Memory: 30060K/32768K`, 26 MB free at the prompt).
+  That tree hangs an R16 board. Flash: still only the first 16 MB are mapped.
+  Record: `docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md`.
+- **The radio image exists in two variants** that differ only in the kernel slot
+  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#30`) and
+  non-XIP (`src/out-radio-nonxip`, `fit_kernel.itb`: U-Boot copies the kernel to PSRAM, no
+  boot loader change). **The non-XIP radio kernel is not usable**: it boots and then hangs
+  under fork/exec, tied to the radio's identity windows in the page tables, not root-caused
+  (`docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`). Switch with
+  `BR_OUT=out-radio tools/radio-payload/flash-radio.sh <port> kernel-only` (or
+  `BR_OUT=out-radio-nonxip`). Build of the second output: see the result record.
+  `src/known-good-30/` holds the images on the board, `src/known-good-28/` the ones before
+  (16 MB tree).
+- **Wi-Fi at boot** (2026-12-12): the owner stored a network (`out/wifi/wifi.conf`,
+  gitignored, never print it); the root filesystem carries it and `s31wifi` joins it about
+  11 s after boot, runs DHCP, writes `/run/s31wifi.status` and rejoins after a disconnect.
+  Joining anything else still needs the owner's approval.
+- **JTAG works** through the same USB cable while Linux runs (OpenOCD
+  `board/esp32s31-builtin.cfg`, select the board with `adapter serial`; command line in the
+  debugging record above). `scripts/boot-time.py` times reset to prompt (5.5 s).
 - **Device tree for this board** (2026-12-12): `esp32s31-zero.dts` on the kernel branch, used
   by the radio image. BOOT button as gpio-keys (GPIO61), I2C0 on GPIO52/53, UART0 on
   GPIO58/59, no Ethernet, SD described but off. Pin map with sources:
@@ -52,7 +73,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   A non-XIP kernel (text in PSRAM) is 3x to 5x faster on those. Not adopted yet. Espressif's
   own non-XIP defconfig does not boot from the published kernel (missing flash driver).
   `configs/nonxip-usb-console.fragment` plus `BR_OUT=out-nonxip` builds it; the rootfs
-  mapping was hand-patched for the experiment. Benchmarks: `tools/bench/`.
+  mapping was hand-patched for the experiment. Benchmarks: `tools/bench/` (in the radio
+  image's `/usr/bin`, with `s31memprobe`). The radio kernel in PSRAM was tried on 2026-12-12
+  and hangs (see above), so the speed-up is still only measured without the radio.
 - **Wi-Fi/BT:** decided: radio libraries inside the kernel, from ESP-IDF, our own port. Plan
   and status in `docs/radio/README.md`. Stage 0 (Wi-Fi scan under plain ESP-IDF) passed.
   Stage 1a passed: the ESP-IDF PHY library initialises from a Linux kernel thread (branch
@@ -111,9 +134,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - **SSH (2026-12-12):** the radio image runs dropbear (`s31sshd` from inittab), root login by
   public key only. `board/radio/post-build.sh` bakes in the builder's `~/.ssh/*.pub` (or
   `$S31_SSH_AUTHORIZED_KEYS`) and a host key kept in `out/ssh/` (gitignored). Works once the
-  board is on Wi-Fi, which still needs `scripts/join-stay.sh <port> <network name>` after
-  every boot (the passphrase is typed, not stored). The board's address is in the script's
-  output and in `CLAUDE.local.md`.
+  board is on Wi-Fi: since 2026-12-12 it joins the stored network at boot (`s31wifi`, see
+  above); `cat /run/s31wifi.status` on the console gives the address.
+  `scripts/join-stay.sh` is the manual way for an image without a stored network.
 
 ## Next steps
 
@@ -125,10 +148,12 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - Bluetooth stage 6c: task deletion in the kernel OS layer so that closing hci0 can really
   disable the controller (`docs/radio/bt-port-study.md`, section 9). Then 6d (static data in
   SRAM) and, with approval, 6e (first transmissions).
-- Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
+- Non-XIP radio kernel: find why it hangs (open list in
+  `docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`; JTAG is available). The
+  packaging is done (`configs/radio-nonxip-usb-console.fragment`).
 
 - Zero device tree: a driver for the WS2812 LED (GPIO60), the same tree for the other images.
-- Use the full 32 MB of flash and PSRAM (needs the SPL to map them; kernel `memory` node).
+- Use the full 32 MB of flash (the SPL maps 16 MB of it from offset 0x100000). PSRAM is done.
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
 - Writable storage (SD on the 40-pin connector, or JFFS2).
 - Offer the QE fix and the ACM console change upstream to Espressif, and report that the
