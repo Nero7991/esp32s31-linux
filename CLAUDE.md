@@ -39,20 +39,33 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - `esp-emu` v1.5.0 in `src/esp-emu/` boots the image; `--console usb-jtag` shows the USB side.
   It does not model the flash QE problem or deliver USB input.
 - Factory flash backup is in `out/backup/` (verified). Records: `docs/debugging/`.
+- **Performance:** plain compute is at full speed; long kernel paths (mmap, page faults, fork,
+  exec) are slow because kernel text is fetched from flash through a 32 KB instruction cache.
+  A non-XIP kernel (text in PSRAM) is 3x to 5x faster on those. Not adopted yet. Espressif's
+  own non-XIP defconfig does not boot from the published kernel (missing flash driver).
+  `configs/nonxip-usb-console.fragment` plus `BR_OUT=out-nonxip` builds it; the rootfs
+  mapping was hand-patched for the experiment. Benchmarks: `tools/bench/`.
+- **Wi-Fi/BT:** decided: radio libraries inside the kernel, from ESP-IDF, our own port. Plan
+  and status in `docs/radio/README.md`. Stage 0 (Wi-Fi scan under plain ESP-IDF) passed.
+  ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
+  test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
-## Next steps (none started)
+## Next steps
+
+- Radio stage 0 leftovers, then stage 1 (`docs/radio/README.md`).
+- Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
 
 - A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.
 - Use the full 32 MB of flash and PSRAM.
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
 - Writable storage (SD on the 40-pin connector, or JFFS2).
-- Offer the QE fix and the ACM console change upstream to Espressif.
+- Offer the QE fix and the ACM console change upstream to Espressif, and report that the
+  non-XIP defconfig needs an unpublished kernel driver.
 
 ## Open questions
 
-- Userspace CPU-bound work still looks slow after the flash fix (about 100 us per no-op shell
-  loop iteration). See the open list in `docs/debugging/2026-12-11_slow-boot-flash-dio.md`.
-  Reproducing the article's CoreMark number is the next measurement.
+- The USB console receive path drops bytes under sustained input (seen pushing a file as
+  base64). Not investigated.
 - GPIO numbers for the Zero's LED, buttons, SD and UART0 pins (need the schematic).
 - Console behaviour with no USB host reading (the driver drops output after a 50 ms stall;
   untested).

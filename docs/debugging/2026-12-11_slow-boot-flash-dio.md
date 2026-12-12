@@ -126,3 +126,10 @@ Shell timings before the fix, for comparison later: 200000-iteration `while` loo
   for 4 KiB user pages, or trap-and-emulate in firmware. The article's CoreMark figure
   (788.76 iterations/s) is the reference to reproduce next; it is a small-footprint benchmark.
   Log: `docs/logs/2026-12-11_hw-boot-after-qe-fix.txt`.
+
+## CORRECTION (2026-12-11, later)
+
+The open item "userspace still looks slow after the fix" is answered in
+`2026-12-11_userspace-slow-xip-icache.md`: long kernel code paths refetch code from flash
+through a 32 KB instruction cache. The "trap-and-emulate" and "TLB refill" candidates listed
+above were measured there and rejected.

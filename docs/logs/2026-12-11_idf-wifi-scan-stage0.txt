@@ -1,0 +1,170 @@
+ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0x17 (CHIP_USB_UART_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x2f00798c
+Core1 Saved PC:0x2f00798c
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x168c
+load:0x2f06a2b0,len:0xc50
+load:0x2f06cfb0,len:0x30e0
+entry 0x2f06a2ba
+I (205) boot: ESP-IDF 2ef4b3a9 2nd stage bootloader
+I (205) boot: compile time Dec 11 2026 20:26:20
+I (207) boot: chip revision: v0.0
+I (207) boot.esp32s31: SPI Speed      : 80MHz
+I (208) boot.esp32s31: SPI Mode       : DIO
+I (208) boot.esp32s31: SPI Flash Size : 16MB
+I (208) boot: Partition Table:
+I (208) boot: ## Label            Usage          Type ST Offset   Length
+I (209) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (210) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (210) boot:  2 factory          factory app      00 00 00010000 00100000
+I (212) esp_image: segment 0: paddr=00010020 vaddr=400a0020 size=1e2fch (123644) map
+I (235) esp_image: segment 1: paddr=0002e324 vaddr=2f000000 size=01cf4h (  7412) load
+I (238) esp_image: segment 2: paddr=00030020 vaddr=40000020 size=9677ch (616316) map
+I (342) esp_image: segment 3: paddr=000c67a4 vaddr=2f001cf4 size=11ce0h ( 72928) load
+I (357) esp_image: segment 4: paddr=000d848c vaddr=2f013a00 size=03f58h ( 16216) load
+I (366) boot: Loaded app from partition at offset 0x10000
+I (369) cpu_start: Multicore app
+I (378) cpu_start: Pro cpu start user code
+I (378) cpu_start: cpu freq: 320000000 Hz
+I (379) app_init: Application information:
+I (379) app_init: Project name:     scan
+I (379) app_init: App version: <local>
+I (379) app_init: Compile time:     Dec 11 2026 20:26:18
+I (379) app_init: ELF file SHA256:  7a73dd5ae...
+I (380) app_init: ESP-IDF:          2ef4b3a9
+I (380) efuse_init: Min chip rev:     v0.0
+I (380) efuse_init: Max chip rev:     v0.99 
+I (380) efuse_init: Chip rev:         v0.0
+I (381) heap_init: Initializing. RAM available for dynamic allocation:
+I (381) heap_init: At 2F01DDC0 len 0005D1F0 (372 KiB): RAM
+I (381) heap_init: At 2F07AFB0 len 000041C0 (16 KiB): RAM
+I (381) heap_init: At 2E000000 len 00007FE8 (31 KiB): RTCRAM
+I (382) spi_flash: detected chip: gd
+I (382) spi_flash: flash io: dio
+W (383) spi_flash: Detected size(32768k) larger than the size in the binary image header(16384k). Using the size in the binary image header.
+I (384) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (384) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (385) main_task: Started on CPU0
+I (385) main_task: Calling app_main()
+I (395) pp: pp rom version: 395df10
+I (395) net80211: net80211 rom version: 395df10
+I (415) wifi:wifi driver task: 2f07ebdc, prio:23, stack:6656, core=0
+I (415) wifi:wifi firmware version: 7775782
+I (415) wifi:wifi certification version: v7.0
+I (415) wifi:config NVS flash: enabled
+I (415) wifi:config nano formatting: disabled
+I (415) wifi:mac_version:HAL_MAC_ESP32AX_764,ut_version:N, band mode:0x1
+I (415) wifi:Init data frame dynamic rx buffer num: 32
+I (415) wifi:Init static rx mgmt buffer num: 5
+I (415) wifi:Init management short buffer num: 32
+I (415) wifi:Init dynamic tx buffer num: 32
+I (415) wifi:Init static tx FG buffer num: 2
+I (415) wifi:Init static rx buffer size: 1700 (rxctrl:64, csi:512)
+I (415) wifi:Init static rx buffer num: 10
+I (415) wifi:Init dynamic rx buffer num: 32
+I (415) wifi_init: rx ba win: 6
+I (415) wifi_init: accept mbox: 6
+I (415) wifi_init: tcpip mbox: 32
+I (415) wifi_init: udp mbox: 6
+I (415) wifi_init: tcp mbox: 6
+I (415) wifi_init: tcp tx win: 5760
+I (415) wifi_init: tcp rx win: 5760
+I (415) wifi_init: tcp mss: 1440
+I (415) wifi_init: WiFi IRAM OP enabled
+I (415) wifi_init: WiFi RX IRAM OP enabled
+I (415) wifi_init: WiFi SLP IRAM OP enabled
+I (415) phy_init: phy_version 102,c74ba24,Sep 24 2026,10:10:07
+W (495) wifi:(phy)rate:0x0(  LP-1Mbps), pwr:20, txing:20
+W (495) wifi:(phy)rate:0x1(  LP-2Mbps), pwr:20, txing:20
+W (495) wifi:(phy)rate:0x2(LP-5.5Mbps), pwr:20, txing:20
+W (495) wifi:(phy)rate:0x3( LP-11Mbps), pwr:20, txing:20
+W (495) wifi:(phy)rate:0x5(  SP-2Mbps), pwr:20, txing:20
+W (495) wifi:(phy)rate:0x6(SP-5.5Mbps), pwr:20, txing:20
+W (495) wifi:(phy)rate:0x7( SP-11Mbps), pwr:20, txing:20
+W (505) wifi:(phy)rate:0x8(    48Mbps), pwr:18, txing:18
+W (505) wifi:(phy)rate:0x9(    24Mbps), pwr:19, txing:19
+W (505) wifi:(phy)rate:0xa(    12Mbps), pwr:20, txing:20
+W (505) wifi:(phy)rate:0xb(     6Mbps), pwr:20, txing:20
+W (505) wifi:(phy)rate:0xc(    54Mbps), pwr:18, txing:18
+W (505) wifi:(phy)rate:0xd(    36Mbps), pwr:19, txing:19
+W (505) wifi:(phy)rate:0xe(    18Mbps), pwr:20, txing:20
+W (505) wifi:(phy)rate:0xf(     9Mbps), pwr:20, txing:20
+W (505) wifi:(phy)rate:0x10, mcs:0x0, pwr(bw20:20, bw40:19), txing:20
+W (505) wifi:(phy)rate:0x11, mcs:0x1, pwr(bw20:20, bw40:19), txing:20
+W (505) wifi:(phy)rate:0x12, mcs:0x2, pwr(bw20:20, bw40:19), txing:20
+W (505) wifi:(phy)rate:0x13, mcs:0x3, pwr(bw20:20, bw40:19), txing:20
+W (505) wifi:(phy)rate:0x14, mcs:0x4, pwr(bw20:19, bw40:18), txing:19
+W (505) wifi:(phy)rate:0x15, mcs:0x5, pwr(bw20:19, bw40:18), txing:19
+W (505) wifi:(phy)rate:0x16, mcs:0x6, pwr(bw20:18, bw40:17), txing:18
+W (505) wifi:(phy)rate:0x17, mcs:0x7, pwr(bw20:18, bw40:17), txing:18
+W (505) wifi:(phy)rate:0x18, mcs:0x8, pwr(bw20:16, bw40:16), txing:16
+W (505) wifi:(phy)rate:0x19, mcs:0x9, pwr(bw20:15, bw40:15), txing:15
+I (505) wifi:11ax coex: WDEVAX_PTI0(0x04000000), WDEVAX_PTI1(0x000040c8).
+
+I (505) wifi:mode : sta (xx:xx:xx:xx:xx:xx)
+I (505) wifi:enable tsf
+I (3005) scan: Max AP number ap_info can hold = 10
+I (3005) scan: Total APs scanned = 12, actual AP number ap_info holds = 10
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-31
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		6
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-44
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		2
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-44
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		2
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-46
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		1
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-58
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		10
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-62
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		10
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-72
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		6
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-76
+I (3005) scan: Authmode 	WIFI_AUTH_OPEN
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_NONE
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_NONE
+I (3005) scan: Channel 		1
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-82
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		6
+I (3005) scan: SSID 		<redacted>
+I (3005) scan: RSSI 		-83
+I (3005) scan: Authmode 	WIFI_AUTH_WPA2_PSK
+I (3005) scan: Pairwise Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Group Cipher 	WIFI_CIPHER_TYPE_CCMP
+I (3005) scan: Channel 		6
+I (3005) main_task: Returned from app_main()

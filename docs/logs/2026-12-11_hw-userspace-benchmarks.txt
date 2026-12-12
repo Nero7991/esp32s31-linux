@@ -1,0 +1,126 @@
+# s31bench, XIP kernel (flash QIO 80 MHz)
+[    1.340971] Synopsys Designware Multimedia Card Interface Driver
+[    1.527686] dwmac-esp32s31 20350000.ethernet: User ID: 0x10, Synopsys ID: 0x37
+spin (2 insn)              20000000 ops  195461 us       9 ns/op
+aligned load L1             4000000 ops   65823 us      16 ns/op
+misaligned load L1            40000 ops     896 us      22 ns/op
+aligned store L1            4000000 ops   53076 us      13 ns/op
+misaligned store L1           40000 ops    1484 us      37 ns/op
+seq read 4MB (word)         1048576 ops   53179 us      50 ns/op
+seq read 4MB again          1048576 ops   53598 us      51 ns/op
+random read 4MB              200000 ops  149274 us     746 ns/op
+random read 64KB             200000 ops   50565 us     252 ns/op
+page-stride read (4K)        200000 ops  152888 us     764 ns/op
+call noinline fn            2000000 ops   58940 us      29 ns/op
+u64 / u32                    200000 ops   50032 us     250 ns/op
+u32 / u32                   2000000 ops   93716 us      46 ns/op
+atomic add (lr/sc|amo)      1000000 ops   65399 us      65 ns/op
+atomic cas                  1000000 ops   84879 us      84 ns/op
+syscall getppid              100000 ops  144106 us    1441 ns/op
+malloc/free 64B              200000 ops 5556040 us   27780 ns/op
+snprintf %d                  100000 ops  406364 us    4063 ns/op
+double mul+add (softfp)      200000 ops  200038 us    1000 ns/op
+memcpy 4K L1                 100000 ops  952463 us    9524 ns/op
+memcpy 1MB                        4 ops  125557 us  31389250 ns/op
+
+# s31bench2, XIP kernel, 2 CPUs
+malloc/free 16 (fresh)           20000 ops   643030 us   32151 ns/op  faults 296
+malloc/free 16 (1 pinned)        20000 ops    18428 us     921 ns/op  faults 0
+malloc/free 64 (fresh)           20000 ops    68272 us    3413 ns/op  faults 0
+malloc/free 64 (1 pinned)        20000 ops    22874 us    1143 ns/op  faults 0
+malloc/free 256 (fresh)          20000 ops    69068 us    3453 ns/op  faults 0
+malloc/free 256 (1 pinned)       20000 ops    28465 us    1423 ns/op  faults 0
+malloc/free 1024 (fresh)         20000 ops   435588 us   21779 ns/op  faults 230
+malloc/free 1024 (1 pinned)      20000 ops    29564 us    1478 ns/op  faults 0
+malloc/free 4096 (fresh)         20000 ops   996663 us   49833 ns/op  faults 966
+malloc/free 4096 (1 pinned)      20000 ops    31320 us    1566 ns/op  faults 1
+malloc/free 16384 (fresh)        20000 ops   976365 us   48818 ns/op  faults 966
+malloc/free 16384 (1 pinned)     20000 ops   799282 us   39964 ns/op  faults 770
+mmap+munmap 4K (untouched)       20000 ops 13668140 us  683407 ns/op  faults 0
+mmap+touch+munmap 4K             20000 ops 31136429 us 1556821 ns/op  faults 20000
+first-touch page fault             512 ops    62902 us  122855 ns/op  faults 512
+re-touch same pages                512 ops      558 us    1090 ns/op  faults 0
+brk grow+shrink 4K               20000 ops     4425 us     221 ns/op  faults 0
+fork+exit+wait                     200 ops  2292264 us 11461320 ns/op  faults 200
+vfork+exec /bin/true+wait          100 ops  3571357 us 35713573 ns/op  faults 100
+pipe write+read 64B              50000 ops   550923 us   11018 ns/op  faults 0
+
+# s31bench2, XIP kernel, cpu1 offline
+malloc/free 16 (fresh)           20000 ops   774426 us   38721 ns/op  faults 296
+malloc/free 16 (1 pinned)        20000 ops    17263 us     863 ns/op  faults 0
+malloc/free 64 (fresh)           20000 ops    65333 us    3266 ns/op  faults 0
+malloc/free 64 (1 pinned)        20000 ops    21966 us    1098 ns/op  faults 0
+malloc/free 256 (fresh)          20000 ops    69350 us    3467 ns/op  faults 0
+malloc/free 256 (1 pinned)       20000 ops    28053 us    1402 ns/op  faults 0
+malloc/free 1024 (fresh)         20000 ops   517198 us   25859 ns/op  faults 230
+malloc/free 1024 (1 pinned)      20000 ops    28406 us    1420 ns/op  faults 0
+malloc/free 4096 (fresh)         20000 ops  1138519 us   56925 ns/op  faults 966
+malloc/free 4096 (1 pinned)      20000 ops    30496 us    1524 ns/op  faults 1
+malloc/free 16384 (fresh)        20000 ops  1137854 us   56892 ns/op  faults 966
+malloc/free 16384 (1 pinned)     20000 ops   924449 us   46222 ns/op  faults 770
+mmap+munmap 4K (untouched)       20000 ops 19088502 us  954425 ns/op  faults 0
+mmap+touch+munmap 4K             20000 ops 34735424 us 1736771 ns/op  faults 20000
+first-touch page fault             512 ops    57608 us  112516 ns/op  faults 512
+re-touch same pages                512 ops      549 us    1073 ns/op  faults 0
+brk grow+shrink 4K               20000 ops     4428 us     221 ns/op  faults 0
+fork+exit+wait                     200 ops  2011141 us 10055707 ns/op  faults 400
+vfork+exec /bin/true+wait          100 ops  3888536 us 38885361 ns/op  faults 200
+pipe write+read 64B              50000 ops   532048 us   10640 ns/op  faults 0
+
+# s31bench2, non-XIP kernel (text in PSRAM), same rootfs type (cramfs on flash)
+malloc/free 16 (fresh)           20000 ops   293635 us   14681 ns/op  faults 296
+malloc/free 16 (1 pinned)        20000 ops    16888 us     844 ns/op  faults 0
+malloc/free 64 (fresh)           20000 ops    62352 us    3117 ns/op  faults 0
+malloc/free 64 (1 pinned)        20000 ops    21522 us    1076 ns/op  faults  00
+malloc/free 256 (fresh)          20000 ops    64989 us    3249 ns/op  faults 0
+malloc/free 256 (1 pinned)       20000 ops    26772 us    1338 ns/op  faults 0
+malloc/free 1024 (fresh)         20000 ops   160552 us    8027 ns/op  faults 230
+malloc/free 1024 (1 pinned)      20000 ops    29072 us    1453 ns/op  faults 0
+malloc/free 4096 (fresh)         20000 ops   355664 us   17783 ns/op  faults 966
+malloc/free 4096 (1 pinned)      20000 ops    29569 us    1478 ns/op  faults 1
+malloc/free 16384 (fresh)        20000 ops   353860 us   17693 ns/op  faults 966
+malloc/free 16384 (1 pinned)     20000 ops   292761 us   14638 ns/op  faults 770
+mmap+munmap 4K (untouched)       20000 ops  4626044 us  231302 ns/op  faults 0
+mmap+touch+munmap 4K             20000 ops  9722695 us  486134 ns/op  faults 20000
+first-touch page fault             512 ops    48208 us   94156 ns/op  faults 512
+re-touch same pages                512 ops      545 us    1066 ns/op  faults 0
+brk grow+shrink 4K               20000 ops     3821 us     191 ns/op  faults 0
+fork+exit+wait                     200 ops   763534 us 3817674 ns/op  faults 200
+vfork+exec /bin/true+wait          100 ops  1467137 us 14671370 ns/op  faults 100
+pipe write+read 64B              50000 ops   627354 us   12547 ns/op  faults 0
+
+# kernel primitive timings and cache ecall counters around s31bench2 (XIP)
+[    1.423155] esp32s31-cache: probe: sbi ecall (get spec version)   2441 ns/op
+[    1.426732] esp32s31-cache: probe: local_flush_tlb_all             282 ns/op
+[    1.429698] esp32s31-cache: probe: local_flush_tlb_page             62 ns/op
+[    1.439258] esp32s31-cache: probe: icache_sync_range 4K          12850 ns/op
+[    1.446869] esp32s31-cache: probe: icache_sync_all              170565 ns/op
+[    1.452174] esp32s31-cache: probe: fence.i                        1650 ns/op
+[    1.458664] esp32s31-cache: probe: clear_page                     3757 ns/op
+[    1.468346] esp32s31-cache: probe: alloc_page+free                3882 ns/op
+[    1.480010] esp32s31-cache: probe: kmalloc(128)+kfree             8515 ns/op
+[    1.484567] esp32s31-cache: probe: ktime_get_ns                   1549 ns/op
+[host   16.00s] sent b'dmesg | grep "probe:"; cat /proc/s31cache; s31bench2 | grep -E "mmap|fault|fork|exec|16 .fresh"; cat /proc/s31cache; echo BENCH-END\n'
+dmesg | grep "probe:"; cat /proc/s31cache; s31bench2 | grep -E "mmap|fault|f
+wback              calls 0 total_us 0
+inval              calls 0 total_us 0
+wback_inval        calls 0 total_us 0
+icache_sync_all    calls 0 total_us 0
+icache_sync_range  calls 731 total_us 33336
+icache_sync_range  calls 740 total_us 35082
+
+# s31mm per workload, non-XIP then XIP (hardware cache counters read 0 on this silicon)
+spin      20000 ops   324209 us    16210 ns/op
+getppid  100000 ops   126045 us     1260 ns/op
+pipe      20000 ops   425828 us    21291 ns/op
+mmap       5000 ops   693424 us   138684 ns/op
+fault      1024 ops    99026 us    96705 ns/op
+fork        100 ops   353099 us  3530991 ns/op
+--
+spin      20000 ops   324104 us    16205 ns/op
+getppid  100000 ops   146895 us     1468 ns/op
+pipe      20000 ops   523739 us    26186 ns/op
+mmap       5000 ops  3337344 us   667468 ns/op
+fault      1024 ops   117880 us   115117 ns/op
+fork        100 ops  1139078 us 11390783 ns/op
+

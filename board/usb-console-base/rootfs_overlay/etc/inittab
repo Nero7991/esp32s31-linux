@@ -1,0 +1,7 @@
+# Bring-up inittab from esp-buildroot-external (shell on the UART console),
+# plus a shell on the USB Serial/JTAG port (ttyGS1).
+::sysinit:/bin/mount -a
+console::respawn:/sbin/getty -n -l /bin/sh 115200 ttyS0 vt100
+ttyGS1::respawn:/sbin/getty -n -l /bin/sh 115200 ttyGS1 vt100
+::ctrlaltdel:/sbin/reboot
+::shutdown:/bin/umount -a -r
