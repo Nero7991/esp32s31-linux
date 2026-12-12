@@ -34,6 +34,7 @@ with open(logfile, "ab", buffering=0) as log:
             try:
                 ser = serial.Serial()
                 ser.port, ser.baudrate, ser.timeout = port, 115200, 0.05
+                ser.write_timeout = 2
                 ser.open()
                 note("port opened")
             except (serial.SerialException, OSError) as e:

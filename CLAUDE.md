@@ -47,6 +47,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   mapping was hand-patched for the experiment. Benchmarks: `tools/bench/`.
 - **Wi-Fi/BT:** decided: radio libraries inside the kernel, from ESP-IDF, our own port. Plan
   and status in `docs/radio/README.md`. Stage 0 (Wi-Fi scan under plain ESP-IDF) passed.
+  Stage 1a passed: the ESP-IDF PHY library initialises from a Linux kernel thread (branch
+  `esp32s31-zero/radio-wip` in `src/linux`, local only; `docs/radio/stage1a-phy-in-kernel.md`).
+  The board currently runs that experimental kernel with debug additions, not the clean image.
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 

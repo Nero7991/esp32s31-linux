@@ -1,0 +1,438 @@
+# Radio stage 1a: console captures, trimmed to the lines from /proc/s31radio commands.
+# Board: Waveshare ESP32-S31-Zero. Kernel: src/linux branch esp32s31-zero/radio-wip. Host timestamps removed.
+
+## b2: modem clocks set, PMU modem ICG code set, ICG switch NOT latched: silent hang (no watchdog on the stuck CPU yet)
+# commands: clk; r 2010f800 16; phy
+[   18.147653] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.151668] s31radio: clk: lpcon clk_conf=00000004 power_st=66660000 pmu icg_modem=80000000 clk_state0=91480002
+[   18.170315] s31radio: r 2010f800 00000000
+[   18.171986] s31radio: r 2010f804 00000000
+[   18.174414] s31radio: r 2010f808 07000000
+[   18.175805] s31radio: r 2010f80c 06000000
+[   18.177753] s31radio: r 2010f810 00000000
+[   18.181534] s31radio: r 2010f814 40000001
+[   18.185281] s31radio: r 2010f818 2100e408
+[   18.189260] s31radio: r 2010f81c 0000002d
+[   18.193504] s31radio: r 2010f820 00000004
+[   18.197286] s31radio: r 2010f824 00000042
+[   18.201208] s31radio: r 2010f828 00000042
+[   18.205477] s31radio: r 2010f82c 00000042
+[   18.209168] s31radio: r 2010f830 00000000
+[   18.213192] s31radio: r 2010f834 00000000
+[   18.217451] s31radio: r 2010f838 00000000
+[   18.221280] s31radio: r 2010f83c 02411290
+[   18.235394] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.239468] s31radio: phy: calling register_chipv7_phy(init=c7ef0f06 cal=b5798ba9 mode=2) stack=sram cpu1
+[   33.309429] s31radio: command did not finish
+sh: write error: Operation timed out
+/proc # [   39.244824] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[   39.247160] rcu: 	1-...0: (1 ticks this GP) idle=7b64/1/0x40000000 softirq=349/349 fqs=2625
+[   39.250164] rcu: 	(detected by 0, t=5252 jiffies, g=-611, q=2 ncpus=2)
+
+## b5: same setup, watchdog on the other CPU reading the bus monitor: core 1 stuck in ROM phy_open_fe_bb_clk
+# commands: clk; phy
+[   18.188490] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.192574] s31radio: clk: lpcon clk_conf=00000004 power_st=66660000 pmu icg_modem=80000000 clk_state0=91480002
+[   18.213275] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.218176] s31radio: phy: calling register_chipv7_phy(init=950ba8f2 cal=c7082154 mode=2) stack=sram cpu1
+[   18.709778] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   18.712839] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=9572f704 priv=0 | cause=00000008 tval=00000000 iaddr=9572f704 priv=0
+[   19.209675] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   19.212698] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=9572f704 priv=0 | cause=00000008 tval=00000000 iaddr=9572f704 priv=0
+[   19.709673] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   19.712677] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=9572f704 priv=0 | cause=00000008 tval=00000000 iaddr=9572f704 priv=0
+[   20.209672] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   20.212697] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=9572f704 priv=0 | cause=00000008 tval=00000000 iaddr=9572f704 priv=0
+[   20.709673] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   20.712695] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=9572f704 priv=0 | cause=00000008 tval=00000000 iaddr=9572f704 priv=0
+[   21.209675] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   21.212701] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=9572f704 priv=0 | cause=00000008 tval=00000000 iaddr=9572f704 priv=0
+[   33.314396] s31radio: command did not finish
+
+## b6: ICG switch latched by hand: PHY proceeds, then load page fault on the temperature sensor (0x20800000 megapage not mapped yet)
+# commands: clk; w 20704030 08000000; w 207040f8 10000000; r 207041c8; w 2010f018 5; r 20107c80; phy
+[   18.177554] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.181596] s31radio: clk: lpcon clk_conf=00000004 power_st=66660000 pmu icg_modem=80000000 clk_state0=91480002
+[   18.201310] s31radio: w 20704030 08000000 readback 08000000
+[   18.217660] s31radio: w 207040f8 10000000 readback 00000000
+[   18.233730] s31radio: r 207041c8 91580002
+[   18.247431] s31radio: w 2010f018 00000005 readback 00000005
+[   18.261711] s31radio: r 20107c80 00000000
+[   18.274386] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.279805] s31radio: phy: calling register_chipv7_phy(init=3f8dc145 cal=22a58245 mode=2) stack=sram cpu1
+[   18.287442] Unable to handle kernel access to user memory without uaccess routines at virtual address 20818018
+[   18.297034] Current s31radio pgtable: 4K pagesize, 32-bit VAs, pgdp=0x0000000050030000
+[   18.305013] [0000000020818018] pgd=0000000000000000, p4d=0000000000000000, pud=0000000000000000, pmd=0000000000000000
+[   18.315698] Oops [#1]
+[   18.317616] CPU: 1 UID: 0 PID: 57 Comm: s31radio Not tainted 6.18.0 #11 NONE 
+[   18.324682] Hardware name: Espressif ESP32-S31-Function-CoreBoard-1 (DT)
+[   18.331400] epc : 0xc02222f2
+[   18.334227]  ra : 0xc021f00a
+[   18.337091] epc : c02222f2 ra : c021f00a sp : 2f079f40
+[   18.342213]  gp : c042c800 tp : c0a0d500 t0 : c021f3d2
+[   18.347335]  t1 : c021e212 t2 : 61723133 s0 : c041fa00
+[   18.352454]  s1 : 00000000 a0 : 00000001 a1 : 00000002
+[   18.357575]  a2 : 80000000 a3 : 00008000 a4 : 20101000
+[   18.362702]  a5 : 20818000 a6 : 00000044 a7 : 00000018
+[   18.367818]  s2 : 2f070000 s3 : c030ba24 s4 : 20101000
+[   18.372938]  s5 : 00000000 s6 : 00000002 s7 : 2f07a000
+[   18.378059]  s8 : 3dcc3661 s9 : 00000004 s10: c030ba24
+[   18.383180]  s11: 00000000 t3 : c0432e23 t4 : c0432e23
+[   18.388301]  t5 : c0432e24 t6 : c0a69d80
+[   18.392207] status: 00002120 badaddr: 20818018 cause: 0000000d
+[   18.398041] [<c02222f2>] 0xc02222f2
+[   18.401505] [<c021f4dc>] 0xc021f4dc
+[   18.404982] [<c021c1ce>] 0xc021c1ce
+[   18.408516] Code: f317 6f5d 0067 21e3 f317 6f5d 0067 2223 87b7 2081 (4f98) 06b7 
+[   18.417483] ---[ end trace 0000000000000000 ]---
+[   18.770873] s31radio: wd: core1 pc=c004a83e sp=c13ea1b0 pc=c0052508 lastpc_before_exc=c02222ee
+[   18.774042] s31radio: wd: core1 last traps: cause=0000000d tval=20818018 iaddr=c02222f2 priv=1 | cause=00000008 tval=00000000 iaddr=956c6704 priv=0
+
+## b7: first success
+# commands: clk; r 207041c8; r 20818000 8; phy
+[   18.121318] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.125306] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.143558] s31radio: r 207041c8 91580002
+[   18.155635] s31radio: r 20818000 00000000
+[   18.157568] s31radio: r 20818004 00000000
+[   18.160335] s31radio: r 20818008 00000000
+[   18.161849] s31radio: r 2081800c 00000000
+[   18.163726] s31radio: r 20818010 00000000
+[   18.166337] s31radio: r 20818014 00000000
+[   18.170352] s31radio: r 20818018 00000000
+[   18.174350] s31radio: r 2081801c 00000000
+[   18.188630] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.192610] s31radio: phy: calling register_chipv7_phy(init=7463000c cal=a7067a9a mode=2) stack=sram cpu1
+[   18.274311] s31radio: phy: register_chipv7_phy returned 0 after 74303 us (sstatus in call 00002022)
+[   18.278008] s31radio: phy: cal[0..3]=66 00 00 00 cal[12..27]=22 00 bf 20 22 00 54 00 00 00 01 01 00 00 68 01 crc32(cal[12..])=f2e9211e
+[   18.287968] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+
+## b8: second and later calls in the same boot return early and leave the calibration buffer empty
+# commands: clk; phy; r 20818000 8; phy x3
+[   18.219752] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.223985] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.243673] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.247515] s31radio: phy: calling register_chipv7_phy(init=c4149b6f cal=60118090 mode=2) stack=sram cpu1
+[   18.334431] s31radio: phy: register_chipv7_phy returned 0 after 79549 us (sstatus before 00002022 after 00002022)
+[   18.338446] s31radio: phy: cal[0..3]=66 00 00 00 cal[12..27]=28 00 bf 20 28 00 54 00 00 00 01 01 00 00 68 01 crc32(cal[12..])=f0d446d9
+[   18.349685] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+[   18.370986] s31radio: r 20818000 00419487
+[   18.374034] s31radio: r 20818004 00004002
+[   18.375495] s31radio: r 20818008 00000000
+[   18.377767] s31radio: r 2081800c 00000000
+[   18.379230] s31radio: r 20818010 00000000
+[   18.383447] s31radio: r 20818014 00000000
+[   18.386734] s31radio: r 20818018 00000000
+[   18.390981] s31radio: r 2081801c 00000000
+[   18.406499] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.410958] s31radio: phy: calling register_chipv7_phy(init=c4149b6f cal=60118090 mode=2) stack=sram cpu1
+[   18.454688] s31radio: phy: register_chipv7_phy returned 0 after 36407 us (sstatus before 00002022 after 00002022)
+[   18.458961] s31radio: phy: cal[0..3]=00 00 00 00 cal[12..27]=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 crc32(cal[12..])=a9653477
+[   18.470186] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+[   18.519615] s31radio: phy: register_chipv7_phy returned 0 after 38583 us (sstatus before 00002022 after 00002022)
+[   18.523655] s31radio: phy: cal[0..3]=00 00 00 00 cal[12..27]=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 crc32(cal[12..])=a9653477
+[   18.534899] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+[   18.581751] s31radio: phy: register_chipv7_phy returned 0 after 35932 us (sstatus before 00002022 after 00002022)
+[   18.585950] s31radio: phy: cal[0..3]=00 00 00 00 cal[12..27]=00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 crc32(cal[12..])=a9653477
+[   18.597347] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+
+## b10: stack and calibration data in kmalloc memory (PSRAM)
+# commands: clk; phy kmstack kmcal
+[   18.151852] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.156149] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.175437] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.179394] s31radio: phy: calling register_chipv7_phy(init=82f2b491 cal=f5b7eda7 mode=2) stack=kmalloc cpu1
+[   18.268153] s31radio: phy: register_chipv7_phy returned 0 after 80995 us (sstatus before 00002022 after 00002022)
+[   18.272326] s31radio: phy: cal[0..3]=66 00 00 00 cal[12..27]=2a 00 bf 20 2a 00 54 00 00 00 01 01 00 00 68 01 crc32(cal[12..])=a15b3ba2
+[   18.283530] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+
+## b11: on the 8 KiB kernel thread stack (PSRAM), calibration data in kmalloc memory
+# commands: clk; phy kstack kmcal
+[   18.183213] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.187523] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.207674] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.211571] s31radio: phy: calling register_chipv7_phy(init=6b32fe1e cal=c307c3a3 mode=2) stack=thread cpu1
+[   18.298570] s31radio: phy: register_chipv7_phy returned 0 after 79337 us (sstatus before 00002022 after 00002022)
+[   18.302631] s31radio: phy: cal[0..3]=66 00 00 00 cal[12..27]=29 00 bf 20 29 00 54 00 00 00 01 01 00 00 68 01 crc32(cal[12..])=1941b598
+[   18.313957] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+
+## b12: without the Wi-Fi power clock bit
+# commands: clk nowifipwr; phy
+[   18.159368] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.163387] s31radio: clk: lpcon clk_conf=00000004 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.184481] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.189819] s31radio: phy: calling register_chipv7_phy(init=145bc5b4 cal=af871f16 mode=2) stack=sram cpu1
+[   18.273726] s31radio: phy: register_chipv7_phy returned 0 after 76161 us (sstatus before 00002022 after 00002022)
+[   18.277991] s31radio: phy: cal[0..3]=66 00 00 00 cal[12..27]=29 00 bf 20 29 00 54 00 00 00 01 01 00 00 68 01 crc32(cal[12..])=27460bda
+[   18.289241] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+
+## b13: on CPU 0
+# commands: clk; phy cpu0
+[   18.171888] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.176086] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.199317] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.203178] s31radio: phy: calling register_chipv7_phy(init=7cd16b7b cal=9a50081e mode=2) stack=sram cpu0
+[   18.292282] s31radio: phy: register_chipv7_phy returned 0 after 81561 us (sstatus before 00002022 after 00002022)
+[   18.296500] s31radio: phy: cal[0..3]=66 00 00 00 cal[12..27]=29 00 bf 20 29 00 54 00 00 00 01 01 00 00 68 01 crc32(cal[12..])=ee1b420a
+[   18.307755] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+
+## b14: 1 + 100 full calibrations in one boot (payload memory restored before each), md5sum of two flash-backed files before and after
+# commands: md5sum ...; clk; phy; phy fresh x100; md5sum ...
+1893776b02616bb687ebb5674715dba5  /bin/busybox
+f9789f86f3b06df5b23adb7a86e6bb78  /usr/lib/libpython3.12.so.1.0
+[   19.339917] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   19.344555] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   19.366638] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   19.370709] s31radio: phy: calling register_chipv7_phy(init=89dd038a cal=a4f81d10 mode=2) stack=sram cpu1
+[   19.455174] s31radio: phy: #1 register_chipv7_phy returned 0 after 77036 us (sstatus before 00002022 after 00002022)
+[   19.459319] s31radio: phy: #1 cal[0..3]=66 00 00 00 cal[12..27]=29 00 bf 20 29 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=03ac098f
+[   19.472072] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+[   19.494396] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   19.498724] s31radio: phy: calling register_chipv7_phy(init=89dd038a cal=a4f81d10 mode=2) stack=sram cpu1
+[   19.585995] s31radio: phy: #1 register_chipv7_phy returned 0 after 79603 us (sstatus before 00002022 after 00002022)
+[   19.590450] s31radio: phy: #1 cal[0..3]=66 00 00 00 cal[12..27]=2a 00 bf 20 2a 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=5fc6d3f8
+[   19.603099] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+[   19.691712] s31radio: phy: #2 register_chipv7_phy returned 0 after 77238 us (sstatus before 00002022 after 00002022)
+[   19.695836] s31radio: phy: #2 cal[0..3]=66 00 00 00 cal[12..27]=2a 00 bf 20 2a 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=82b7efd1
+[   19.786997] s31radio: phy: #3 register_chipv7_phy returned 0 after 78143 us (sstatus before 00002022 after 00002022)
+[   19.791083] s31radio: phy: #3 cal[0..3]=66 00 00 00 cal[12..27]=2b 00 bf 20 2b 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=cb9527fa
+[   19.882545] s31radio: phy: #4 register_chipv7_phy returned 0 after 78444 us (sstatus before 00002022 after 00002022)
+[   19.886857] s31radio: phy: #4 cal[0..3]=66 00 00 00 cal[12..27]=2b 00 bf 20 2b 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=255097e1
+[   19.977150] s31radio: phy: #5 register_chipv7_phy returned 0 after 77368 us (sstatus before 00002022 after 00002022)
+[   19.982414] s31radio: phy: #5 cal[0..3]=66 00 00 00 cal[12..27]=2b 00 bf 20 2b 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=3773f0a7
+[   20.074258] s31radio: phy: #6 register_chipv7_phy returned 0 after 78968 us (sstatus before 00002022 after 00002022)
+[   20.078660] s31radio: phy: #6 cal[0..3]=66 00 00 00 cal[12..27]=2b 00 bf 20 2b 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=ef9d4d4f
+[   20.169206] s31radio: phy: #7 register_chipv7_phy returned 0 after 77640 us (sstatus before 00002022 after 00002022)
+[   20.174123] s31radio: phy: #7 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=636f62cf
+[   20.263804] s31radio: phy: #8 register_chipv7_phy returned 0 after 76800 us (sstatus before 00002022 after 00002022)
+[   20.267885] s31radio: phy: #8 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=e74b7543
+[   20.360015] s31radio: phy: #9 register_chipv7_phy returned 0 after 78803 us (sstatus before 00002022 after 00002022)
+[   20.364200] s31radio: phy: #9 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=4306797e
+[   20.453699] s31radio: phy: #10 register_chipv7_phy returned 0 after 76266 us (sstatus before 00002022 after 00002022)
+[   20.458215] s31radio: phy: #10 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=4217d8aa
+[   20.549627] s31radio: phy: #11 register_chipv7_phy returned 0 after 77973 us (sstatus before 00002022 after 00002022)
+[   20.554226] s31radio: phy: #11 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=11695a85
+[   20.646486] s31radio: phy: #12 register_chipv7_phy returned 0 after 79211 us (sstatus before 00002022 after 00002022)
+[   20.650844] s31radio: phy: #12 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=a52b96f3
+[   20.741743] s31radio: phy: #13 register_chipv7_phy returned 0 after 77743 us (sstatus before 00002022 after 00002022)
+[   20.746229] s31radio: phy: #13 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=228 crc32(cal[12..])=d6963c44
+[   20.838965] s31radio: phy: #14 register_chipv7_phy returned 0 after 79666 us (sstatus before 00002022 after 00002022)
+[   20.843058] s31radio: phy: #14 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=fa458d74
+[   20.931129] s31radio: phy: #15 register_chipv7_phy returned 0 after 74842 us (sstatus before 00002022 after 00002022)
+[   20.935247] s31radio: phy: #15 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=10c757e3
+[   21.027699] s31radio: phy: #16 register_chipv7_phy returned 0 after 79129 us (sstatus before 00002022 after 00002022)
+[   21.031871] s31radio: phy: #16 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=223 crc32(cal[12..])=c557420b
+[   21.127597] s31radio: phy: #17 register_chipv7_phy returned 0 after 82623 us (sstatus before 00002022 after 00002022)
+[   21.132025] s31radio: phy: #17 cal[0..3]=66 00 00 00 cal[12..27]=2c 00 bf 20 2c 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=215fd5ee
+[   21.224853] s31radio: phy: #18 register_chipv7_phy returned 0 after 79717 us (sstatus before 00002022 after 00002022)
+[   21.228961] s31radio: phy: #18 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=5f131774
+[   21.322342] s31radio: phy: #19 register_chipv7_phy returned 0 after 79975 us (sstatus before 00002022 after 00002022)
+[   21.327097] s31radio: phy: #19 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=08f5bb91
+[   21.418402] s31radio: phy: #20 register_chipv7_phy returned 0 after 78031 us (sstatus before 00002022 after 00002022)
+[   21.422570] s31radio: phy: #20 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=114300f4
+[   21.514571] s31radio: phy: #21 register_chipv7_phy returned 0 after 78582 us (sstatus before 00002022 after 00002022)
+[   21.518630] s31radio: phy: #21 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=edfea5e4
+[   21.608928] s31radio: phy: #22 register_chipv7_phy returned 0 after 77186 us (sstatus before 00002022 after 00002022)
+[   21.613093] s31radio: phy: #22 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=d24d3ccb
+[   21.704338] s31radio: phy: #23 register_chipv7_phy returned 0 after 77738 us (sstatus before 00002022 after 00002022)
+[   21.708415] s31radio: phy: #23 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=746bd551
+[   21.799678] s31radio: phy: #24 register_chipv7_phy returned 0 after 78002 us (sstatus before 00002022 after 00002022)
+[   21.803915] s31radio: phy: #24 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=4b245d53
+[   21.895732] s31radio: phy: #25 register_chipv7_phy returned 0 after 78614 us (sstatus before 00002022 after 00002022)
+[   21.900071] s31radio: phy: #25 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=958a1491
+[   21.991905] s31radio: phy: #26 register_chipv7_phy returned 0 after 78731 us (sstatus before 00002022 after 00002022)
+[   21.996074] s31radio: phy: #26 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=33202875
+[   22.087234] s31radio: phy: #27 register_chipv7_phy returned 0 after 77945 us (sstatus before 00002022 after 00002022)
+[   22.091360] s31radio: phy: #27 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=97c9e8d3
+[   22.182417] s31radio: phy: #28 register_chipv7_phy returned 0 after 77955 us (sstatus before 00002022 after 00002022)
+[   22.186738] s31radio: phy: #28 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=d3a903d3
+[   22.277798] s31radio: phy: #29 register_chipv7_phy returned 0 after 77911 us (sstatus before 00002022 after 00002022)
+[   22.282315] s31radio: phy: #29 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=bc15bd3e
+[   22.374264] s31radio: phy: #30 register_chipv7_phy returned 0 after 78726 us (sstatus before 00002022 after 00002022)
+[   22.379534] s31radio: phy: #30 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=a1a98251
+[   22.458606] s31radio: phy: #31 register_chipv7_phy returned 0 after 78685 us (sstatus before 00002022 after 00002022)
+[   22.462886] s31radio: phy: #31 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=bb63decb
+[   22.556096] s31radio: phy: #32 register_chipv7_phy returned 0 after 79888 us (sstatus before 00002022 after 00002022)
+[   22.560229] s31radio: phy: #32 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=c956c7f8
+[   22.654100] s31radio: phy: #33 register_chipv7_phy returned 0 after 80768 us (sstatus before 00002022 after 00002022)
+[   22.658588] s31radio: phy: #33 cal[0..3]=66 00 00 00 cal[12..27]=2d 00 bf 20 2d 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=95fc8ab9
+[   22.751682] s31radio: phy: #34 register_chipv7_phy returned 0 after 80046 us (sstatus before 00002022 after 00002022)
+[   22.755873] s31radio: phy: #34 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=7f9e2ded
+[   22.847401] s31radio: phy: #35 register_chipv7_phy returned 0 after 78206 us (sstatus before 00002022 after 00002022)
+[   22.851523] s31radio: phy: #35 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=ee3d0f8a
+[   22.942171] s31radio: phy: #36 register_chipv7_phy returned 0 after 77549 us (sstatus before 00002022 after 00002022)
+[   22.947103] s31radio: phy: #36 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=cf94e89b
+[   23.038802] s31radio: phy: #37 register_chipv7_phy returned 0 after 78609 us (sstatus before 00002022 after 00002022)
+[   23.042978] s31radio: phy: #37 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=fa34d9dc
+[   23.135472] s31radio: phy: #38 register_chipv7_phy returned 0 after 79380 us (sstatus before 00002022 after 00002022)
+[   23.139585] s31radio: phy: #38 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=ae13e35a
+[   23.230150] s31radio: phy: #39 register_chipv7_phy returned 0 after 77345 us (sstatus before 00002022 after 00002022)
+[   23.234650] s31radio: phy: #39 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=e9c88e98
+[   23.324390] s31radio: phy: #40 register_chipv7_phy returned 0 after 76481 us (sstatus before 00002022 after 00002022)
+[   23.328511] s31radio: phy: #40 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=228 crc32(cal[12..])=d99545db
+[   23.420431] s31radio: phy: #41 register_chipv7_phy returned 0 after 78571 us (sstatus before 00002022 after 00002022)
+[   23.425088] s31radio: phy: #41 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=9f2a149a
+[   23.516076] s31radio: phy: #42 register_chipv7_phy returned 0 after 77409 us (sstatus before 00002022 after 00002022)
+[   23.520355] s31radio: phy: #42 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=a5663a87
+[   23.613073] s31radio: phy: #43 register_chipv7_phy returned 0 after 79375 us (sstatus before 00002022 after 00002022)
+[   23.618173] s31radio: phy: #43 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=c54d70ee
+[   23.707735] s31radio: phy: #44 register_chipv7_phy returned 0 after 76999 us (sstatus before 00002022 after 00002022)
+[   23.711923] s31radio: phy: #44 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=686e8077
+[   23.806479] s31radio: phy: #45 register_chipv7_phy returned 0 after 81443 us (sstatus before 00002022 after 00002022)
+[   23.810604] s31radio: phy: #45 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=7e07b3b5
+[   23.902277] s31radio: phy: #46 register_chipv7_phy returned 0 after 78503 us (sstatus before 00002022 after 00002022)
+[   23.906448] s31radio: phy: #46 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=498e89d3
+[   24.000749] s31radio: phy: #47 register_chipv7_phy returned 0 after 80982 us (sstatus before 00002022 after 00002022)
+[   24.004919] s31radio: phy: #47 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=b1910c8b
+[   24.096651] s31radio: phy: #48 register_chipv7_phy returned 0 after 78589 us (sstatus before 00002022 after 00002022)
+[   24.101108] s31radio: phy: #48 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=c9c2d0f9
+[   24.194232] s31radio: phy: #49 register_chipv7_phy returned 0 after 80024 us (sstatus before 00002022 after 00002022)
+[   24.198697] s31radio: phy: #49 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=a498a862
+[   24.289884] s31radio: phy: #50 register_chipv7_phy returned 0 after 78020 us (sstatus before 00002022 after 00002022)
+[   24.294372] s31radio: phy: #50 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=7ec101db
+[   24.386774] s31radio: phy: #51 register_chipv7_phy returned 0 after 79358 us (sstatus before 00002022 after 00002022)
+[   24.390961] s31radio: phy: #51 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=ca2dcc36
+[   24.483556] s31radio: phy: #52 register_chipv7_phy returned 0 after 79170 us (sstatus before 00002022 after 00002022)
+[   24.488303] s31radio: phy: #52 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=89d782d7
+[   24.581985] s31radio: phy: #53 register_chipv7_phy returned 0 after 79525 us (sstatus before 00002022 after 00002022)
+[   24.586529] s31radio: phy: #53 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=1c632133
+[   24.678055] s31radio: phy: #54 register_chipv7_phy returned 0 after 78504 us (sstatus before 00002022 after 00002022)
+[   24.682665] s31radio: phy: #54 cal[0..3]=66 00 00 00 cal[12..27]=2e 00 bf 20 2e 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=5c8f38e0
+[   24.775151] s31radio: phy: #55 register_chipv7_phy returned 0 after 79438 us (sstatus before 00002022 after 00002022)
+[   24.779299] s31radio: phy: #55 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=f545338e
+[   24.870792] s31radio: phy: #56 register_chipv7_phy returned 0 after 78358 us (sstatus before 00002022 after 00002022)
+[   24.874982] s31radio: phy: #56 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=09383304
+[   24.967478] s31radio: phy: #57 register_chipv7_phy returned 0 after 79053 us (sstatus before 00002022 after 00002022)
+[   24.971588] s31radio: phy: #57 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=8c8eaee8
+[   25.063076] s31radio: phy: #58 register_chipv7_phy returned 0 after 78383 us (sstatus before 00002022 after 00002022)
+[   25.067459] s31radio: phy: #58 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=8ff43f7b
+[   25.159162] s31radio: phy: #59 register_chipv7_phy returned 0 after 78605 us (sstatus before 00002022 after 00002022)
+[   25.163270] s31radio: phy: #59 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=c240b92c
+[   25.255560] s31radio: phy: #60 register_chipv7_phy returned 0 after 79177 us (sstatus before 00002022 after 00002022)
+[   25.259665] s31radio: phy: #60 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=d573eba5
+[   25.351914] s31radio: phy: #61 register_chipv7_phy returned 0 after 79150 us (sstatus before 00002022 after 00002022)
+[   25.356215] s31radio: phy: #61 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=37f57c39
+[   25.447543] s31radio: phy: #62 register_chipv7_phy returned 0 after 77626 us (sstatus before 00002022 after 00002022)
+[   25.451639] s31radio: phy: #62 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=77421256
+[   25.543789] s31radio: phy: #63 register_chipv7_phy returned 0 after 78830 us (sstatus before 00002022 after 00002022)
+[   25.548527] s31radio: phy: #63 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=53451ada
+[   25.642070] s31radio: phy: #64 register_chipv7_phy returned 0 after 80224 us (sstatus before 00002022 after 00002022)
+[   25.646586] s31radio: phy: #64 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=62384554
+[   25.739065] s31radio: phy: #65 register_chipv7_phy returned 0 after 79446 us (sstatus before 00002022 after 00002022)
+[   25.743193] s31radio: phy: #65 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=6a274961
+[   25.836957] s31radio: phy: #66 register_chipv7_phy returned 0 after 80663 us (sstatus before 00002022 after 00002022)
+[   25.841148] s31radio: phy: #66 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=e95cdb57
+[   25.932799] s31radio: phy: #67 register_chipv7_phy returned 0 after 78164 us (sstatus before 00002022 after 00002022)
+[   25.937004] s31radio: phy: #67 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=651e018c
+[   26.027878] s31radio: phy: #68 register_chipv7_phy returned 0 after 77547 us (sstatus before 00002022 after 00002022)
+[   26.032330] s31radio: phy: #68 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=7c45864e
+[   26.123488] s31radio: phy: #69 register_chipv7_phy returned 0 after 77757 us (sstatus before 00002022 after 00002022)
+[   26.127621] s31radio: phy: #69 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=509b14a5
+[   26.220537] s31radio: phy: #70 register_chipv7_phy returned 0 after 79816 us (sstatus before 00002022 after 00002022)
+[   26.224654] s31radio: phy: #70 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=3b721cc9
+[   26.316834] s31radio: phy: #71 register_chipv7_phy returned 0 after 78781 us (sstatus before 00002022 after 00002022)
+[   26.320927] s31radio: phy: #71 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=8a3bbf93
+[   26.414423] s31radio: phy: #72 register_chipv7_phy returned 0 after 79744 us (sstatus before 00002022 after 00002022)
+[   26.418535] s31radio: phy: #72 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=130e2f70
+[   26.510420] s31radio: phy: #73 register_chipv7_phy returned 0 after 78768 us (sstatus before 00002022 after 00002022)
+[   26.514894] s31radio: phy: #73 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=d37c4a2c
+[   26.607589] s31radio: phy: #74 register_chipv7_phy returned 0 after 79575 us (sstatus before 00002022 after 00002022)
+[   26.611803] s31radio: phy: #74 cal[0..3]=66 00 00 00 cal[12..27]=2f 00 bf 20 2f 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=d930d226
+[   26.702630] s31radio: phy: #75 register_chipv7_phy returned 0 after 77703 us (sstatus before 00002022 after 00002022)
+[   26.706704] s31radio: phy: #75 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=bd507893
+[   26.799042] s31radio: phy: #76 register_chipv7_phy returned 0 after 79107 us (sstatus before 00002022 after 00002022)
+[   26.803195] s31radio: phy: #76 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=58280e4b
+[   26.896770] s31radio: phy: #77 register_chipv7_phy returned 0 after 80462 us (sstatus before 00002022 after 00002022)
+[   26.900910] s31radio: phy: #77 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=a6d19d05
+[   26.993857] s31radio: phy: #78 register_chipv7_phy returned 0 after 79764 us (sstatus before 00002022 after 00002022)
+[   26.998764] s31radio: phy: #78 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=6c5ae837
+[   27.091733] s31radio: phy: #79 register_chipv7_phy returned 0 after 79944 us (sstatus before 00002022 after 00002022)
+[   27.095836] s31radio: phy: #79 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=1b953099
+[   27.186764] s31radio: phy: #80 register_chipv7_phy returned 0 after 77828 us (sstatus before 00002022 after 00002022)
+[   27.190990] s31radio: phy: #80 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=1cce8f34
+[   27.283430] s31radio: phy: #81 register_chipv7_phy returned 0 after 79336 us (sstatus before 00002022 after 00002022)
+[   27.287552] s31radio: phy: #81 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=85a9a38b
+[   27.378205] s31radio: phy: #82 register_chipv7_phy returned 0 after 77308 us (sstatus before 00002022 after 00002022)
+[   27.382655] s31radio: phy: #82 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=5e563f0d
+[   27.475012] s31radio: phy: #83 register_chipv7_phy returned 0 after 79202 us (sstatus before 00002022 after 00002022)
+[   27.479426] s31radio: phy: #83 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=7f786c76
+[   27.573089] s31radio: phy: #84 register_chipv7_phy returned 0 after 80563 us (sstatus before 00002022 after 00002022)
+[   27.578002] s31radio: phy: #84 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=599fdede
+[   27.671347] s31radio: phy: #85 register_chipv7_phy returned 0 after 80426 us (sstatus before 00002022 after 00002022)
+[   27.675564] s31radio: phy: #85 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=34581038
+[   27.767086] s31radio: phy: #86 register_chipv7_phy returned 0 after 78434 us (sstatus before 00002022 after 00002022)
+[   27.771255] s31radio: phy: #86 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=ad5ee449
+[   27.862503] s31radio: phy: #87 register_chipv7_phy returned 0 after 77930 us (sstatus before 00002022 after 00002022)
+[   27.866824] s31radio: phy: #87 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=3dac1a31
+[   27.959182] s31radio: phy: #88 register_chipv7_phy returned 0 after 79245 us (sstatus before 00002022 after 00002022)
+[   27.963570] s31radio: phy: #88 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=73ebd17a
+[   28.055069] s31radio: phy: #89 register_chipv7_phy returned 0 after 78374 us (sstatus before 00002022 after 00002022)
+[   28.059280] s31radio: phy: #89 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=45519ab3
+[   28.152145] s31radio: phy: #90 register_chipv7_phy returned 0 after 79637 us (sstatus before 00002022 after 00002022)
+[   28.156266] s31radio: phy: #90 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=7a81e3d4
+[   28.247016] s31radio: phy: #91 register_chipv7_phy returned 0 after 77646 us (sstatus before 00002022 after 00002022)
+[   28.251239] s31radio: phy: #91 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=d4e2a96a
+[   28.343190] s31radio: phy: #92 register_chipv7_phy returned 0 after 78626 us (sstatus before 00002022 after 00002022)
+[   28.347330] s31radio: phy: #92 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=ce58696b
+[   28.440099] s31radio: phy: #93 register_chipv7_phy returned 0 after 79667 us (sstatus before 00002022 after 00002022)
+[   28.444306] s31radio: phy: #93 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=aff0a02e
+[   28.536246] s31radio: phy: #94 register_chipv7_phy returned 0 after 78517 us (sstatus before 00002022 after 00002022)
+[   28.540437] s31radio: phy: #94 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=4de89390
+[   28.633294] s31radio: phy: #95 register_chipv7_phy returned 0 after 79504 us (sstatus before 00002022 after 00002022)
+[   28.638666] s31radio: phy: #95 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=226 crc32(cal[12..])=a748297f
+[   28.731866] s31radio: phy: #96 register_chipv7_phy returned 0 after 79640 us (sstatus before 00002022 after 00002022)
+[   28.736054] s31radio: phy: #96 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=12a19724
+[   28.830658] s31radio: phy: #97 register_chipv7_phy returned 0 after 81288 us (sstatus before 00002022 after 00002022)
+[   28.834794] s31radio: phy: #97 cal[0..3]=66 00 00 00 cal[12..27]=31 00 bf 20 31 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=0bdfd1fc
+[   28.927896] s31radio: phy: #98 register_chipv7_phy returned 0 after 79986 us (sstatus before 00002022 after 00002022)
+[   28.932081] s31radio: phy: #98 cal[0..3]=66 00 00 00 cal[12..27]=30 00 bf 20 30 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=29a5626a
+[   29.023936] s31radio: phy: #99 register_chipv7_phy returned 0 after 78766 us (sstatus before 00002022 after 00002022)
+[   29.028080] s31radio: phy: #99 cal[0..3]=66 00 00 00 cal[12..27]=31 00 bf 20 31 00 54 00 00 00 01 01 00 00 68 01 nonzero=224 crc32(cal[12..])=cbe629df
+[   29.123940] s31radio: phy: #100 register_chipv7_phy returned 0 after 82752 us (sstatus before 00002022 after 00002022)
+[   29.128192] s31radio: phy: #100 cal[0..3]=66 00 00 00 cal[12..27]=31 00 bf 20 31 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=e10df546
+[   29.141565] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+1893776b02616bb687ebb5674715dba5  /bin/busybox
+f9789f86f3b06df5b23adb7a86e6bb78  /usr/lib/libpython3.12.so.1.0
+
+## b15: F extension probe after a PHY run
+# commands: clk; phy; ftest
+[   18.124344] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.128472] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.157069] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.163145] s31radio: phy: calling register_chipv7_phy(init=4e95cbc0 cal=2d4705a9 mode=2) stack=sram cpu1
+[   18.247957] s31radio: phy: #1 register_chipv7_phy returned 0 after 77060 us (sstatus before 00002022 after 00002022)
+[   18.252111] s31radio: phy: #1 cal[0..3]=66 00 00 00 cal[12..27]=29 00 bf 20 29 00 54 00 00 00 01 01 00 00 68 01 nonzero=227 crc32(cal[12..])=ea13577b
+[   18.264872] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+[   18.286403] s31radio: ftest: fmv.w.x executed, sstatus before 00002022 after 80006022 (FS 1 -> 3)
+
+## b16: no PMU writes at all: same hang as b5
+# commands: clk nopmu; phy
+[   18.151473] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.155512] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=00000000 clk_state0=91080002
+[   18.174727] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.178692] s31radio: phy: calling register_chipv7_phy(init=f02d9b10 cal=36440938 mode=2) stack=sram cpu1
+[   18.672392] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   18.675563] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=956d6704 priv=0 | cause=0000000c tval=690e2962 iaddr=690e2962 priv=0
+[   19.172309] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   19.175353] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=956d6704 priv=0 | cause=0000000c tval=690e2962 iaddr=690e2962 priv=0
+[   19.672303] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   19.675351] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=956d6704 priv=0 | cause=0000000c tval=690e2962 iaddr=690e2962 priv=0
+[   20.172307] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   20.175355] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=956d6704 priv=0 | cause=0000000c tval=690e2962 iaddr=690e2962 priv=0
+[   20.672301] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   20.675310] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=956d6704 priv=0 | cause=0000000c tval=690e2962 iaddr=690e2962 priv=0
+[   21.172307] s31radio: wd: core1 pc=2f823ee6 sp=2f079f40 pc=2f823ee6 lastpc_before_exc=00000000
+[   21.175359] s31radio: wd: core1 last traps: cause=00000008 tval=00000000 iaddr=956d6704 priv=0 | cause=0000000c tval=690e2962 iaddr=690e2962 priv=0
+[   33.321002] s31radio: command did not finish
+
+## b17: final image (s31_full_flash.bin written at 0x0), verification run
+# commands: ver; clk; phy; uname -a
+[   18.125432] s31radio: phy_version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.139177] s31radio: clk: modem_conf=0000001d syscon clk_conf=10201002 clk_conf1=003be5ff power_st=64646400
+[   18.143601] s31radio: clk: lpcon clk_conf=00000005 power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   18.164011] s31radio: phy: rom words 00000020 00000000, version 102,c74ba24,Sep 24 2026,10:10:07
+[   18.169052] s31radio: phy: calling register_chipv7_phy(init=34666f9a cal=6c637d6f mode=2) stack=sram cpu1
+[   18.252765] s31radio: phy: #1 register_chipv7_phy returned 0 after 77277 us (sstatus before 00002022 after 00002022)
+[   18.257302] s31radio: phy: #1 cal[0..3]=66 00 00 00 cal[12..27]=22 00 bf 20 22 00 54 00 00 00 01 01 00 00 68 01 nonzero=225 crc32(cal[12..])=9e798544
+[   18.269984] s31radio: phy: after: ana_pll_ctrl0=0000074d rf_pwc=ffff0000 wifi_bb_cfg=10003802 i2c_ana_mst[0]=002f0669
+Linux esp32s31 6.18.0 #15 SMP Fri Dec 11 21:45:43 MST 2026 riscv32 GNU/Linux

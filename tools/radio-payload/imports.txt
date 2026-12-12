@@ -1,0 +1,3 @@
+phy_printf s31r_phy_printf
+rtc_clk_xtal_freq_get s31r_xtal_freq_get
+sprintf s31r_sprintf

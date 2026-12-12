@@ -27,6 +27,9 @@ question. Until it is settled, publish source and fetch scripts only.
 
 0. Radio works on this board under plain ESP-IDF. **Wi-Fi done, see below. BLE not yet run.**
 1. Payload links into the kernel; PHY calibration runs from a kernel thread.
+   **1a done 2026-12-11: `register_chipv7_phy` returns 0 from a kernel thread, see
+   `stage1a-phy-in-kernel.md`.** Not done: the rest of `esp_phy_enable`, any RF check, a
+   proper (per-process) identity mapping, the F-state handling.
 2. Wi-Fi init and scan results in `dmesg`.
 3. cfg80211 scan (`iw dev wlan0 scan`).
 4. Connect to an open AP, data path.
@@ -70,3 +73,14 @@ reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to 
 of the differences matter is not determined.
 
 Still to record for stage 0: BLE advertising, and PHY/analog (regi2c) state if stage 1 needs it.
+
+## Working with the stage 1 code
+
+- Kernel: branch `esp32s31-zero/radio-wip` of the linux fork clone (`src/linux`), local only.
+  Driver in `drivers/platform/espressif/`, test interface `/proc/s31radio`
+  (`echo clk`, then `echo phy`; running `phy` without `clk` hangs the calling CPU in ROM).
+- `tools/radio-payload/build.sh` links `libphy.a` and the ROM symbols into the object the
+  kernel consumes (output in `src/radio-payload/`, gitignored); `sync-kernel.sh` copies the
+  branch into the Buildroot kernel build directory.
+- `tools/idf-phy-ref`: ESP-IDF app that runs only the PHY init and prints its arguments,
+  result and timing.
