@@ -1,0 +1,58 @@
+#!/bin/sh
+# Leak and crash check for hci0: up/down cycles, then passive LE scans, with
+# memory snapshots before, between and after (the last one after a pause:
+# MemFree lags by several seconds after a burst of socket use). Everything
+# goes to a file that is printed slowly at the end; s31bt prints no address
+# and no name.
+#
+# Usage: s31btstress [up/down cycles, default 20] [scans, default 20] [seconds per scan, default 3]
+C="${1:-20}"
+N="${2:-20}"
+S="${3:-3}"
+OUT=/tmp/s31btstress.txt
+KEEP='hci: \|bt: \(controller\|esp_bt\)\|stat: sram\|stat: task\|Bluetooth: hci\|PAYLOAD\|ABORT\|WARN\|BUG\|Oops\|rcu\|exhausted\|bad header\|assert'
+: > "$OUT"
+klog() { dmesg -c | grep "$KEEP" >> "$OUT"; }
+snap() {
+	echo "== snapshot: $1" >> "$OUT"
+	echo "bt stat" > /proc/s31radio
+	klog
+	free | sed -n 2p >> "$OUT"
+	grep 'MemFree\|MemAvailable\|^Slab\|SUnreclaim\|KernelStack' /proc/meminfo | tr '\n' ' ' >> "$OUT"
+	echo >> "$OUT"
+}
+dmesg -n 1
+dmesg -c > /dev/null
+s31bt up >> "$OUT" 2>&1 || { cat "$OUT"; exit 1; }
+s31bt lescan 2 > /dev/null 2>&1
+s31bt down >> "$OUT" 2>&1
+snap "before (one up, scan, down done)"
+i=1
+ok=0
+while [ "$i" -le "$C" ]; do
+	if s31bt up > /dev/null 2>> "$OUT" && s31bt down > /dev/null 2>> "$OUT"; then
+		ok=$((ok + 1))
+	else
+		echo "cycle $i failed" >> "$OUT"
+	fi
+	i=$((i + 1))
+done
+echo "up/down cycles: $ok of $C ok" >> "$OUT"
+klog
+snap "after $C up/down cycles"
+s31bt up >> "$OUT" 2>&1
+i=1
+while [ "$i" -le "$N" ]; do
+	echo "scan $i: $(s31bt lescan "$S" 2>&1)" >> "$OUT"
+	i=$((i + 1))
+done
+klog
+snap "after $N scans, hci0 still up"
+s31bt info 2>&1 | grep 'rx bytes' >> "$OUT"
+s31bt down >> "$OUT" 2>&1
+snap "end, hci0 down"
+# Memory used by sockets and exited processes comes back with a delay.
+sleep 15
+snap "end, 15 s later"
+while IFS= read -r l; do echo "$l"; usleep 20000; done < "$OUT"
+echo "s31btstress: finished, $(wc -l < "$OUT") lines"

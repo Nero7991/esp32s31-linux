@@ -68,9 +68,19 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   next to Wi-Fi, raw HCI from `/proc/s31radio` (`echo bt all`, `echo bt scan 10`, receive
   only), and the Wi-Fi scan still works in the same boot
   (`docs/radio/stage6a-bt-controller-in-kernel.md`; study and plan in
-  `docs/radio/bt-port-study.md`). No `hci_dev` yet; `bt disable` is refused (reboot instead).
+  `docs/radio/bt-port-study.md`). `bt disable` is refused (reboot instead).
   The payload build now also needs `src/idf-apps/bt-hci-ref/build` (from
-  `tools/idf-bt-hci-ref`). Passive scanning only so far: no advertising, no connections.
+  `tools/idf-bt-hci-ref`).
+  Stage 6b passed: the controller is a standard HCI device, `hci0`, on the kernel's Bluetooth
+  core (`CONFIG_BT`, LE only), registered at boot (`docs/radio/stage6b-hci-dev.md`). The image
+  has no BlueZ; `s31bt` (`tools/bt/s31bt.c`, built into the rootfs by `board/radio/post-build.sh`)
+  does `up`, `down`, `info`, `lescan` (passive), `mgmt info/power/watch` and prints no
+  addresses; `s31btstress` is the cycle test. Registering hci0 initialises and enables the
+  controller at every boot and it stays enabled (close only sends HCI Reset), holding 36 KB of
+  the SRAM pool. While hci0 is up the raw `bt` commands of `/proc/s31radio` are refused.
+  Passive scanning only so far: no advertising, no connections, no pairing. Nothing in the
+  driver blocks a transmit request, so do not run `s31bt lescan ... active` or any
+  advertising or connect command without the owner's approval.
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
@@ -79,9 +89,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - Radio stage 4: the first real join of an open network (needs the owner's approval; the
   procedure is in `docs/radio/stage4-prep-connect-path.md`), then stage 5 (WPA2-PSK). Open
   items of stages 2 and 3 in `docs/radio/README.md`.
-- Bluetooth stage 6b: `CONFIG_BT` and an `hci_dev` on top of the stage 6a controller; then
-  task deletion in the kernel OS layer so that the controller can be disabled
-  (`docs/radio/bt-port-study.md`, section 9).
+- Bluetooth stage 6c: task deletion in the kernel OS layer so that closing hci0 can really
+  disable the controller (`docs/radio/bt-port-study.md`, section 9). Then 6d (static data in
+  SRAM) and, with approval, 6e (first transmissions).
 - Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
 
 - A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.
@@ -92,6 +102,11 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   non-XIP defconfig needs an unpublished kernel driver.
 
 ## Open questions
+
+- BLE reception drops by 8 to 37 % when the other CPU does memory-heavy work (a scan through
+  hci0 reports 110 to 125 packets per second, the raw scan with an idle shell 132 to 154).
+  Mechanism not determined; it matters for connections.
+  `docs/debugging/2026-12-12_ble-scan-rate-drops-with-load-on-other-cpu.md`.
 
 - The USB console driver is unreliable under load in both directions: it drops received bytes
   under sustained input, and large output bursts come out with duplicated and merged

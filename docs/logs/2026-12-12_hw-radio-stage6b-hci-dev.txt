@@ -1,0 +1,312 @@
+Radio stage 6b: the Bluetooth LE controller in the kernel payload as a standard HCI device (hci0).
+Waveshare ESP32-S31-Zero, Linux 6.18 fork, branch esp32s31-zero/radio-wip (3c5fe7da4), 2026-12-12.
+Console captures made with scripts/console-run.py; the kernel log was read back with "dmesg | grep"
+(console quiet during the tests, "dmesg -n 1") except in sequence W0. s31bt is tools/bt/s31bt.c.
+Receive only on the Bluetooth side: every LE scan is passive; nothing advertises, connects or pairs.
+"iw dev wlan0 scan" is the usual active Wi-Fi scan; wlan0 never joins a network.
+Redaction: s31bt prints no address, name or advertising data; hardware addresses in kernel log lines
+are replaced by xx:xx:xx:xx:xx:xx; iw output only passes through "grep -c". Removed: empty lines,
+prompts, repeated per-task and per-interrupt "stat:" lines, the Wi-Fi library's start-up chatter.
+The console echoes long commands wrapped, and output can land between the echo and the next line.
+Complete captures: out/bt6b/ (not in git).
+
+====================================================================================================
+Sequence W0 (kernel build #18, CONFIG_ESP32S31_RADIO_BT_HCI_DEFER=y), first run of the new code,
+console on. Wi-Fi first: wlan0 up and one Wi-Fi scan (14 BSS), then "echo bt register >
+/proc/s31radio". Registering makes the Bluetooth core power hci0 on once (init sequence) and off
+again 2 s later. In this build the controller's start-up event still reached the core
+("Unexpected cc 0x0000"); builds #19 and later keep it in the driver.
+====================================================================================================
+iw dev wlan0 scan | grep -c ^BSS
+dmesg -c > /dev/null; echo bt register > /proc/s31radio
+[   33.100123] s31radio: cfg80211: scan 1: done after 2482 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+14
+dmesg -c > /dev/null; echo bt register > /proc/s31radio
+[   33.421195] s31radio: hci: hci0 registered
+[   33.429943] s31radio: bt: s_ticks_per_us (rom) 320, free sram 98832
+[   33.433750] s31radio: BTDM_INIT: I (33365) BTDM_INIT: BTDM version [2857eac]
+[   33.438102] s31radio: BTDM_SLEEP: I (33369) BTDM_SLEEP: Using 136 kHz RC as clock source
+[   33.444061] s31radio: bt esp_intr_alloc source, flags: 0000007f 00000408
+[   33.464041] s31radio: interrupt source 127 -> irq 32 on cpu1 (affinity 0)
+[   33.467745] s31radio: BLE_CTRL_INIT: I (33399) BLE_CTRL_INIT: BLE controller compile version [fa8c337]
+[   33.478799] s31radio: BLE_CTRL_INIT: I (33410) BLE_CTRL_INIT: Bluetooth MAC: xx:xx:xx:xx:xx:xx
+[   33.490796] s31radio: BTDM_INIT: I (33422) BTDM_INIT: BTDM controller init OK
+[   33.493844] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 60261 us, status 1
+[   33.524883] s31radio: stat: sram pool 131072 bytes, used 68352, peak 68352, allocs 349, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   33.602130] s31radio: phy: libbtbb version: c9cd63c, Sep 24 2026, 10:10:11
+[   33.610142] s31radio: bt esp_intr_alloc source, flags: 0000007c 00000408
+[   33.627288] s31radio: interrupt source 124 -> irq 34 on cpu1 (affinity 0)
+[   33.645415] s31radio: task btdm: stack 16384 (asked 4096) prio 23 core 0 -> cpu1
+[   33.651196] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 50093 us, status 2
+[   33.683834] s31radio: stat: sram pool 131072 bytes, used 68448, peak 68608, allocs 355, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   33.721496] s31radio: stat: interrupt 9 source 124 irq 34 on count 0
+[   33.767582] s31radio: bt esp_intr_alloc source, flags: 00000085 00000008
+[   33.786561] s31radio: interrupt source 133 -> irq 36 on cpu1 (affinity 0)
+[   33.791525] Bluetooth: hci0: Unexpected cc 0x0000 with no status
+s31bt info
+hci0: bus virtual, flags 0x0: DOWN
+address: xx:xx:xx:xx:xx:xx (set, not shown)
+features: 00 00 00 00 60 00 00 00 (BR/EDR not supported, LE supported)
+acl mtu 517:10, sco mtu 0:0
+rx bytes 275 events 22 acl 0 errors 0; tx bytes 109 commands 21 acl 0 errors 0
+echo bt stat > /proc/s31radio
+[   41.989133] s31radio: bt: controller status 2, events 23, not events 0
+[   41.991664] s31radio: hci: stat: hci0 registered, closed, opens 1, closes 1 (reset failed 0), credits 5, tx queue 0
+[   41.997578] s31radio: hci: stat: tx commands 21, acl 0, held for credit 0, dropped 0; rx events 22, acl 0, bad 0, no memory 0
+[   42.032722] s31radio: stat: sram pool 131072 bytes, used 68448, peak 68608, allocs 357, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   42.070618] s31radio: stat: interrupt 9 source 124 irq 34 on count 0
+
+====================================================================================================
+Sequence W (kernel build #19, same option), fresh boot, console quiet. Wi-Fi first, then hci0.
+====================================================================================================
+uname -v; dmesg -n 1
+#19 SMP Sat Dec 12 01:53:14 MST 2026
+ip link set wlan0 up; iw dev wlan0 scan | grep -c ^BSS
+14
+echo bt register > /proc/s31radio
+s31bt info
+hci0: bus virtual, flags 0x0: DOWN
+address: xx:xx:xx:xx:xx:xx (set, not shown)
+features: 00 00 00 00 60 00 00 00 (BR/EDR not supported, LE supported)
+acl mtu 517:10, sco mtu 0:0
+rx bytes 269 events 21 acl 0 errors 0; tx bytes 109 commands 21 acl 0 errors 0
+s31bt up; s31bt lescan 10
+hci0 up: ok
+lescan passive extended 10 s: 1170 reports in 1170 events (117 per second), 65 advertisers (15 public, 50 random), rssi -93 to -44 dBm, 0 reports in the second after disable
+iw dev wlan0 scan | grep -c ^BSS
+14
+s31bt lescan 10
+lescan passive extended 10 s: 1235 reports in 1235 events (123 per second), 66 advertisers (16 public, 50 random), rssi -94 to -44 dBm, 0 reports in the second after disable
+s31bt down; ip link set wlan0 down; echo bt stat > /proc/s31radio
+hci0 down: ok
+s31p sh -c "dmesg | grep 'Bluetooth\|hci: \|esp_bt\|sram\|WARN\|BUG\|Oops\|A
+BORT'"
+[    0.375889] Bluetooth: Core ver 2.22
+[    0.376975] Bluetooth: HCI device and connection manager initialized
+[    0.381018] Bluetooth: HCI socket layer initialized
+[    0.385722] Bluetooth: L2CAP socket layer initialized
+[   13.906686] s31radio: stat: sram pool 131072 bytes, used 30240, peak 30288, allocs 36, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   14.020622] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32576, allocs 44, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   18.402002] s31radio: hci: hci0 registered
+[   18.412774] s31radio: bt: s_ticks_per_us (rom) 320, free sram 98832
+[   18.424684] s31radio: BLE_CTRL_INIT: I (18355) BLE_CTRL_INIT: Bluetooth MAC: xx:xx:xx:xx:xx:xx
+[   18.431069] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 17929 us, status 1
+[   18.431287] s31radio: stat: sram pool 131072 bytes, used 68352, peak 68352, allocs 349, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   18.448910] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 17029 us, status 2
+[   18.449189] s31radio: stat: sram pool 131072 bytes, used 68448, peak 68608, allocs 355, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   57.615526] s31radio: hci: stat: hci0 registered, closed, opens 2, closes 2 (reset failed 0), credits 5, tx queue 0
+[   57.615605] s31radio: hci: stat: tx commands 50, acl 0, held for credit 0, dropped 0; rx events 2456, acl 0, bad 0, no memory 0, start-up event swallowed 1
+[   57.615679] s31radio: hci: stat: time in the receive call: 1037061 us in all, 2071 us longest
+[   57.615888] s31radio: stat: sram pool 131072 bytes, used 66448, peak 72304, allocs 5375, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+====================================================================================================
+Sequence F (final image: kernel build #21, hci0 registered at boot), fresh boot. Bluetooth first
+(the core powers hci0 on once at boot), then Wi-Fi, then both scanning at the same time.
+====================================================================================================
+uname -v
+#21 SMP Sat Dec 12 02:07:34 MST 2026
+s31p sh -c "dmesg | grep 'Bluetooth\|hci: \|esp_bt\|sram\|WARN\|BUG\|Oops\|A
+BORT\|Memory:'"
+[    0.123706] Memory: 13712K/16384K available (3981K kernel code, 313K rwdata, 612K rodata, 146K init, 189K bss, 2264K reserved, 0K cma-reserved)
+[    0.421366] Bluetooth: Core ver 2.22
+[    0.423150] Bluetooth: HCI device and connection manager initialized
+[    0.425917] Bluetooth: HCI socket layer initialized
+[    0.431260] Bluetooth: L2CAP socket layer initialized
+[    3.508492] s31radio: hci: hci0 registered
+[    3.516044] s31radio: bt: s_ticks_per_us (rom) 40, free sram 131072
+[    3.553099] s31radio: BLE_CTRL_INIT: I (3478) BLE_CTRL_INIT: Bluetooth MAC: xx:xx:xx:xx:xx:xx
+[    3.567896] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 47974 us, status 1
+[    3.572724] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    3.964738] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 371994 us, status 2
+[    3.993940] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 239, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+s31bt info
+hci0: bus virtual, flags 0x0: DOWN
+address: xx:xx:xx:xx:xx:xx (set, not shown)
+features: 00 00 00 00 60 00 00 00 (BR/EDR not supported, LE supported)
+acl mtu 517:10, sco mtu 0:0
+rx bytes 269 events 21 acl 0 errors 0; tx bytes 109 commands 21 acl 0 errors 0
+s31bt mgmt info
+mgmt version 1.23
+index list: 1 controller: hci0
+[   23.481977] Bluetooth: MGMT ver 1.23
+hci0: address xx:xx:xx:xx:xx:xx (set), version 0x0e, manufacturer 0x02e5, class 000000, name empty
+supported settings 0x0041be1b: powered connectable discoverable bondable le advertising secure-conn debug-keys privacy static-addr phy-configuration ll-privacy
+current settings 0x00400200: le ll-privacy
+dmesg -n 1; dmesg -c > /dev/null; echo bt stat > /proc/s31radio; sleep 5; ec
+ho bt stat > /proc/s31radio; dmesg | grep 'source 124\|hci0'
+[   25.206264] s31radio: hci: stat: hci0 registered, closed, opens 1, closes 1 (reset failed 0), credits 5, tx queue 0
+[   25.208722] s31radio: stat: interrupt 9 source 124 irq 30 on count 0
+[   30.272711] s31radio: hci: stat: hci0 registered, closed, opens 1, closes 1 (reset failed 0), credits 5, tx queue 0
+[   30.273559] s31radio: stat: interrupt 9 source 124 irq 30 on count 0
+s31bt up; s31bt info
+hci0 up: ok
+hci0: bus virtual, flags 0x5: UP RUNNING
+address: xx:xx:xx:xx:xx:xx (set, not shown)
+features: 00 00 00 00 60 00 00 00 (BR/EDR not supported, LE supported)
+acl mtu 517:10, sco mtu 0:0
+rx bytes 545 events 43 acl 0 errors 0; tx bytes 223 commands 43 acl 0 errors 0
+version: hci 0x0e rev 0x0000, lmp 0x0e subversion 0x0000, manufacturer 0x02e5
+read bd_addr: not zero, equal to the address the kernel holds, universal address
+le buffers: 10 packets of 517 bytes
+le features: ff 7f ff 0f 90 19 00 00
+le states: ff ff ff ff ff 03 00 00
+commands:
+  20 00 00 00 00 40 00 00 00 00 e0 00 00 00 28 22
+  00 00 00 00 00 00 00 00 00 f7 ff ff 7f 00 00 00
+  00 f0 f9 ff ff ff ff 07 e0 03 00 04 fa 00 e4 03
+  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+s31bt lescan 10
+lescan passive extended 10 s: 1141 reports in 1141 events (114 per second), 63 advertisers (15 public, 48 random), rssi -95 to -45 dBm, 0 reports in the second after disable
+s31bt mgmt watch 10
+mgmt watch 10 s: 396 Device Found events, 55 advertisers (13 public, 42 random), rssi -93 to -45 dBm, 0 other events
+s31bt mgmt power off; s31bt mgmt power on; s31bt lescan 5; s31bt mgmt info |
+ tail -1
+mgmt set powered off: ok
+current settings 0x00400200: le ll-privacy
+mgmt set powered on: ok
+current settings 0x00400201: powered le ll-privacy
+lescan passive extended 5 s: 576 reports in 576 events (115 per second), 58 advertisers (15 public, 43 random), rssi -92 to -45 dBm, 0 reports in the second after disable
+current settings 0x00400201: powered le ll-privacy
+ip link set wlan0 up; iw dev wlan0 scan | grep -c ^BSS
+12
+s31bt lescan 10
+lescan passive extended 10 s: 1225 reports in 1225 events (122 per second), 66 advertisers (15 public, 51 random), rssi -121 to -44 dBm, 0 reports in the second after disable
+iw dev wlan0 scan | grep -c ^BSS
+15
+cat > /tmp/ovl.sh
+s31bt lescan 12 > /tmp/o1 &
+sleep 2; for i in 1 2 3; do echo "wifi scan $i during the BLE scan: $(iw dev wlan0 scan | grep -c ^BSS) bss"; done
+wait; echo "overlapped: $(cat /tmp/o1)"
+echo "alone: $(s31bt lescan 12)"
+for i in 1 2 3; do echo "wifi scan $i alone: $(iw dev wlan0 scan | grep -c ^BSS) bss"; done
+sh /tmp/ovl.sh
+wifi scan 1 during the BLE scan: 15 bss
+wifi scan 2 during the BLE scan: 16 bss
+wifi scan 3 during the BLE scan: 17 bss
+overlapped: lescan passive extended 12 s: 859 reports in 859 events (72 per second), 62 advertisers (15 public, 47 random), rssi -92 to -44 dBm, 0 reports in the second after disable
+alone: lescan passive extended 12 s: 1393 reports in 1393 events (116 per second), 64 advertisers (15 public, 49 random), rssi -95 to -44 dBm, 0 reports in the second after disable
+wifi scan 1 alone: 16 bss
+wifi scan 2 alone: 16 bss
+wifi scan 3 alone: 16 bss
+s31bt down; ip link set wlan0 down; s31p sh -c "dmesg | grep 'Bluetooth\|WAR
+N\|BUG\|Oops\|ABORT\|assert\|cfg80211: scan.*done' | cut -c1-80"
+hci0 down: ok
+[   73.884023] s31radio: cfg80211: scan 1: done after 2471 ms (active, channels
+[   91.849759] s31radio: cfg80211: scan 2: done after 2475 ms (active, channels
+[  112.113952] s31radio: cfg80211: scan 3: done after 4949 ms (active, channels
+[  117.325364] s31radio: cfg80211: scan 4: done after 4557 ms (active, channels
+[  120.184798] s31radio: cfg80211: scan 5: done after 2470 ms (active, channels
+[  136.369005] s31radio: cfg80211: scan 6: done after 2470 ms (active, channels
+[  139.209131] s31radio: cfg80211: scan 7: done after 2474 ms (active, channels
+[  142.069071] s31radio: cfg80211: scan 8: done after 2474 ms (active, channels
+
+====================================================================================================
+Sequence F continued, same boot: s31btstress 20 20 3 (20 up/down cycles, 20 passive scans of 3 s,
+memory snapshots), then a Wi-Fi scan, then the error count of the kernel log since the stress run
+(the stress script itself keeps any WARN, BUG, Oops, ABORT or assert line; there is none).
+====================================================================================================
+s31btstress 20 20 3
+hci0 up: ok
+hci0 down: ok
+== snapshot: before (one up, scan, down done)
+[  196.646539] s31radio: bt: controller status 2, events 5971, not events 0
+[  196.648322] s31radio: hci: stat: hci0 registered, closed, opens 4, closes 4 (reset failed 0), credits 5, tx queue 0
+[  196.648583] s31radio: hci: stat: tx commands 124, acl 0, held for credit 0, dropped 0; rx events 5966, acl 0, bad 0, no memory 0, fifo full 0, discarded after close 0, start-up event swallowed 1
+[  196.648760] s31radio: hci: stat: time in the receive call: 1251583 us in all, 1820 us longest
+[  196.649121] s31radio: stat: sram pool 131072 bytes, used 66448, peak 75280, allocs 13121, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+Mem:          14144        3332        9784          12        1028        9588
+MemFree:            9832 kB MemAvailable:       9636 kB Slab:               1576 kB SUnreclaim:         1576 kB KernelStack:         392 kB
+up/down cycles: 20 of 20 ok
+== snapshot: after 20 up/down cycles
+[  201.888019] s31radio: bt: controller status 2, events 6431, not events 0
+[  201.888634] s31radio: hci: stat: hci0 registered, closed, opens 24, closes 24 (reset failed 0), credits 5, tx queue 0
+[  201.888775] s31radio: hci: stat: tx commands 564, acl 0, held for credit 0, dropped 0; rx events 6406, acl 0, bad 0, no memory 0, fifo full 0, discarded after close 0, start-up event swallowed 1
+[  201.888924] s31radio: hci: stat: time in the receive call: 1315722 us in all, 1820 us longest
+[  201.889291] s31radio: stat: sram pool 131072 bytes, used 66448, peak 75280, allocs 13121, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+Mem:          14144        3268        9844          12        1032        9648
+MemFree:            9844 kB MemAvailable:       9648 kB Slab:               1580 kB SUnreclaim:         1580 kB KernelStack:         392 kB
+hci0 up: ok
+scan 1: lescan passive extended 3 s: 351 reports in 351 events (117 per second), 56 advertisers (14 public, 42 random), rssi -94 to -45 dBm, 0 reports in the second after disable
+scan 2: lescan passive extended 3 s: 398 reports in 398 events (133 per second), 54 advertisers (14 public, 40 random), rssi -94 to -46 dBm, 0 reports in the second after disable
+scan 3: lescan passive extended 3 s: 360 reports in 360 events (120 per second), 52 advertisers (14 public, 38 random), rssi -94 to -44 dBm, 0 reports in the second after disable
+scan 4: lescan passive extended 3 s: 337 reports in 337 events (112 per second), 49 advertisers (15 public, 34 random), rssi -93 to -45 dBm, 0 reports in the second after disable
+scan 5: lescan passive extended 3 s: 340 reports in 340 events (113 per second), 53 advertisers (13 public, 40 random), rssi -92 to -44 dBm, 0 reports in the second after disable
+scan 6: lescan passive extended 3 s: 348 reports in 348 events (116 per second), 56 advertisers (15 public, 41 random), rssi -92 to -44 dBm, 0 reports in the second after disable
+scan 7: lescan passive extended 3 s: 351 reports in 351 events (117 per second), 54 advertisers (14 public, 40 random), rssi -92 to -45 dBm, 0 reports in the second after disable
+scan 8: lescan passive extended 3 s: 357 reports in 357 events (119 per second), 54 advertisers (14 public, 40 random), rssi -92 to -46 dBm, 0 reports in the second after disable
+scan 9: lescan passive extended 3 s: 348 reports in 348 events (116 per second), 53 advertisers (12 public, 41 random), rssi -91 to -44 dBm, 0 reports in the second after disable
+scan 10: lescan passive extended 3 s: 347 reports in 347 events (116 per second), 50 advertisers (15 public, 35 random), rssi -92 to -44 dBm, 0 reports in the second after disable
+scan 11: lescan passive extended 3 s: 349 reports in 349 events (116 per second), 50 advertisers (13 public, 37 random), rssi -93 to -44 dBm, 0 reports in the second after disable
+scan 12: lescan passive extended 3 s: 346 reports in 346 events (115 per second), 64 advertisers (15 public, 49 random), rssi -92 to -44 dBm, 0 reports in the second after disable
+scan 13: lescan passive extended 3 s: 349 reports in 349 events (116 per second), 52 advertisers (14 public, 38 random), rssi -92 to -44 dBm, 0 reports in the second after disable
+scan 14: lescan passive extended 3 s: 342 reports in 342 events (114 per second), 49 advertisers (15 public, 34 random), rssi -93 to -44 dBm, 0 reports in the second after disable
+scan 15: lescan passive extended 3 s: 340 reports in 340 events (113 per second), 46 advertisers (12 public, 34 random), rssi -92 to -45 dBm, 0 reports in the second after disable
+scan 16: lescan passive extended 3 s: 406 reports in 406 events (135 per second), 53 advertisers (14 public, 39 random), rssi -93 to -46 dBm, 0 reports in the second after disable
+scan 17: lescan passive extended 3 s: 350 reports in 350 events (117 per second), 58 advertisers (15 public, 43 random), rssi -92 to -45 dBm, 0 reports in the second after disable
+scan 18: lescan passive extended 3 s: 350 reports in 350 events (117 per second), 51 advertisers (15 public, 36 random), rssi -94 to -46 dBm, 0 reports in the second after disable
+scan 19: lescan passive extended 3 s: 340 reports in 340 events (113 per second), 52 advertisers (14 public, 38 random), rssi -93 to -45 dBm, 0 reports in the second after disable
+scan 20: lescan passive extended 3 s: 347 reports in 347 events (116 per second), 56 advertisers (14 public, 42 random), rssi -93 to -46 dBm, 0 reports in the second after disable
+== snapshot: after 20 scans, hci0 still up
+[  288.480096] s31radio: bt: controller status 2, events 13599, not events 0
+[  288.480571] s31radio: hci: stat: hci0 registered, open, opens 25, closes 24 (reset failed 0), credits 5, tx queue 0
+[  288.480683] s31radio: hci: stat: tx commands 666, acl 0, held for credit 0, dropped 0; rx events 13574, acl 0, bad 0, no memory 0, fifo full 0, discarded after close 0, start-up event swallowed 1
+[  288.480795] s31radio: hci: stat: time in the receive call: 2800058 us in all, 1882 us longest
+[  288.481073] s31radio: stat: sram pool 131072 bytes, used 66448, peak 75280, allocs 27979, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+Mem:          14144        3340        9768          16        1036        9572
+MemFree:            9768 kB MemAvailable:       9572 kB Slab:               1580 kB SUnreclaim:         1580 kB KernelStack:         392 kB
+rx bytes 682628 events 13574 acl 0 errors 0; tx bytes 4044 commands 666 acl 0 errors 0
+hci0 down: ok
+== snapshot: end, hci0 down
+[  289.125783] s31radio: bt: controller status 2, events 13606, not events 0
+[  289.126141] s31radio: hci: stat: hci0 registered, closed, opens 25, closes 25 (reset failed 0), credits 5, tx queue 0
+[  289.126243] s31radio: hci: stat: tx commands 672, acl 0, held for credit 0, dropped 0; rx events 13580, acl 0, bad 0, no memory 0, fifo full 0, discarded after close 0, start-up event swallowed 1
+[  289.126357] s31radio: hci: stat: time in the receive call: 2801712 us in all, 1882 us longest
+[  289.126636] s31radio: stat: sram pool 131072 bytes, used 66448, peak 75280, allocs 27979, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+Mem:          14144        3392        9716          16        1036        9520
+MemFree:            9716 kB MemAvailable:       9520 kB Slab:               1584 kB SUnreclaim:         1584 kB KernelStack:         392 kB
+== snapshot: end, 15 s later
+[  304.603947] s31radio: bt: controller status 2, events 13606, not events 0
+[  304.604454] s31radio: hci: stat: hci0 registered, closed, opens 25, closes 25 (reset failed 0), credits 5, tx queue 0
+[  304.604553] s31radio: hci: stat: tx commands 672, acl 0, held for credit 0, dropped 0; rx events 13580, acl 0, bad 0, no memory 0, fifo full 0, discarded after close 0, start-up event swallowed 1
+[  304.604661] s31radio: hci: stat: time in the receive call: 2801712 us in all, 1882 us longest
+[  304.604933] s31radio: stat: sram pool 131072 bytes, used 66448, peak 75280, allocs 27979, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+Mem:          14144        3348        9756          20        1040        9560
+MemFree:            9756 kB MemAvailable:       9560 kB Slab:               1580 kB SUnreclaim:         1580 kB KernelStack:         392 kB
+s31btstress: finished, 101 lines
+ip link set wlan0 up; iw dev wlan0 scan | grep -c ^BSS; ip link set wlan0 do
+wn
+13
+s31bt info | sed -n '1p;5p'; dmesg | grep -c -i 'WARN\|BUG\|Oops\|ABORT\|ass
+ert\|Bluetooth: hci0'
+hci0: bus virtual, flags 0x0: DOWN
+rx bytes 682767 events 13580 acl 0 errors 0; tx bytes 4068 commands 672 acl 0 errors 0
+0
+
+====================================================================================================
+Final state after a reset: nothing touched since boot. The one line that matches the error
+pattern is a statistics line containing "aborted 0".
+====================================================================================================
+uname -v; dmesg -n 1
+#21 SMP Sat Dec 12 02:07:34 MST 2026
+s31bt info | head -1; ip link show wlan0 | head -1 | cut -c1-60
+hci0: bus virtual, flags 0x0: DOWN
+3: wlan0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DO
+echo bt stat > /proc/s31radio; sleep 5; echo wifi stat > /proc/s31radio; dme
+sg | grep 'hci0\|source 12\|sram pool\|controller status' | cut -c1-150; dmesg |
+ grep -c -i 'WARN\|BUG\|Oops\|ABORT'
+[    3.580094] s31radio: hci: hci0 registered
+[    3.644986] s31radio: stat: sram pool 131072 bytes, used 36192, peak 36192, allocs 236, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[    4.092117] s31radio: stat: interrupt 9 source 124 irq 30 on count 0
+[   17.590260] s31radio: bt: controller status 2, events 23, not events 0
+[   17.591629] s31radio: hci: stat: hci0 registered, closed, opens 1, closes 1 (reset failed 0), credits 5, tx queue 0
+[   17.592190] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 240, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   17.592433] s31radio: stat: interrupt 9 source 124 irq 30 on count 0
+[   22.664758] s31radio: stat: sram pool 131072 bytes, used 36288, peak 38112, allocs 240, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   22.665006] s31radio: stat: interrupt 9 source 124 irq 30 on count 0
+1
+dmesg | grep -i 'WARN\|BUG\|Oops\|ABORT' | cut -c1-200
+[   22.665622] s31radio: cfg80211: stat: wlan0 down, opens 0 stops 0, scans 0 (ok 0, aborted 0, not started 0), scan pending 0
+uname -v; s31bt info | head -1; ip link show wlan0 | head -1 | cut -c1-70
+#21 SMP Sat Dec 12 02:07:34 MST 2026
+hci0: bus virtual, flags 0x0: DOWN
+3: wlan0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN qlen 10

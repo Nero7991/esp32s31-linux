@@ -63,6 +63,16 @@ question. Until it is settled, publish source and fetch scripts only.
    anything that transmits. One library self-check is replaced
    (`docs/debugging/2026-12-12_bt-broker-selfcheck-internal-ram.md`); whether the controller's
    static data must live in internal SRAM is open.
+   **6b done 2026-12-12: the controller is `hci0` on the kernel's Bluetooth core (LE only,
+   +356 KB of xipImage). Up, down, version and address through the stack, passive LE scans
+   through a raw HCI socket (110 to 125 reports per second, 58 to 66 advertisers in 10 s, RSSI
+   -95 to -44 dBm) and through the kernel's own passive scan, 20 up/down cycles and 20 scans
+   without a leak, Wi-Fi scan in the same boot in both orders, and a BLE scan overlapping
+   Wi-Fi scans (both complete, each slower); see `stage6b-hci-dev.md`.** Not done: BlueZ in
+   the image (our own tool `s31bt` instead), a close that disables the controller (it is
+   enabled from boot and stays so), anything that transmits. Open: reception drops when the
+   other CPU works on memory
+   (`docs/debugging/2026-12-12_ble-scan-rate-drops-with-load-on-other-cpu.md`).
 
 Details, risks and size estimates per stage are in section 5 of the study.
 
@@ -101,6 +111,27 @@ reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to 
 of the differences matter is not determined.
 
 Still to record for stage 0: PHY/analog (regi2c) state if a later stage needs it.
+
+## Working with the stage 6b code (Bluetooth HCI device)
+
+- Kernel: `drivers/platform/espressif/esp32s31-radio-hci.c`; `CONFIG_BT` and friends are in
+  `tools/radio-payload/kernel.config`. hci0 is registered at boot, which makes the Bluetooth
+  core power it on once: the controller is initialised and enabled about 3.5 s after power-up
+  and stays enabled. Closing hci0 sends an HCI Reset (standby, no scan).
+  `CONFIG_ESP32S31_RADIO_BT_HCI_DEFER=y` registers it on `echo bt register > /proc/s31radio`
+  instead; that is the only way to have Wi-Fi initialised before Bluetooth.
+- Rootfs: `s31bt` (source `tools/bt/s31bt.c`, compiled by `board/radio/post-build.sh`):
+  `s31bt up`, `down`, `info`, `cmd OGF OCF [bytes]`, `lescan [seconds] [active] [dup]`,
+  `mgmt info`, `mgmt power on|off`, `mgmt watch seconds`. Scans are passive unless `active` is
+  given; `active` transmits scan requests and needs the owner's approval. It prints counts
+  and RSSI, never addresses or names. `s31btstress [cycles] [scans] [seconds]` is the cycle
+  and leak test.
+- `echo bt stat > /proc/s31radio` also prints the hci0 counters (`hci: stat:` lines: opens,
+  closes, command credit, held and dropped commands, receive FIFO, time spent in the receive
+  call). The other raw `bt` commands are refused while hci0 is up.
+- Comparing scan rates: alternate the variants in one script and keep the shell idle; any
+  memory-heavy work on CPU 0 lowers the count. MemFree lags several seconds behind after a
+  burst of socket use.
 
 ## Working with the stage 6a code (Bluetooth)
 

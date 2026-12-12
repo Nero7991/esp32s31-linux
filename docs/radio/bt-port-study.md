@@ -272,7 +272,7 @@ all answer within 1.5 to 5 ms; advertising reports arrive one per event.
 | `hci_recv_frame(hdev, skb)` | `s31k_bt_rx(pkt, len)` from the controller task | `bt_skb_alloc(len - 1, GFP_KERNEL)`, `hci_skb_pkt_type(skb) = pkt[0]`, `skb_put_data(skb, pkt + 1, len - 1)`. The call sleeps at most on allocation; the controller task is a kernel thread, so that is allowed |
 | `hdev->setup` | optional | read the public address; nothing vendor-specific is needed to start |
 | `hdev->set_bdaddr` | not available | the address comes from eFuse (base + 1) in `ble.c` |
-| address, features | Read BD_ADDR, Read Local Supported Features, LE features | the controller is LE-only in this build: the kernel treats a controller whose features say "BR/EDR not supported" as LE-only without a quirk. To be confirmed on the board |
+| address, features | Read BD_ADDR, Read Local Supported Features, LE features | the controller is LE-only in this build: the kernel treats a controller whose features say "BR/EDR not supported" as LE-only without a quirk. Confirmed on the board in stage 6b |
 
 Kernel configuration it needs: `CONFIG_BT`, `CONFIG_BT_LE`, and what they select
 (`CRYPTO_AES`, `CRYPTO_CMAC`, `CRYPTO_ECB`, `CRYPTO_ECDH`, `CRYPTO_SHA256`); no `BT_BREDR`,
@@ -359,7 +359,7 @@ instant, throughput on either side, anything while connected.
 | Step | Content | Exit test | Main risk |
 |---|---|---|---|
 | 6a (done) | Controller in the payload, init and enable from `/proc/s31radio`, raw HCI, passive scan, Wi-Fi unaffected | `bt all`, `bt scan`, `iw scan` in one boot | done; see record |
-| 6b | Kernel `CONFIG_BT`, `hci_dev` as in 6.2, send through a radio thread | `hciconfig`/`btmgmt info` show the controller, `btmon` shows the init sequence, `btmgmt find -l` passive | kernel size; an assertion on a missing buffer |
+| 6b (done) | Kernel `CONFIG_BT`, `hci_dev` as in 6.2, send through a radio thread | done with our own tool instead of BlueZ: `s31bt info`, `mgmt info`, `lescan`, `mgmt watch`; see `stage6b-hci-dev.md` | done: +356 KB of xipImage; no assertion seen. New: reception drops with memory traffic on the other CPU |
 | 6c | OS layer: task deletion, interrupt slot reuse; `hdev->close` really disables | 20 open/close cycles, SRAM use returns to the same value | touching wait primitives that Wi-Fi uses |
 | 6d | Static data in SRAM (section 4), or evidence that it is not needed | no difference in behaviour; a write watch on the aliased ranges stays silent | XIP linker script |
 | 6e | First transmissions, when allowed: active scan, advertising, one connection to a test peer | scan responses seen, connection holds 10 minutes, no supervision timeout | timing under `PREEMPT_NONE` (item 4); may need `CONFIG_PREEMPT`, hrtimers, the task at real-time priority |
