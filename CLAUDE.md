@@ -71,7 +71,12 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   of 44 pass). Nothing beyond the search has run against an access point
   (`docs/radio/stage5-prep-wpa2.md`, which has the join procedure for an open and for a
   WPA2-PSK network). A passphrase must never appear in a log, a command line or a file: use
-  `s31psk`, and the `secret:` step of `scripts/console-run.py`. The board runs kernel build #24.
+  `s31psk`, and the `secret:` step of `scripts/console-run.py`.
+  **First real join passed (2026-12-12, kernel build #26):** WPA2-PSK/CCMP network, 4-way
+  handshake, DHCP lease, 5 of 5 pings to the gateway (23 to 35 ms), run by the owner with
+  `scripts/join-test.sh <port> <network name>` (`docs/logs/2026-12-12_hw-radio-first-wpa2-join.txt`).
+  One join, one access point; open networks, PMF, WPA3 mixed, rekey, throughput and long
+  runs are untested.
   **Bluetooth (2026-12-12):** BLE stage 0 passed under ESP-IDF (`docs/radio/stage0-ble.md`,
   app `tools/idf-ble-ref`). Stage 6a passed: ESP-IDF's BLE controller runs inside the kernel
   next to Wi-Fi, raw HCI from `/proc/s31radio` (`echo bt all`, `echo bt scan 10`, receive
@@ -95,9 +100,10 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Next steps
 
-- Radio stages 4 and 5: the first real join, open network first, then WPA2-PSK (needs the
-  owner's approval and the owner's own access point; the procedure is in
-  `docs/radio/stage5-prep-wpa2.md`). Open items of stages 2 and 3 in `docs/radio/README.md`.
+- Radio: repeat joins, throughput (iperf), long-run stability, reconnect after loss, an open
+  network, PMF and WPA3-mixed networks; `iw dev wlan0 link` station info (get_station is
+  not implemented, prints -95). Joining real networks still needs the owner's approval.
+  Open items of stages 2 and 3 in `docs/radio/README.md`.
 - Bluetooth stage 6c: task deletion in the kernel OS layer so that closing hci0 can really
   disable the controller (`docs/radio/bt-port-study.md`, section 9). Then 6d (static data in
   SRAM) and, with approval, 6e (first transmissions).

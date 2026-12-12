@@ -705,3 +705,42 @@ at `0x300000`, xipImage at `0x500000` (5478156 bytes, sha256 `44bce268be84321b..
 console, `wlan0` down, `hci0` DOWN, the Wi-Fi library not initialised in this boot, joining
 locked, no key set, no address on `wlan0`. The Bluetooth controller is enabled and in standby,
 as at every boot since stage 6b.
+
+## RESULT 2026-12-12: first real join passed (appended; the "untested" lists above predate it)
+
+Run by the owner with `scripts/join-test.sh <port> <network name>` on kernel build #26, one
+WPA2-PSK network (CCMP pairwise and group, no PMF, 802.11ax access point, channel 6, -30 dBm).
+Redacted capture: `docs/logs/2026-12-12_hw-radio-first-wpa2-join.txt`.
+
+```
+s31radio: glue: wpa_sta_connect: 0 (0x0), profile auth mode 5
+s31radio: wifi: state: init -> auth (0xb0)
+s31radio: wifi: state: auth -> assoc (0x0)
+s31radio: wifi: state: assoc -> run (0x10)
+s31radio: wifi: security: WPA2-PSK, phy: ax, rssi: -30, cipher(pairwise:CCMP, group:CCMP), pmf:0
+s31radio: cfg80211: connected after 2969 ms: channel 6, association id 41, 1 frames heard, bss from the search, security WPA, port authorized
+s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+udhcpc: lease of a.b.c.d obtained from a.b.c.d, lease time 86400
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 23.469/28.235/34.528 ms
+s31radio: cfg80211: stat: tx queued 10, sent 10, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+s31radio: cfg80211: stat: rx frames 92 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+```
+
+Now exercised once: the library calling `wpa_sta_connect`, PMK derivation from the profile,
+EAPOL in both directions, key install, the connected event after the handshake,
+`cfg80211_port_authorized`, the real receive callback, transmit, broadcast reception (DHCP),
+and a local disconnect (carrier went to 0). The board had been up for about 2.9 hours and had
+run 48 scans and BLE scans before the join.
+
+Seen in this run and not yet looked at:
+- `iw dev wlan0 link` prints `command failed: Not supported (-95)` after the "Connected to"
+  line: `get_station` is not implemented.
+- The script's `tail -n 1 /tmp/ev.txt` showed a regulatory domain line, not the
+  "disconnected" line, so the disconnect event text was not captured (carrier 0 was).
+- `iw event` printed `unknown event 125 (port_authorized)`: the `iw` in the image is older
+  than that event.
+
+Still untested: an open network, a wrong passphrase, PMF, WPA2/WPA3 mixed, TKIP, group
+rekey against a real access point, a second join in the same boot, loss of the access point
+and reconnect, throughput, runs longer than a minute, Wi-Fi traffic together with BLE scans.

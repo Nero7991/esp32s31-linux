@@ -1,0 +1,184 @@
+First real join: WPA2-PSK network, DHCP, ping, disconnect. scripts/join-test.sh, kernel build #26.
+Redacted: network name as <name>, hardware addresses as xx, IP addresses as a.b.c.d.
+
+
+[host    0.00s] port opened
+
+[host    0.00s] sent 'uname -v'
+uname -v
+#26 SMP Sat Dec 12 04:10:02 MST 2026
+~ # 
+[host    1.61s] sent 'dmesg -n 1'
+dmesg -n 1
+~ # 
+[host    3.21s] sent 'ip link set wlan0 up'
+ip link set wlan0 up
+~ # 
+[host    7.83s] sent 'echo "cfg verbose 1" > /proc/s31radio'
+echo "cfg verbose 1" > /proc/s31radio
+~ # 
+[host    9.38s] sent 'echo "cfg join 1" > /proc/s31radio'
+echo "cfg join 1" > /proc/s31radio
+~ # 
+[host   10.94s] sent 'iw event -t > /tmp/ev.txt 2>&1 &'
+iw event -t > /tmp/ev.txt 2>&1 &
+~ # 
+[host   12.50s] sent 'iw dev wlan0 scan | grep -c "SSID: <name>"'
+iw dev wlan0 scan | grep -c "SSID: <name>"
+1
+~ # 
+[host   19.07s] sent 'dmesg -c > /dev/null'
+dmesg -c > /dev/null
+~ # 
+[host   20.73s] sent 's31psk'
+s31psk
+WPA2 passphrase (not shown): 
+[host   30.09s] sent a secret line (not logged)
+
+key set for the next connect
+~ # 
+[host   31.65s] sent 'iw dev wlan0 connect "<name>"'
+iw dev wlan0 connect "<name>"
+~ # 
+[host   43.44s] sent 's31p cat /tmp/ev.txt'
+s31p cat /tmp/ev.txt
+10452.298351: wlan0 (phy #0): scan started
+10454.778201: wlan0 (phy #0): scan finished: 2412 2417 2422 2427 2432 2437 2442 2447 2452 2457 2462, ""
+10474.463915: wlan0 (phy #0): connected to xx:xx:xx:xx:xx:xx
+10474.471363: wlan0 (phy #0): unknown event 125 (port_authorized)
+~ # 
+[host   45.44s] sent 's31p iw dev wlan0 link | grep -v SSID'
+s31p iw dev wlan0 link | grep -v SSID
+Connected to xx:xx:xx:xx:xx:xx (on wlan0)
+command failed: Not supported (-95)
+	freq: 2437.0
+~ # 
+[host   47.60s] sent 'cat /sys/class/net/wlan0/carrier'
+cat /sys/class/net/wlan0/carrier
+1
+~ # 
+[host   49.21s] sent 'udhcpc -i wlan0 -n -q -t 5'
+udhcpc -i wlan0 -n -q -t 5
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for a.b.c.d, server a.b.c.d
+udhcpc: lease of a.b.c.d obtained from a.b.c.d, lease time 86400
+deleting routers
+adding dns a.b.c.d
+~ # 
+[host   63.26s] sent 'ip addr show wlan0 | grep inet'
+ip addr show wlan0 | grep inet
+    inet a.b.c.d/24 brd a.b.c.d scope global wlan0
+~ # 
+[host   64.96s] sent 'ip route'
+ip route
+default via a.b.c.d dev wlan0 
+a.b.c.d/24 dev wlan0 scope link  src a.b.c.d 
+~ # 
+[host   66.57s] sent "ping -c 5 $(ip route | awk '/default/{print $3}')"
+ping -c 5 $(ip route | awk '/default/{print $3}')
+PING a.b.c.d (a.b.c.d): 56 data bytes
+64 bytes from a.b.c.d: seq=0 ttl=64 time=34.528 ms
+64 bytes from a.b.c.d: seq=1 ttl=64 time=26.073 ms
+64 bytes from a.b.c.d: seq=2 ttl=64 time=31.765 ms
+64 bytes from a.b.c.d: seq=3 ttl=64 time=23.469 ms
+64 bytes from a.b.c.d: seq=4 ttl=64 time=25.341 ms
+
+--- a.b.c.d ping statistics ---
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 23.469/28.235/34.528 ms
+~ # 
+[host   80.42s] sent 'echo "wifi stat" > /proc/s31radio'
+echo "wifi stat" > /proc/s31radio
+~ # 
+[host   81.97s] sent 'dmesg | grep s31radio > /tmp/all.txt'
+dmesg | grep s31radio > /tmp/all.txt
+~ # 
+[host   83.63s] sent 's31p cat /tmp/all.txt'
+s31p cat /tmp/all.txt
+[10469.834044] s31radio: cfg80211: key for the next connect: set (passphrase)
+[10471.581708] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (passphrase), join allowed
+[10471.582324] s31radio: cfg80211: connect: started, ssid_len 4, bssid any, channel hint 0, security WPA2-PSK, join allowed
+[10474.472160] s31radio: wifi: I (10474395) wifi:
+[10474.472466] s31radio: wifi: new:<6,0>, old:<1,0>, ap:<255,255>, sta:<6,0>, prof:1, snd_ch_cfg:0x0
+[10474.473113] s31radio: event WIFI_EVENT id 43, 16 bytes, first word 00000000
+[10474.473981] s31radio: wifi: I (10474397) wifi:
+[10474.474167] s31radio: wifi: state: init -> auth (0xb0)
+[10474.475116] s31radio: glue: wpa_sta_connect: 0 (0x0), profile auth mode 5
+[10474.478714] s31radio: wifi: I (10474402) wifi:
+[10474.478981] s31radio: wifi: state: auth -> assoc (0x0)
+[10474.486789] s31radio: wifi: I (10474410) wifi:
+[10474.487060] s31radio: wifi: state: assoc -> run (0x10)
+[10474.487542] s31radio: wifi: I (10474410) wifi:
+[10474.487691] s31radio: wifi: ifidx:0, rssi:-30, nf:-87, phytype(0x3, CBW20-SGI), phymode(0x7, 11ax), max_rate:172, he:1, vht:0, ht:1
+[10474.517174] s31radio: wifi: I (10474440) wifi:
+[10474.517476] s31radio: wifi: connected with <name>, aid = 41, channel 6, BW20, bssid = xx:xx:xx:xx:xx:xx
+[10474.517620] s31radio: wifi: I (10474441) wifi:
+[10474.517730] s31radio: wifi: security: WPA2-PSK, phy: ax, rssi: -30, cipher(pairwise:CCMP, group:CCMP), pmf:0
+[10474.518375] s31radio: wifi: I (10474441) wifi:
+[10474.518536] s31radio: wifi: pm start, type: 0, twt_start:0
+[10474.518660] s31radio: wifi: I (10474442) wifi:
+[10474.518774] s31radio: wifi: pm start, type:0, aid:0x29, trans-BSSID:xx:xx:xx:xx:xx:xx, BSSID[5]:0xxx, mbssid(max-indicator:0, index:0), he:1
+[10474.518933] s31radio: wifi: I (10474442) wifi:
+[10474.519040] s31radio: wifi: dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+[10474.519285] s31radio: wifi: I (10474442) wifi:
+[10474.519398] s31radio: wifi: set rx beacon pti, rx_bcn_pti: 10, bcn_timeout: 25000, mt_pti: 10, mt_time: 10000
+[10474.520080] s31radio: event WIFI_EVENT id 4, 48 bytes, first word 00000000
+[10474.521110] s31radio: wifi: I (10474443) wifi:
+[10474.521309] s31radio: wifi: [ADDBA]TX addba request, tid:0, dialogtoken:1, bufsize:32, A-MSDU:0(not supported), policy:1(IMR), ssn:0(0x0)
+[10474.522107] s31radio: wifi: I (10474445) wifi:
+[10474.522313] s31radio: wifi: [ADDBA]TX addba request, tid:7, dialogtoken:2, bufsize:32, A-MSDU:0(not supported), policy:1(IMR), ssn:0(0x20)
+[10474.522900] s31radio: wifi: I (10474446) wifi:
+[10474.523090] s31radio: wifi: [ADDBA]TX addba request, tid:5, dialogtoken:3, bufsize:32, A-MSDU:0(not supported), policy:1(IMR), ssn:0(0x0)
+[10474.526753] s31radio: wifi: I (10474450) wifi:
+[10474.527402] s31radio: wifi: [ADDBA]RX addba response, status:0, tid:0/tb:1(0xa1), bufsize:32, batimeout:0, txa_wnd:32
+[10474.528515] s31radio: wifi: I (10474451) wifi:
+[10474.529327] s31radio: wifi: [ADDBA]RX addba response, status:0, tid:7/tb:1(0xa1), bufsize:32, batimeout:0, txa_wnd:32
+[10474.529774] s31radio: wifi: I (10474453) wifi:
+[10474.529929] s31radio: wifi: [ADDBA]RX addba response, status:0, tid:5/tb:1(0xa1), bufsize:32, batimeout:0, txa_wnd:32
+[10474.534924] s31radio: cfg80211: connected after 2969 ms: channel 6, association id 41, 1 frames heard, bss from the search, security WPA, port authorized
+[10474.535304] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+[10474.559917] s31radio: wifi: I (10474483) wifi:
+[10474.560201] s31radio: wifi: AP's beacon interval = 102400 us, DTIM period = 1
+[10520.172240] s31radio: wifi stat: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe7ff power_st=64646400
+[10520.173354] s31radio: wifi stat: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=0000000f power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[10520.173549] s31radio: stat: sram pool 131072 bytes, used 69920, peak 77408, allocs 29549, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[10520.173670] s31radio: stat: timers 38, callbacks run 13216, events 0000001e
+[10520.173752] s31radio: stat: interrupt 1 source 122 irq 34 on count 446
+[10520.173832] s31radio: stat: interrupt 1 source 120 irq 36 on count 3741
+[10520.173914] s31radio: stat: interrupt 8 source 127 irq 28 on count 18
+[10520.173991] s31radio: stat: interrupt 9 source 124 irq 30 on count 12685
+[10520.174067] s31radio: stat: interrupt 10 source 133 irq 32 on count 0
+[10520.174165] s31radio: stat: handlers: longest 810 us, interrupted user mode 243 times (0 with FS on), left FS dirty 0 times
+[10520.174249] s31radio: stat: task switches out of radio tasks 29171, with FS dirty 2
+[10520.174323] s31radio: stat: task timer pid 35 state 2
+[10520.174395] s31radio: stat: task cmd pid 37 state 402
+[10520.174471] s31radio: stat: task cmd pid 38 state 402
+[10520.174544] s31radio: stat: task btdm pid 41 state 2
+[10520.174612] s31radio: stat: task wifi pid 110 state 2
+[10520.174680] s31radio: stat: task cmd pid 557 state 0
+[10520.174761] s31radio: cfg80211: stat: wlan0 up, opens 3 stops 2, scans 48 (ok 48, aborted 0, not started 0), scan pending 0
+[10520.174862] s31radio: cfg80211: stat: frames received 629, held now 0, bss reported from frames 628, synthesised 0, tx dropped 0
+[10520.174951] s31radio: cfg80211: stat: connection state 2, library active, carrier 1, join allowed; connects 1 (ok 1, failed 0, cancelled 0, watchdog 0), refused: not open 0, locked 0; disconnects 0, reported 0
+[10520.175072] s31radio: cfg80211: stat: events connected 1 disconnected 0 (stale 0, lost 0, pending 0), last reason 0, frames heard while connecting 1
+[10520.175162] s31radio: cfg80211: stat: tx queued 10, sent 10, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[10520.175259] s31radio: cfg80211: stat: rx frames 92 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+[10520.175358] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 1 (PSK from the request 0), refused for want of a key 0, port authorized 1
+[10520.175453] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+~ # 
+[host   94.97s] sent 'iw dev wlan0 disconnect'
+iw dev wlan0 disconnect
+~ # 
+[host   98.64s] sent 'tail -n 1 /tmp/ev.txt'
+tail -n 1 /tmp/ev.txt
+10534.753462: phy #0: regulatory domain change: set to world roaming by the wireless core upon initialization request
+~ # 
+[host  100.24s] sent 'cat /sys/class/net/wlan0/carrier'
+cat /sys/class/net/wlan0/carrier
+0
+~ # 
+[host  101.85s] sent 'ip link set wlan0 down'
+ip link set wlan0 down
+~ # 
+[host  105.46s] done

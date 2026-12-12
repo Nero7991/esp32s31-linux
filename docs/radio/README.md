@@ -62,6 +62,8 @@ question. Until it is settled, publish source and fetch scripts only.
    Never associated: the library has not yet called `wpa_sta_connect`, no EAPOL frame and no
    key has passed between library and supplicant. Payload text +51 kB, xipImage +57 kB (74.6 %
    of the slot). The procedure for the first real join, open and WPA2-PSK, is in that file.
+   **First real join passed (2026-12-12):** WPA2-PSK/CCMP, handshake, DHCP and ping, see the
+   result section at the end of `stage5-prep-wpa2.md`.
 6. Bluetooth controller with HCI. Study: `bt-port-study.md` (libraries, what they need,
    HCI interface and its mapping to `hci_dev`, coexistence with Wi-Fi, plan 6a to 6f).
    **6a done 2026-12-12: ESP-IDF's BLE controller is linked into the payload next to Wi-Fi,
