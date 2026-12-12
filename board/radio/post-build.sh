@@ -8,3 +8,21 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CC="$HOST_DIR/bin/riscv64-esp-linux-musl-gcc"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31bt" "$ROOT/tools/bt/s31bt.c"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31nlconn" "$ROOT/tools/wifi/s31nlconn.c"
+
+# SSH: a host key that stays the same across builds, and the builder's public
+# keys as root's authorized_keys. Both come from outside the repository:
+# the host key lives in out/ssh/ (gitignored), the public keys are taken from
+# $S31_SSH_AUTHORIZED_KEYS or, if unset, from ~/.ssh/*.pub. With no public key
+# the image has no authorized_keys and s31sshd does not start.
+if [ -x "$TARGET/usr/sbin/dropbear" ]; then
+	/usr/bin/python3 "$ROOT/tools/ssh/gen-hostkey.py" "$ROOT/out/ssh/dropbear_host_key" "$ROOT/out/ssh/dropbear_host_key.pub"
+	install -m 600 "$ROOT/out/ssh/dropbear_host_key" "$TARGET/etc/dropbear_host_key"
+	install -d -m 700 "$TARGET/root/.ssh"
+	if [ -n "${S31_SSH_AUTHORIZED_KEYS:-}" ]; then
+		cat "$S31_SSH_AUTHORIZED_KEYS" > "$TARGET/root/.ssh/authorized_keys"
+	else
+		cat "$HOME"/.ssh/*.pub > "$TARGET/root/.ssh/authorized_keys" 2>/dev/null || true
+	fi
+	chmod 600 "$TARGET/root/.ssh/authorized_keys"
+	chmod 700 "$TARGET/root"
+fi

@@ -1,0 +1,8 @@
+#!/bin/sh
+# SSH server (dropbear) for the radio image, started from inittab.
+# Public key login as root only; passwords are off (-s). The host key and
+# /root/.ssh/authorized_keys are put into the image by board/radio/post-build.sh.
+[ -s /root/.ssh/authorized_keys ] || { echo "s31sshd: no authorized_keys in the image, not starting"; sleep 3600; exit 1; }
+mkdir -p /dev/pts
+mountpoint -q /dev/pts || mount -t devpts devpts /dev/pts
+exec /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key

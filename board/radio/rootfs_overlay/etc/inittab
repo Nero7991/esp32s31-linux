@@ -1,0 +1,8 @@
+# Radio image: the bring-up inittab (shells on the UART console and on the USB
+# Serial/JTAG port) plus the SSH server.
+::sysinit:/bin/mount -a
+console::respawn:/sbin/getty -n -l /bin/sh 115200 ttyS0 vt100
+ttyGS1::respawn:/sbin/getty -n -l /bin/sh 115200 ttyGS1 vt100
+::respawn:/usr/bin/s31sshd
+::ctrlaltdel:/sbin/reboot
+::shutdown:/bin/umount -a -r

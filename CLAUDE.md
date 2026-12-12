@@ -98,6 +98,13 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
+- **SSH (2026-12-12):** the radio image runs dropbear (`s31sshd` from inittab), root login by
+  public key only. `board/radio/post-build.sh` bakes in the builder's `~/.ssh/*.pub` (or
+  `$S31_SSH_AUTHORIZED_KEYS`) and a host key kept in `out/ssh/` (gitignored). Works once the
+  board is on Wi-Fi, which still needs `scripts/join-stay.sh <port> <network name>` after
+  every boot (the passphrase is typed, not stored). The board's address is in the script's
+  output and in `CLAUDE.local.md`.
+
 ## Next steps
 
 - Radio: throughput is about 2 Mbit/s and the 128 KiB radio heap runs out under traffic

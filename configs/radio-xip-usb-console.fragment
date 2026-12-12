@@ -16,6 +16,9 @@ BR2_TARGET_OPENSBI_CUSTOM_REPO_VERSION="0a3ea693ca2c36ffba623650bf09b065db797218
 # board/radio/rootfs_overlay. The kernel side (CFG80211 and the driver option) is in
 # tools/radio-payload/kernel.config, applied by tools/radio-payload/sync-kernel.sh.
 BR2_PACKAGE_IW=y
+# SSH server; keys come from board/radio/post-build.sh
+BR2_PACKAGE_DROPBEAR=y
+# BR2_PACKAGE_DROPBEAR_CLIENT is not set
 # Radio stage 6b: the s31bt Bluetooth test tool (tools/bt/s31bt.c: HCI ioctls, raw HCI socket,
 # management socket; no BlueZ, which needs glib and D-Bus and does not fit the 4 MiB rootfs
 # window) is compiled into the target by a post-build script. The kernel side (BT, LE only,
