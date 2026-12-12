@@ -1,0 +1,129 @@
+Console stress results, 2026-12-12, scripts/console-stress.py, Waveshare ESP32-S31-Zero.
+See docs/debugging/2026-12-12_usb-console-rx-loss-tx-corruption.md. Only result lines; sample text removed.
+
+=== #24 (transmit lock fix, no flow control), idle. The first lines are from before two parsing bugs in the script were fixed (see the traps)
+RESULT tx lines=500 width=70 mode=cat missing=0 duplicated=0 corrupted=0 seconds=0.2 bytes_per_s=186035 expected_bytes=36000 counters[rx+137 tx+36310] OK
+RESULT tx lines=500 width=70 mode=direct missing=500 duplicated=0 corrupted=0 seconds=0.7 bytes_per_s=55219 expected_bytes=36000 counters[rx+239 tx+36419] FAIL
+RESULT line count=20 width=63 paste chunk=4096 wrong_read=0 wrong_echo=0 seconds=1.0 counters[rx+1433 tx+3079] OK
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 seconds=0.8 bytes_per_s=285710 expected_bytes=216000 counters[rx+137 tx+216312] OK
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 seconds=0.7 bytes_per_s=309696 expected_bytes=216000 counters[rx+133 tx+216306] OK
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 seconds=0.7 bytes_per_s=306507 expected_bytes=216000 counters[rx+137 tx+216313] OK
+RESULT tx lines=3000 width=70 mode=direct missing=1 duplicated=0 corrupted=2 seconds=3.2 bytes_per_s=68310 expected_bytes=216000 counters[rx+240 tx+216422] FAIL
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 seconds=3.2 bytes_per_s=67153 expected_bytes=216000 counters[rx+241 tx+216423] OK
+RESULT line count=100 width=63 paste chunk=4096 wrong_read=0 wrong_echo=0 seconds=5.0 counters[rx+6553 tx+14121] OK
+RESULT line count=30 width=63 char_delay=0.005 wrong_read=0 wrong_echo=0 seconds=10.6 counters[rx+2073 tx+4462] OK
+RESULT line count=20 width=300 paste chunk=4096 wrong_read=0 wrong_echo=0 seconds=1.0 counters[rx+6172 tx+12558] OK
+RESULT rx lines=200 width=70 chunk=4096 delay=0.0 sent_bytes=14200 board_bytes=14200 lost=0 board_lines=200 bad_lines=0 send_seconds=0.1 total_seconds=0.7 bytes_per_s=226503 counters[rx+14332 tx+290] OK
+RESULT rx lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.7 total_seconds=1.8 bytes_per_s=208538 counters[rx+142132 tx+290] OK
+RESULT rx lines=2000 width=70 chunk=64 delay=0.002 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=4.9 total_seconds=5.5 bytes_per_s=29190 counters[rx+142132 tx+289] OK
+RESULT rxraw bytes=20000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=0.1 total_seconds=0.2 bytes_per_s=248727 counters[rx+20145 tx+303] OK
+RESULT rxraw bytes=200000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=0.9 total_seconds=1.1 bytes_per_s=227096 counters[rx+200146 tx+303] OK
+push-file f3k:
+OK
+push-file f20k:
+OK
+push-file f150k:
+OK
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=20 seconds=6.0 counters[rx+4433 tx+9037] FAIL
+RESULT paste count=10 width=900 chunk=4096 delay=0.0 wrong=10 seconds=5.5 counters[rx+9253 tx+18895] FAIL
+RESULT rx sink=read-loop lines=300 width=70 chunk=4096 delay=0.0 sent_bytes=21300 board_bytes=21300 lost=0 board_lines=300 bad_lines=0 send_seconds=0.1 total_seconds=7.4 bytes_per_s=220811 counters[rx+21503 tx+357] OK
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=0 seconds=6.0 counters[rx+4472 tx+9074] OK
+RESULT paste count=10 width=900 chunk=4096 delay=0.0 wrong=0 seconds=5.5 counters[rx+9274 tx+18920] OK
+RESULT rx sink=read-loop lines=1500 width=70 chunk=4096 delay=0.0 sent_bytes=106500 board_bytes=106500 lost=0 board_lines=1500 bad_lines=0 send_seconds=0.5 total_seconds=34.9 bytes_per_s=206121 counters[rx+106703 tx+355] OK
+RESULT tail sizes=[63, 64, 65, 128, 192] held_back=[] OK
+
+=== #24, wlan0 and BLE scanning in loops in the background (kernel messages not yet filtered by the script)
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 seconds=1.0 bytes_per_s=214127 expected_bytes=216000 counters[rx+137 tx+216316] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=3 seconds=4.9 bytes_per_s=44396 expected_bytes=216000 counters[rx+241 tx+216426] FAIL
+RESULT rx sink=cat lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.7 total_seconds=2.2 bytes_per_s=216671 counters[rx+142132 tx+289] OK
+RESULT rxraw bytes=200000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=0.9 total_seconds=1.1 bytes_per_s=224452 counters[rx+200146 tx+305] OK
+RESULT line count=100 width=63 paste chunk=4096 wrong_read=0 wrong_echo=1 seconds=5.2 counters[rx+6553 tx+14124] FAIL
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=0 seconds=7.8 counters[rx+4474 tx+9079] OK
+
+=== receive path of #24, measured on #25: no flow control
+#25, rx path as #24:
+RESULT rx sink=cat hold=8 lines=12000 width=70 chunk=4096 delay=0.0 sent_bytes=852000 board_bytes=852000 lost=0 board_lines=12000 bad_lines=0 send_seconds=2.6 total_seconds=11.8 bytes_per_s=329699 counters[rx+852140 tx+295] OK
+RESULT rx sink=cat hold=8 lines=8000 width=70 chunk=4096 delay=0.0 sent_bytes=568000 board_bytes=568000 lost=0 board_lines=8000 bad_lines=0 send_seconds=1.7 total_seconds=11.1 bytes_per_s=344096 counters[rx+568141 tx+297] OK
+RESULT rx sink=cat hold=12 lines=28000 width=70 chunk=4096 delay=0.0 sent_bytes=1988000 board_bytes=1315204 lost=672796 board_lines=18524 bad_lines=0 send_seconds=10.4 total_seconds=70.9 bytes_per_s=191201 counters[rx+1988156 tx+295] FAIL
+
+=== #25 = #24 without the transmit lock fix
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=0.6 bytes_per_s=384204 expected_bytes=216000 counters[rx+136 tx+216308] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=3.2 bytes_per_s=67209 expected_bytes=216000 counters[rx+239 tx+216418] OK
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.7 total_seconds=1.9 bytes_per_s=202851 counters[rx+142132 tx+287] OK
+RESULT line count=100 width=63 paste chunk=4096 wrong_read=97 wrong_echo=96 seconds=0.4 counters[rx+6553 tx+731559] FAIL
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=20 seconds=5.0 counters[rx+4550 tx+2882928] FAIL
+MISMATCH, expected 13be175f7ef1e5fb8d372e381f470491
+MISMATCH, expected 13be175f7ef1e5fb8d372e381f470491
+MISMATCH, expected 13be175f7ef1e5fb8d372e381f470491
+fresh boot of #25 (no lock), push-file 3k x3:
+OK
+OK
+OK
+#25 push-file 20k x3:
+OK
+OK
+OK
+
+=== #26 = #24 plus flow control and the transmit wakeup change; idle, then under radio load, then push-file and here-documents
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=0.5 bytes_per_s=394278 expected_bytes=216000 counters[rx+137 tx+216309] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=2.8 bytes_per_s=76864 expected_bytes=216000 counters[rx+241 tx+216422] OK
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.8 total_seconds=1.4 bytes_per_s=168083 counters[rx+142131 tx+284] OK
+RESULT rxraw bytes=200000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=0.9 total_seconds=1.0 bytes_per_s=214950 counters[rx+200146 tx+303] OK
+RESULT line count=100 width=63 paste chunk=4096 wrong_read=0 wrong_echo=0 seconds=5.0 counters[rx+6553 tx+14122] OK
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=0 seconds=6.4 counters[rx+4474 tx+9077] OK
+RESULT rx sink=read-loop hold=0 lines=600 width=70 chunk=4096 delay=0.0 sent_bytes=42600 board_bytes=42600 lost=0 board_lines=600 bad_lines=0 send_seconds=6.3 total_seconds=6.9 bytes_per_s=6779 counters[rx+42803 tx+356] OK
+RESULT rx sink=cat hold=12 lines=28000 width=70 chunk=4096 delay=0.0 sent_bytes=1988000 board_bytes=1988000 lost=0 board_lines=28000 bad_lines=0 send_seconds=27.0 total_seconds=27.6 bytes_per_s=73494 counters[rx+1988142 tx+298] OK
+RESULT tail sizes=[63, 64, 65, 128, 192] held_back=[] OK
+#26 with wlan0 scanning and BLE scanning in the background:
+RESULT line count=200 width=63 paste chunk=4096 silent wrong_read=0 wrong_echo=3 seconds=10.3 counters[rx+12952 tx+14898] FAIL
+RESULT line count=60 width=63 char_delay=0.01 silent wrong_read=0 wrong_echo=10 seconds=42.4 counters[rx+3996 tx+4683] FAIL
+RESULT line count=200 width=63 paste chunk=4096 wrong_read=0 wrong_echo=6 seconds=10.6 counters[rx+12950 tx+27917] FAIL
+#26 under radio load, kernel lines filtered:
+RESULT line count=200 width=63 paste chunk=4096 silent wrong_read=0 wrong_echo=1 kernel_lines=8 seconds=10.8 counters[rx+12953 tx+14965] FAIL
+RESULT line count=60 width=63 char_delay=0.01 silent wrong_read=0 wrong_echo=0 kernel_lines=27 seconds=42.4 counters[rx+3996 tx+4683] OK
+RESULT line count=200 width=63 paste chunk=4096 wrong_read=0 wrong_echo=0 kernel_lines=6 seconds=10.7 counters[rx+12950 tx+27917] OK
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=1.5 bytes_per_s=143672 expected_bytes=216000 counters[rx+137 tx+216316] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 kernel_lines=3 seconds=5.1 bytes_per_s=42175 expected_bytes=216000 counters[rx+241 tx+216426] OK
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=1.6 total_seconds=2.3 bytes_per_s=86101 counters[rx+142132 tx+289] OK
+RESULT rxraw bytes=200000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=1.2 total_seconds=1.3 bytes_per_s=167151 counters[rx+200146 tx+304] OK
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=0 seconds=8.4 counters[rx+4474 tx+9078] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 kernel_lines=200 kmsg_sent=200 kmsg_seen=200 seconds=6.2 bytes_per_s=34719 expected_bytes=216000 counters[rx+334 tx+216523] OK
+RESULT tx lines=6000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=200 kmsg_sent=200 kmsg_seen=200 seconds=3.7 bytes_per_s=116390 expected_bytes=432000 counters[rx+230 tx+432412] OK
+push-file (rewritten) on #26:
+3000 bytes in 0.1 s OK 
+20000 bytes in 0.2 s OK 
+150000 bytes in 1.1 s OK 
+1000000 bytes in 8.0 s OK 
+1000000 bytes in 7.2 s OK 
+heredoc lines=50 echo=off chunk=4096 delay=0.0 sent=3900 board=3900 md5=match seconds=0.2 driver_rx+3995 payload=3952
+heredoc lines=300 echo=off chunk=4096 delay=0.0 sent=23400 board=23400 md5=match seconds=0.6 driver_rx+23495 payload=23452
+heredoc lines=300 echo=on chunk=4096 delay=0.0 sent=23400 board=23400 md5=match seconds=18.6 driver_rx+23485 payload=23452
+heredoc lines=300 echo=on chunk=4096 delay=0.0 sent=23400 board=23400 md5=match seconds=16.0 driver_rx+23485 payload=23452
+heredoc lines=1500 echo=off chunk=4096 delay=0.0 sent=117000 board=117000 md5=match seconds=2.3 driver_rx+117095 payload=117052
+heredoc lines=1500 echo=on chunk=4096 delay=0.0 sent=117000 board=117000 md5=match seconds=68.1 driver_rx+117085 payload=117052
+
+=== #26, three more rounds, idle
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=1.0 bytes_per_s=215175 expected_bytes=216000 counters[rx+137 tx+216317] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 kernel_lines=100 kmsg_sent=100 kmsg_seen=100 seconds=5.9 bytes_per_s=36821 expected_bytes=216000 counters[rx+334 tx+216523] OK
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.9 total_seconds=1.5 bytes_per_s=156945 counters[rx+142132 tx+290] OK
+RESULT rxraw bytes=200000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=1.0 total_seconds=1.1 bytes_per_s=193449 counters[rx+200146 tx+305] OK
+RESULT rx sink=read-loop hold=0 lines=300 width=70 chunk=4096 delay=0.0 sent_bytes=21300 board_bytes=21300 lost=0 board_lines=300 bad_lines=0 send_seconds=2.5 total_seconds=3.1 bytes_per_s=8528 counters[rx+21503 tx+357] OK
+RESULT line count=100 width=63 paste chunk=4096 wrong_read=0 wrong_echo=0 kernel_lines=0 seconds=5.0 counters[rx+6552 tx+14121] OK
+RESULT line count=100 width=63 paste chunk=4096 silent wrong_read=0 wrong_echo=0 kernel_lines=0 seconds=20.1 counters[rx+6553 tx+7600] OK
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=0 seconds=6.4 counters[rx+4470 tx+9071] OK
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=1.0 bytes_per_s=225288 expected_bytes=216000 counters[rx+137 tx+216317] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 kernel_lines=100 kmsg_sent=100 kmsg_seen=100 seconds=5.9 bytes_per_s=36828 expected_bytes=216000 counters[rx+333 tx+216521] OK
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=1.0 total_seconds=1.6 bytes_per_s=149040 counters[rx+142132 tx+290] OK
+RESULT rxraw bytes=200000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=1.0 total_seconds=1.1 bytes_per_s=198329 counters[rx+200146 tx+305] OK
+RESULT rx sink=read-loop hold=0 lines=300 width=70 chunk=4096 delay=0.0 sent_bytes=21300 board_bytes=21300 lost=0 board_lines=300 bad_lines=0 send_seconds=3.0 total_seconds=3.6 bytes_per_s=7128 counters[rx+21503 tx+357] OK
+RESULT line count=100 width=63 paste chunk=4096 wrong_read=0 wrong_echo=0 kernel_lines=0 seconds=5.0 counters[rx+6551 tx+14119] OK
+RESULT line count=100 width=63 paste chunk=4096 silent wrong_read=0 wrong_echo=0 kernel_lines=0 seconds=20.1 counters[rx+6553 tx+7601] OK
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=0 seconds=7.0 counters[rx+4472 tx+9076] OK
+RESULT tx lines=3000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=0.6 bytes_per_s=391170 expected_bytes=216000 counters[rx+136 tx+216315] OK
+RESULT tx lines=3000 width=70 mode=direct missing=0 duplicated=0 corrupted=0 kernel_lines=100 kmsg_sent=100 kmsg_seen=100 seconds=5.5 bytes_per_s=39141 expected_bytes=216000 counters[rx+334 tx+216521] OK
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.9 total_seconds=1.5 bytes_per_s=155004 counters[rx+142132 tx+290] OK
+RESULT rxraw bytes=200000 chunk=4096 delay=0.0 lost=0 md5=match send_seconds=1.0 total_seconds=1.2 bytes_per_s=191211 counters[rx+200146 tx+304] OK
+RESULT rx sink=read-loop hold=0 lines=300 width=70 chunk=4096 delay=0.0 sent_bytes=21300 board_bytes=21300 lost=0 board_lines=300 bad_lines=0 send_seconds=2.6 total_seconds=3.2 bytes_per_s=8303 counters[rx+21503 tx+358] OK
+RESULT line count=100 width=63 paste chunk=4096 wrong_read=0 wrong_echo=0 kernel_lines=0 seconds=5.0 counters[rx+6553 tx+14124] OK
+RESULT line count=100 width=63 paste chunk=4096 silent wrong_read=0 wrong_echo=0 kernel_lines=0 seconds=20.1 counters[rx+6555 tx+7603] OK
+RESULT paste count=20 width=200 chunk=4096 delay=0.0 wrong=0 seconds=6.3 counters[rx+4474 tx+9079] OK

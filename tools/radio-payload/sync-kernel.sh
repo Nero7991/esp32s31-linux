@@ -29,7 +29,11 @@ export ESP_ESPTOOL="$ROOT/.venv/bin/esptool"
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 cd "$SRC"
-{ git diff --name-only "$BASE"; git ls-files --others --exclude-standard; } | sort -u |
+# The second diff covers a file whose working copy was put back to the base
+# branch's content: it no longer differs from the base, but the build directory
+# still holds the branch's version.
+{ git diff --name-only "$BASE"; git diff --name-only "$BASE" HEAD;
+  git ls-files --others --exclude-standard; } | sort -u |
 while read -r f; do
 	if [ -e "$f" ]; then
 		mkdir -p "$KBUILD/$(dirname "$f")"

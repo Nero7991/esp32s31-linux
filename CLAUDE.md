@@ -117,12 +117,17 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   Mechanism not determined; it matters for connections.
   `docs/debugging/2026-12-12_ble-scan-rate-drops-with-load-on-other-cpu.md`.
 
-- The USB console driver is unreliable under load in both directions: it drops received bytes
-  under sustained input, and large output bursts come out with duplicated and merged
-  characters (seen dumping 440 lines from /proc). Pace output (`usleep` per line) and
-  capture twice until it is fixed. One cause is fixed on `radio-wip` only (the transmit
-  interrupt ran without the port lock, `docs/debugging/2026-12-12_usb-console-replay-tx-race.md`);
-  the rest is not investigated.
+- USB console reliability (`docs/debugging/2026-12-12_usb-console-rx-loss-tx-corruption.md`):
+  the duplicated and merged output was the transmit race between the cores (lock fix
+  `4ef93a159`); lost input was not reproduced as a driver fault, but the driver had no flow
+  control and dropped input silently once more than 1.3 MB was waiting for a slow reader
+  (fixed, `88f056be9`). On radio build `#26` the tests in `scripts/console-stress.py` pass in
+  both directions without pacing and `scripts/push-file.py` works (1 MB in 8 s). Still open:
+  the three driver commits are on `radio-wip` only, so the hello-python and non-XIP images
+  still have the race; what exactly failed on 2026-12-11 was not reproduced; a host script
+  must read while it writes (flow control blocks it otherwise); kernel messages still land
+  inside tty output; `read -s` echoes input that arrives before it starts, so send a
+  passphrase only after the prompt appeared.
 - Bluetooth: the controller library assumes its RAM lies in `0x2f000000..0x2f3fffff`
   (pointer compression). Its heap does; the payload's static data does not. Nothing has
   failed, and nothing proves it cannot (`docs/radio/bt-port-study.md`, section 4).
