@@ -102,3 +102,12 @@ Full captures: `docs/logs/2026-12-11_hw-first-boot-usb-console.txt`,
   instead of the stock 1 s wait per character. Not tested: the host had the port open during
   every boot so far.
 - SPL, OpenSBI and U-Boot output over USB.
+
+## CORRECTION (2026-12-11, later the same day)
+
+- The open item "why boot is slower than the article" is answered in
+  `2026-12-11_slow-boot-flash-dio.md`: the flash was stuck in DIO at 40 MHz.
+- The board is a Waveshare ESP32-S31-Zero, not a Function-CoreBoard-1.
+- The patches described here now live in our linux and u-boot forks, not in `patches/`.
+- esptool can enter download mode by itself while Linux is running; the BOOT button is only
+  needed with firmware that drops off USB (the factory `board_test` app).

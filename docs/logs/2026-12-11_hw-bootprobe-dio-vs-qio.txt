@@ -1,0 +1,61 @@
+# Boot probe, flash QE clear (stock SPL): DIO 40 MHz
+[    7.040613] bootprobe: reg 20587000 soc_clk_sel        = 00000001
+[    7.045738] bootprobe: reg 20587004 cpu_freq_ctrl0     = 00000000
+[    7.052547] bootprobe: reg 20587008 mem_freq_ctrl0     = 00000001
+[    7.057206] bootprobe: reg 2058700c sys_freq_ctrl0     = 00000002
+[    7.061616] bootprobe: reg 20587010 apb_freq_ctrl0     = 00000001
+[    7.066012] bootprobe: reg 20587014 root_clk_ctrl0     = 00000000
+[    7.072743] bootprobe: reg 20587064 flash_ctrl0        = 00000181
+[    7.077420] bootprobe: reg 20587068 psram_ctrl0        = 000001a1
+[    7.085372] bootprobe: reg 20587174 ana_pll_ctrl0      = 0000034d
+[    7.090129] bootprobe: reg 2070104c lp_cpll_div        = 00000081
+[    7.096737] bootprobe: reg 20701054 lp_mspi_div        = 000002c1
+[    7.101719] bootprobe: reg 20500008 spi0_ctrl          = 00ac200c
+[    7.108525] bootprobe: reg 20500010 spi0_ctrl2         = 00002c41
+[    7.113848] bootprobe: reg 20500014 spi0_clock         = 80000000
+[    7.120666] bootprobe: reg 20500018 spi0_user          = 200000c0
+[    7.126023] bootprobe: reg 2050001c spi0_user1         = 6c000041
+[    7.133093] bootprobe: reg 20500020 spi0_user2         = 700000bb
+[    7.138181] bootprobe: reg 2050003c spi0_cache_fctrl   = 40000005
+[    7.145614] bootprobe: reg 20502050 psram_sram_clk     = 00030103
+[    7.152225] bootprobe: reg 20503014 psram_spi1_clock   = 00030103
+[    7.157079] bootprobe: reg 2c000000 l1_icache_ctrl     = 00000000
+[    7.164236] bootprobe: reg 2c000004 l1_dcache_ctrl     = 00000000
+[    7.201010] bootprobe: spin 4000000 iters (2 insns each) in 31996 us
+[    7.269657] bootprobe: psram memset 2 MiB in 52156 us
+[    7.321662] bootprobe: psram memcpy 1 MiB in 45432 us
+[    7.368280] bootprobe: psram read 2 MiB in 40414 us (sum d2d00000)
+[    7.373053] bootprobe: psram re-read 64 KiB (cache warm?) in 8 us
+[    7.571867] bootprobe: flash read 1 MiB in 182102 us (sum fc7d288b)
+
+# Boot probe, flash QE set: QIO 80 MHz
+[    2.321969] bootprobe: reg 20587000 soc_clk_sel        = 00000001
+[    2.325901] bootprobe: reg 20587004 cpu_freq_ctrl0     = 00000000
+[    2.328843] bootprobe: reg 20587008 mem_freq_ctrl0     = 00000001
+[    2.332935] bootprobe: reg 2058700c sys_freq_ctrl0     = 00000002
+[    2.339165] bootprobe: reg 20587010 apb_freq_ctrl0     = 00000001
+[    2.345338] bootprobe: reg 20587014 root_clk_ctrl0     = 00000000
+[    2.351284] bootprobe: reg 20587064 flash_ctrl0        = 00000ba1
+[    2.357488] bootprobe: reg 20587068 psram_ctrl0        = 000001a1
+[    2.363475] bootprobe: reg 20587174 ana_pll_ctrl0      = 0000034d
+[    2.369636] bootprobe: reg 2070104c lp_cpll_div        = 00000081
+[    2.375591] bootprobe: reg 20701054 lp_mspi_div        = 000002c1
+[    2.382060] bootprobe: reg 20500008 spi0_ctrl          = 012c200c
+[    2.387757] bootprobe: reg 20500010 spi0_ctrl2         = 00002c00
+[    2.393950] bootprobe: reg 20500014 spi0_clock         = 80000000
+[    2.399901] bootprobe: reg 20500018 spi0_user          = 200000c0
+[    2.406107] bootprobe: reg 2050001c spi0_user1         = 7c000043
+[    2.412148] bootprobe: reg 20500020 spi0_user2         = 700000eb
+[    2.417964] bootprobe: reg 2050003c spi0_cache_fctrl   = 40000005
+[    2.424207] bootprobe: reg 20502050 psram_sram_clk     = 00030103
+[    2.430114] bootprobe: reg 20503014 psram_spi1_clock   = 00030103
+[    2.436362] bootprobe: reg 2c000000 l1_icache_ctrl     = 00000000
+[    2.442784] bootprobe: reg 2c000004 l1_dcache_ctrl     = 00000000
+[    2.474679] bootprobe: spin 4000000 iters (2 insns each) in 26088 us
+[    2.512950] bootprobe: psram memset 2 MiB in 34865 us
+[    2.545675] bootprobe: psram memcpy 1 MiB in 30322 us
+[    2.574891] bootprobe: psram read 2 MiB in 26977 us (sum d2d00000)
+[    2.577135] bootprobe: psram re-read 64 KiB (cache warm?) in 6 us
+[    2.622849] bootprobe: flash read 1 MiB in 41453 us (sum fc7d288b)
+[host   28.00s] sent b'dmesg | grep -E "bootprobe: (reg 20587064|reg 20500020|spin|psram|flash)|Run /sbin|crng"\n'
+dmesg | grep -E "bootprobe: (reg 20587064|reg 20500020|spin|psram|flash)|Run

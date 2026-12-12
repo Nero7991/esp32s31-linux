@@ -1,0 +1,66 @@
+
+[host    0.02s] port opened
+[    1.255031] printk: legacy console [ttyGS1] enabled
+[    1.263752] printk: legacy bootconsole [sbi0] disabled
+[    1.297703] physmap-flash 40800000.flash: physmap platform flash device: [mem 0x40800000-0x40ffffff]
+[    1.341747] Synopsys Designware Multimedia Card Interface Driver
+[    1.349832] NET: Registered PF_PACKET protocol family
+[    1.452788] pinctrl 20582000.pinctrl: esp32s31 pinctrl ready: 62 pins
+[    1.500224] dwmac-esp32s31 20350000.ethernet: IRQ eth_wake_irq not found
+[    1.502820] dwmac-esp32s31 20350000.ethernet: IRQ eth_lpi not found
+[    1.505485] dwmac-esp32s31 20350000.ethernet: IRQ sfty not found
+[    1.513997] dwmac-esp32s31 20350000.ethernet: Ethernet MAC xx:xx:xx:xx:xx:xx (eFuse factory xx:xx:xx:xx:xx:xx)
+[    1.528881] dwmac-esp32s31 20350000.ethernet: User ID: 0x10, Synopsys ID: 0x37
+[    1.532948] dwmac-esp32s31 20350000.ethernet: 	DWMAC1000
+[    1.534858] dwmac-esp32s31 20350000.ethernet: DMA HW capability register supported
+[    1.541938] dwmac-esp32s31 20350000.ethernet: RX Checksum Offload Engine supported
+[    1.549415] dwmac-esp32s31 20350000.ethernet: COE Type 2
+[    1.554520] dwmac-esp32s31 20350000.ethernet: Wake-Up On Lan supported
+[    1.562388] dwmac-esp32s31 20350000.ethernet: Enhanced/Alternate descriptors
+[    1.568252] dwmac-esp32s31 20350000.ethernet: Enabled extended descriptors
+[    1.575402] dwmac-esp32s31 20350000.ethernet: Ring mode enabled
+[    1.581067] dwmac-esp32s31 20350000.ethernet: Enable RX Mitigation via HW Watchdog Timer
+[    2.254186] dwc2 20300000.usb: DWC OTG Controller
+[    2.257268] dwc2 20300000.usb: new USB bus registered, assigned bus number 1
+[    2.260819] dwc2 20300000.usb: irq 24, io mem 0x20300000
+[    2.293003] hub 1-0:1.0: USB hub found
+[    2.296395] hub 1-0:1.0: 1 port detected
+[    2.326424] esp-i2c 20385000.i2c: ESP I2C adapter registered at (ptrval), 100000 Hz, IRQ 26
+[    2.337576] clk: Disabling unused clocks
+[    2.344387] check access for rdinit=/init failed: -2, ignoring
+[    2.350032] cramfs: checking physical address 0x40800000 for linear cramfs image
+[    2.353583] cramfs: linear cramfs image on mtd:rootfs appears to be 7092 KB in size
+[    2.358581] VFS: Mounted root (cramfs filesystem) readonly on device 31:0.
+[    2.365910] devtmpfs: mounted
+[    2.369678] Freeing unused kernel image (initmem) memory: 24K
+[    2.372905] This architecture does not have kernel memory protection.
+[    2.379899] Run /sbin/init as init process
+Starting ESP Linux example: hello-python
+[    4.496246] random: crng init done
+Hello, ESP Linux! This is Python 3.12.9 on riscv32
+
+~ # 
+[host   16.03s] sent b'dmesg | grep -c bootprobe; time sh -c "i=0; while [ \\$i -lt 10000 ]; do i=\\$((i+1)); done"; time sh -c "for i in \\$(seq 10000); do :; done"; time dd if=/dev/zero of=/dev/null bs=1 count=100000; time sh -c "head -c 20000000 /dev/zero | md5sum"; echo FINAL-END\n'
+dmesg | grep -c bootprobe; time sh -c "i=0; while [ \$i -lt 10000 ]; do i=\$
+((i+1)); done"; time sh -c "for i in \$(seq 10000); do :; done"; time dd if=/dev
+/zero of=/dev/null bs=1 count=100000; time sh -c "head -c 20000000 /dev/zero | m
+d5sum"; echo FINAL-END
+0
+real	0m 2.46s
+user	0m 2.42s
+sys	0m 0.02s
+real	0m 1.05s
+user	0m 0.98s
+sys	0m 0.14s
+100000+0 records in
+100000+0 records out
+real	0m 1.68s
+user	0m 0.46s
+sys	0m 1.21s
+10e4462c9d0b08e7f0b304c4fbfeafa3  -
+real	0m 5.50s
+user	0m 3.83s
+sys	0m 4.95s
+FINAL-END
+~ # 
+[host   50.00s] capture ended

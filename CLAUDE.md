@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Goal: get Linux running on an ESP32-S31 board, first by reproducing Espressif's preview
-(https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/), then extending it.
+Goal: Linux on an ESP32-S31 board (a Waveshare ESP32-S31-Zero), starting from Espressif's
+preview (https://developer.espressif.com/blog/2026/12/linux-on-esp32-s31/) and extending it.
 
 **This repo is public.** Keep host names, LAN addresses, serial numbers, MACs and credentials
 out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored).
@@ -14,67 +14,55 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Current state (2026-12-11)
 
-- S31 board identified: ESP32-S31NRV32 rev v0.0 with **32 MB flash and 32 MB PSRAM**, not the
-  16 MB + 16 MB the article's image assumes. Board model (CoreBoard-1 or Korvo-1) not yet
-  confirmed. Port and download-mode notes are in `CLAUDE.local.md`. The two other attached
-  devices are ESP32-S3 and are not part of this project.
-- esptool 5.7.0 in `.venv/` supports `--chip esp32s31`; the scripts default to it.
-- Trees fetched: `esp-buildroot-external` at `a87fc32`, Espressif Buildroot fork
-  `integration/v2025.02` at `9bdc6fa`. The external tree's README says to use the fork, not
-  upstream Buildroot as the article does; we follow the README.
-- hello-python image built (`src/buildroot/output/images/s31_full_flash.bin`, 16 MB layout,
-  about 35 minutes, 17 GB in `src/buildroot`). Branch heads at build time: linux `122cae9`,
-  u-boot `f3763a5`, opensbi `0a3ea69`, esp-linux-bsp `0b3cbe2`.
-- Emulator dry run passes: `esp-emu` v1.5.0 boots it to the Python greeting and a shell with
-  2 CPUs and 13964K/16384K memory. Log: `docs/logs/2026-12-11_emu-hello-python.txt`.
-- Factory flash backed up and verified against the chip. The factory firmware is an ESP-IDF
-  `board_test` app.
-- **Linux boots on the real S31 with the console on USB Serial/JTAG** (`ttyGS1`), no UART
-  bridge needed. Built with `BR_FRAGMENT=configs/hello-python-usb-console.fragment`
-  (patches in `patches/linux` and `patches/uboot`, overlay in `board/usb-console`). Shell
-  input and output both work; 2 CPUs, 13964K/16384K memory, machine model
-  Function-CoreBoard-1 device tree. Logs: `docs/logs/2026-12-11_hw-*.txt`. Bring-up traps
-  are in `docs/debugging/2026-12-11_usb-console-bringup.md`.
-- SPL, OpenSBI and U-Boot still print on UART0 only, so nothing is visible over USB between
-  the ROM banner and the kernel's `console [ttyGS1] enabled` line (about 3.5 s of kernel time).
-- The image uses 16 MB of the board's 32 MB flash and 16 MB of its 32 MB PSRAM.
-- Images kept in `out/images/`: `s31_hello_python_stock.bin`, `s31_hello_python_usb_console.bin`.
-  The stock image has not been flashed.
+- **Board: Waveshare ESP32-S31-Zero N32R32** (32 MB flash, 32 MB PSRAM), not Espressif's
+  Function-CoreBoard-1. See `docs/hardware/README.md`. No Ethernet, no UART bridge; the only
+  connection is USB Serial/JTAG. Port and reset notes are in `CLAUDE.local.md`.
+- **Linux boots on it with a shell over USB** (`ttyGS1`). Init starts 2.4 s into the kernel
+  log. 2 CPUs, 13964K/16384K memory. It still uses the CoreBoard-1 device tree and only
+  16 MB of flash and PSRAM.
+- **Our changes live in forks**, branches `esp32s31-zero/*`:
+  - `Nero7991/linux` `esp32s31-zero/v6.18`: USB Serial/JTAG console. Branch
+    `esp32s31-zero/debug-bootprobe` adds a boot-time register and bandwidth probe.
+  - `Nero7991/u-boot` `esp32s31-zero/v2024.07`: `console=ttyGS1`, and the SPL flash QE fix
+    (without it this board's flash stays in DIO and everything runs about 4x slow).
+  - Local clones: `src/linux`, `src/u-boot` (shallow, remotes `origin` = fork, `upstream`).
+- Build: `BR_FRAGMENT=configs/hello-python-usb-console.fragment scripts/build.sh`. The fragment
+  pins the fork commits and the OpenSBI commit. After pushing a fork change, update the hash
+  in the fragment and run `make -C src/buildroot linux-dirclean` (or `uboot-dirclean`).
+  For quick iteration, edit under `src/buildroot/output/build/<pkg>/` and use
+  `make -C src/buildroot <pkg>-rebuild`, then copy the change into the fork clone.
+- Other trees: `esp-buildroot-external` `a87fc32`, Espressif Buildroot fork `9bdc6fa`,
+  esp-linux-bsp `0b3cbe2` (not pinned, set inside the external tree).
+- esptool 5.7.0 is in `.venv/`. It can reset the board into download mode while Linux runs,
+  and partial writes work (`write-flash 0x2000 spl_app.bin`, `0x500000 xipImage`); offsets are
+  in `src/buildroot/output/images/flash_args`.
+- `esp-emu` v1.5.0 in `src/esp-emu/` boots the image; `--console usb-jtag` shows the USB side.
+  It does not model the flash QE problem or deliver USB input.
+- Factory flash backup is in `out/backup/` (verified). Records: `docs/debugging/`.
 
-## Plan
+## Next steps (none started)
 
-1. Identify the board. Confirm which attached port is the S31, that the chip reports as
-   ESP32-S31, and the flash and PSRAM sizes (the article's image assumes 16 MB each). Confirm
-   it is the Function-CoreBoard-1 or find the matching device tree.
-2. Get an esptool that supports `--chip esp32s31`. Use a venv in the repo; do not upgrade the
-   system-wide esptool, other projects use it.
-3. **Back up the flash before the first write** (`esptool read-flash 0 ALL`), stored outside git.
-4. `scripts/fetch.sh`, then `scripts/build.sh`. Record the commit hashes built from: the
-   article gives branches only.
-5. Optional dry run in `esp-emu` before touching hardware.
-6. `scripts/flash.sh <port>`, console at 115200, compare against the expected boot log.
-7. After that: the standard image, Ethernet, then whatever the user picks (writable rootfs,
-   SD, USB, kernel from PSRAM).
+- A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.
+- Use the full 32 MB of flash and PSRAM.
+- Early boot output (SPL, OpenSBI, U-Boot) over USB.
+- Writable storage (SD on the 40-pin connector, or JFFS2).
+- Offer the QE fix and the ACM console change upstream to Espressif.
 
 ## Open questions
 
-- Boot is slower than the article: the Python greeting appears roughly 20 s after reset
-  (article: 8.5 s to prompt), and the kernel log jumps from 0.36 s to 3.53 s before the USB
-  console is enabled. Not investigated.
-- Whether Ethernet works on this board (not cabled yet).
-- Using the full 32 MB flash and PSRAM.
-- Early boot output (SPL, OpenSBI, U-Boot) over USB.
-- Whether the user's S31 board is a Function-CoreBoard-1 or a Korvo-1. The CoreBoard-1 image
-  boots on it, which does not prove the model; check the silkscreen.
-
-Answered: esptool 5.7.0 has S31 support. The standard images are
-`espressif_esp32s31_function_core_board_1_defconfig` (and `_1_xip_nor`, `_nonxip`,
-`_nor_sd_rootfs`); the second board is `espressif_esp32s31_korvo_1`.
+- Userspace CPU-bound work still looks slow after the flash fix (about 100 us per no-op shell
+  loop iteration). See the open list in `docs/debugging/2026-12-11_slow-boot-flash-dio.md`.
+  Reproducing the article's CoreMark number is the next measurement.
+- GPIO numbers for the Zero's LED, buttons, SD and UART0 pins (need the schematic).
+- Console behaviour with no USB host reading (the driver drops output after a 50 ms stall;
+  untested).
+- Whether faster flash or PSRAM modes are available on this board.
 
 ## Conventions
 
-- Upstream trees and build output live in `src/` (gitignored). Never commit them. Local kernel
-  or U-Boot changes are kept as patches under `patches/<component>/`, or as a fork if they grow.
+- Upstream trees and build output live in `src/` (gitignored). Never commit them. Kernel and
+  U-Boot changes go on the `esp32s31-zero/*` branches of our forks, pinned by commit in the
+  Buildroot fragment. Debug-only code goes on a separate `debug-*` branch.
 - Scripts in `scripts/` take the serial port as an argument; no hardcoded ports.
 - Root-caused problems get `docs/debugging/YYYY-MM-DD_<slug>.md`: question, answer, procedure,
   raw evidence, rejected hypotheses, measurement traps, open items.
