@@ -23,7 +23,13 @@
  * returns at once, beacons and probe responses handed to the kernel, complete
  * scan records, station address and regulatory state.
  *
- * Nothing here transmits on its own: no soft AP, no connect.
+ * Stage 4 adds the station connection for open networks (esp_wifi_set_config,
+ * esp_wifi_connect, esp_wifi_disconnect, the two station events) and the data
+ * path (esp_wifi_internal_tx, esp_wifi_internal_reg_rxcb). The step from
+ * "access point found" to authentication goes through sta_connect_w() below,
+ * which refuses unless the kernel allowed joining for this attempt.
+ *
+ * Nothing here transmits on its own: no soft AP, no automatic reconnect.
  */
 #include <stdarg.h>
 #include <stdbool.h>
@@ -286,6 +292,40 @@ static uint32_t s_wpa_ie_parse_calls, s_wpa_ie_parse_fails;
 int wpa_parse_wpa_ie_wrapper(const uint8_t *wpa_ie, size_t wpa_ie_len, void *data);
 int wpa_parse_wpa_ie_scan_only_wrapper(const uint8_t *wpa_ie, size_t wpa_ie_len, void *data);
 
+/* components/wpa_supplicant/esp_supplicant/src/esp_wifi_driver.h */
+#define S31_NONE_AUTH	0x01
+uint8_t esp_wifi_sta_get_prof_authmode_internal(void);
+esp_err_t esp_wifi_sta_connect_internal(const uint8_t *bssid);
+
+static bool s_join_allowed;
+static uint32_t s_sta_connect_calls, s_sta_connect_refused;
+
+/*
+ * wpa_sta_connect: the library has chosen a BSS for the configured network
+ * and asks the supplicant to go on. ESP-IDF's wpa_sta_connect() (esp_wpa_main.c)
+ * sets up the key management for the profile, adds its association request
+ * elements (radio measurement, MBO) and calls esp_wifi_sta_connect_internal(),
+ * which starts authentication. Here: open profiles only, no extra elements,
+ * and only when the kernel driver allowed joining for this attempt. A refusal
+ * means no authentication frame is sent.
+ */
+static int sta_connect_w(uint8_t *bssid)
+{
+	uint8_t mode = esp_wifi_sta_get_prof_authmode_internal();
+	int r;
+
+	s_sta_connect_calls++;
+	if (!bssid || !s_join_allowed || mode != S31_NONE_AUTH) {
+		s_sta_connect_refused++;
+		GLOG("wpa_sta_connect refused: join %s, profile auth mode %u (open is %u)",
+		     s_join_allowed ? "allowed" : "not allowed", mode, S31_NONE_AUTH);
+		return -1;
+	}
+	r = esp_wifi_sta_connect_internal(bssid);
+	GLOG("wpa_sta_connect: esp_wifi_sta_connect_internal %d (0x%x)", r, r);
+	return r;
+}
+
 static bool wpa_true(void) { return true; }
 static bool wpa_false(void) { return false; }
 static int wpa_fail(void) { return -1; }
@@ -332,7 +372,7 @@ static int sta_rx_mgmt_w(uint8_t type, uint8_t *frame, size_t len, uint8_t *send
 static struct s31_wpa_funcs s_wpa_cb = {
 	.wpa_sta_init = wpa_true,
 	.wpa_sta_deinit = wpa_true,
-	.wpa_sta_connect = (void *)wpa_fail,
+	.wpa_sta_connect = sta_connect_w,
 	.wpa_sta_connected_cb = (void *)wpa_void,
 	.wpa_sta_disconnected_cb = (void *)wpa_void,
 	.wpa_sta_rx_eapol = (void *)wpa_fail,
@@ -477,8 +517,25 @@ static void *wifi_calloc_w(size_t n, size_t size) { return s31k_zalloc(n * size,
 static void *wifi_zalloc_w(size_t size) { return s31k_zalloc(size, 0); }
 static uint32_t free_heap_w(void) { return s31k_free_heap(); }
 
+/*
+ * Events go to the kernel as (id, first data word); the two station events
+ * also field by field, so that the kernel does not depend on ESP-IDF's
+ * structure layouts.
+ */
 static int32_t event_post_w(const char *base, int32_t id, void *data, size_t size, uint32_t ticks)
 {
+	if (base && !strcmp(base, "WIFI_EVENT")) {
+		if (id == WIFI_EVENT_STA_CONNECTED && data && size >= sizeof(wifi_event_sta_connected_t)) {
+			wifi_event_sta_connected_t *e = data;
+
+			s31k_sta_event(1, e->bssid, e->channel, 0, 0, e->aid);
+		} else if (id == WIFI_EVENT_STA_DISCONNECTED && data &&
+			   size >= sizeof(wifi_event_sta_disconnected_t)) {
+			wifi_event_sta_disconnected_t *e = data;
+
+			s31k_sta_event(0, e->bssid, 0, e->reason, e->rssi, 0);
+		}
+	}
 	return s31k_event_post(base, id, data, size);
 }
 
@@ -1060,4 +1117,156 @@ int s31w_scan_records(struct s31w_rec *out, int max, int *total)
 	}
 	s31k_free(rec);
 	return n;
+}
+
+/* ------------------------------ stage 4: station connection and data path */
+
+/*
+ * esp_wifi_connect() and esp_wifi_disconnect() as in ESP-IDF's
+ * components/esp_wifi/src/wifi_init.c (which is not compiled into the
+ * payload) with CONFIG_ESP_WIFI_ENABLE_ROAMING_APP off: the public functions
+ * are the library's *_internal ones. libmesh refers to them too.
+ */
+esp_err_t esp_wifi_connect(void)
+{
+	return esp_wifi_connect_internal();
+}
+
+esp_err_t esp_wifi_disconnect(void)
+{
+	return esp_wifi_disconnect_internal();
+}
+
+/* Layout shared with the kernel driver (esp32s31-radio.h). */
+struct s31w_conn_req {
+	uint8_t ssid[32];
+	uint8_t ssid_len;
+	uint8_t bssid_set;
+	uint8_t bssid[6];
+	uint8_t channel;	/* hint, 0: none */
+	uint8_t join;		/* 0: look for the network only, never authenticate */
+	uint8_t frames;		/* deliver beacons and probe responses of the search */
+	uint8_t pad;
+};
+
+/*
+ * Configure the station for an open network and start connecting. Returns at
+ * once; WIFI_EVENT_STA_CONNECTED or WIFI_EVENT_STA_DISCONNECTED follows.
+ * No password, authentication threshold open, no protected management frames,
+ * no retry inside the library (failure_retry_cnt 0): one attempt, one event.
+ */
+int s31w_connect(const struct s31w_conn_req *req)
+{
+	wifi_config_t cfg;
+	int r;
+
+	memset(&cfg, 0, sizeof(cfg));
+	memcpy(cfg.sta.ssid, req->ssid, req->ssid_len > 32 ? 32 : req->ssid_len);
+	if (req->bssid_set) {
+		cfg.sta.bssid_set = true;
+		memcpy(cfg.sta.bssid, req->bssid, 6);
+		cfg.sta.scan_method = WIFI_FAST_SCAN;
+	} else {
+		/* Several access points with one name: take the strongest. */
+		cfg.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+		cfg.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+	}
+	cfg.sta.channel = req->channel;
+	cfg.sta.threshold.authmode = WIFI_AUTH_OPEN;
+	cfg.sta.pmf_cfg.capable = false;
+	cfg.sta.pmf_cfg.required = false;
+	cfg.sta.failure_retry_cnt = 0;
+
+	s_join_allowed = req->join;
+	r = esp_wifi_set_config(WIFI_IF_STA, &cfg);
+	if (r != ESP_OK) {
+		GLOG("esp_wifi_set_config %d (0x%x)", r, r);
+		s_join_allowed = false;
+		return r;
+	}
+	if (req->frames) {
+		r = esp_wifi_register_mgmt_frame_internal((1u << STYPE_BEACON) | (1u << STYPE_PROBE_RESP), 0);
+		if (r != ESP_OK)
+			GLOG("esp_wifi_register_mgmt_frame_internal %d (0x%x)", r, r);
+	}
+	r = esp_wifi_connect();
+	GLOG("esp_wifi_connect %d (0x%x), join %s", r, r, req->join ? "allowed" : "not allowed");
+	if (r != ESP_OK) {
+		s_join_allowed = false;
+		if (req->frames)
+			esp_wifi_register_mgmt_frame_internal(0, 0);
+	}
+	return r;
+}
+
+int s31w_disconnect(void)
+{
+	int r;
+
+	s_join_allowed = false;
+	r = esp_wifi_disconnect();
+	GLOG("esp_wifi_disconnect %d (0x%x)", r, r);
+	return r;
+}
+
+/* out[0], out[1]: calls of the library's wpa_sta_connect hook, and how many were refused. */
+void s31w_conn_stat(uint32_t *out)
+{
+	out[0] = s_sta_connect_calls;
+	out[1] = s_sta_connect_refused;
+}
+
+/* The access point the station is associated with, as a scan record. */
+int s31w_ap_info(struct s31w_rec *out)
+{
+	wifi_ap_record_t rec;
+	int r;
+
+	memset(&rec, 0, sizeof(rec));
+	r = esp_wifi_sta_get_ap_info(&rec);
+	if (r != ESP_OK)
+		return r;
+	memset(out, 0, sizeof(*out));
+	memcpy(out->bssid, rec.bssid, 6);
+	out->ssid_len = strnlen((const char *)rec.ssid, 32);
+	memcpy(out->ssid, rec.ssid, out->ssid_len);
+	out->channel = rec.primary;
+	out->second = rec.second;
+	out->rssi = rec.rssi;
+	out->authmode = rec.authmode;
+	out->pairwise = rec.pairwise_cipher;
+	out->group = rec.group_cipher;
+	out->phy = rec.phy_11b | rec.phy_11g << 1 | rec.phy_11n << 2 |
+		   rec.phy_11ax << 3 | rec.wps << 4;
+	return ESP_OK;
+}
+
+/*
+ * Transmit one Ethernet frame (destination, source, type, payload) on the
+ * station interface. The library copies it, so the caller keeps its buffer.
+ * This is what ESP-IDF's wifi_netif.c (wifi_transmit) calls for lwIP.
+ */
+int s31w_tx(const void *frame, uint32_t len)
+{
+	return esp_wifi_internal_tx(WIFI_IF_STA, (void *)frame, (uint16_t)len);
+}
+
+/*
+ * Receive callback, as wifi_sta_receive() in wifi_netif.c: "buffer" is an
+ * Ethernet frame inside the library's receive buffer "eb", which belongs to
+ * the callee and goes back with esp_wifi_internal_free_rx_buffer(). The
+ * kernel copies the frame into its own buffer before this returns.
+ */
+static esp_err_t sta_rx_w(void *buffer, uint16_t len, void *eb)
+{
+	if (buffer && len)
+		s31k_sta_rx(buffer, len);
+	if (eb)
+		esp_wifi_internal_free_rx_buffer(eb);
+	return ESP_OK;
+}
+
+int s31w_rx_enable(int on)
+{
+	return esp_wifi_internal_reg_rxcb(WIFI_IF_STA, on ? sta_rx_w : NULL);
 }

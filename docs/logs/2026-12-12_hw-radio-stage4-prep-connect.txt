@@ -1,0 +1,1179 @@
+Radio stage 4 preparation: cfg80211 connect and data path, tested without joining any network.
+Waveshare ESP32-S31-Zero, Linux 6.18 fork, branch esp32s31-zero/radio-wip, 2026-12-12.
+Console captures made with scripts/console-run.py, in the order they were taken. Removed:
+library chatter (register dumps, "wifi: I/W (...)" lines), per-record and per-frame scan lines,
+empty prompts. Hardware addresses are blanked (the two made-up ones of the tests as well).
+The only network name given to the library is s31-no-such-network, which does not exist; the
+two other made-up names in the variants (not-allowed-name, s31-no-such-net2) were refused
+before they reached it. Lines starting with
+"[host" are the test runner's notes: the command it typed and the time on the host.
+Complete captures: out/stage4/ (not in git).
+
+====================================================================================================
+First image of stage 4 (kernel #12): first connect to a name that does not exist
+(02-first-connect.log)
+====================================================================================================
+[host    8.08s] sent 'iw dev wlan0 connect s31-no-such-network; echo rc=$?'
+iw dev wlan0 connect s31-no-such-network; echo rc=$?
+rc=0
+[host   17.87s] sent 'dmesg -c | grep s31radio > /tmp/d.txt; wc -l /tmp/d.txt'
+dmesg -c | grep s31radio > /tmp/d.txt; wc -l /tmp/d.txt
+4 /tmp/d.txt
+[host   19.57s] sent 's31p cat /tmp/d.txt'
+s31p cat /tmp/d.txt
+[   36.904511] s31radio: glue: esp_wifi_connect 0 (0x0), join not allowed
+[   36.905005] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, join locked
+[   39.357069] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 2d313373
+[   39.362293] s31radio: cfg80211: connect failed after 2477 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[host   24.59s] sent 's31p cat /tmp/ev.txt'
+s31p cat /tmp/ev.txt
+39.307179: wlan0 (phy #0): timed out
+[host   26.40s] sent 'iw dev wlan0 link; ip link show wlan0 | grep -c LOWER_UP'
+iw dev wlan0 link; ip link show wlan0 | grep -c LOWER_UP
+Not connected.
+0
+
+====================================================================================================
+Kernel #12: variants. Step E (scan 300 ms after connect) blocks "iw scan": see docs/debugging/2026-12-12_iw-scan-hangs-on-immediate-abort.md. Steps G, F, H were typed into the blocked shell and did not run here
+(03-variants.log)
+====================================================================================================
+[host    1.61s] sent 'echo A; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 500000; iw dev wlan0 disconnect; echo rc=$?'
+echo A; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 500000;
+ iw dev wlan0 disconnect; echo rc=$?
+A
+rc=0
+rc=0
+[host    9.03s] sent 'echo B; iw dev wlan0 connect s31-no-such-network key 0:abcde; echo rc=$?'
+echo B; iw dev wlan0 connect s31-no-such-network key 0:abcde; echo rc=$?
+B
+command failed: Invalid argument (-22)
+rc=234
+[host   10.79s] sent 'echo C; iw dev wlan0 connect not-allowed-name; echo rc=$?'
+echo C; iw dev wlan0 connect not-allowed-name; echo rc=$?
+C
+command failed: Operation not permitted (-1)
+rc=255
+[host   12.54s] sent 'echo D; iw dev wlan0 connect s31-no-such-network; echo rc=$?; iw dev wlan0 connect s31-no-such-network; echo rc=$?; iw dev wlan0 connect s31-no-such-net2; echo rc=$?'
+echo D; iw dev wlan0 connect s31-no-such-network; echo rc=$?; iw dev wlan0 c
+onnect s31-no-such-network; echo rc=$?; iw dev wlan0 connect s31-no-such-net2; e
+cho rc=$?
+D
+rc=0
+rc=0
+command failed: Operation already in progress (-114)
+rc=142
+[host   19.82s] sent 'echo E; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 300000; iw dev wlan0 scan > /tmp/s.txt 2>&1; echo rc=$? $(grep -c ^BSS /tmp/s.txt) $(head -c 60 /tmp/s.txt | grep -v BSS)'
+echo E; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 300000;
+ iw dev wlan0 scan > /tmp/s.txt 2>&1; echo rc=$? $(grep -c ^BSS /tmp/s.txt) $(he
+ad -c 60 /tmp/s.txt | grep -v BSS)
+E
+rc=0
+[host   26.64s] sent 'echo G; iw dev wlan0 connect s31-no-such-network 2437 xx:xx:xx:xx:xx:xx; echo rc=$?'
+echo G; iw dev wlan0 connect s31-no-such-network 2437 xx:xx:xx:xx:xx:xx; echo rc=$?
+[host   33.22s] sent 'echo F; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 500000; ip link set wlan0 down; echo rc=$?'
+echo F; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 500000; ip link set wlan0 down; echo rc=$?
+[host   37.78s] sent 'ip link set wlan0 up; echo rc=$?'
+ip link set wlan0 up; echo rc=$?
+[host   39.34s] sent 'echo H; iw dev wlan0 disconnect; echo rc=$?'
+echo H; iw dev wlan0 disconnect; echo rc=$?
+[host   43.45s] sent 's31p cat /tmp/d.txt'
+s31p cat /tmp/d.txt
+[host   49.02s] sent 's31p cat /tmp/ev.txt'
+s31p cat /tmp/ev.txt
+
+====================================================================================================
+Kernel #12: after Ctrl-C
+(04-after-hang.log)
+====================================================================================================
+[host    0.00s] sent '\x03'
+^C
+[host    1.56s] sent 'echo alive'
+echo alive
+alive
+ tail -40 > /tmp/d.txt; wc -l /tmp/d.txt
+40 /tmp/d.txt
+[host    5.02s] sent 's31p cat /tmp/d.txt'
+s31p cat /tmp/d.txt
+[   75.425527] s31radio: glue: esp_wifi_disconnect 0 (0x0)
+[   75.425714] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[   83.898760] s31radio: cfg80211: connect refused: joining is locked ("cfg join 1" in /proc/s31radio unlocks it)
+[   85.721897] s31radio: glue: esp_wifi_connect 0 (0x0), join not allowed
+[   85.722337] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, join locked
+[   85.933358] s31radio: cfg80211: connect in state 1, library active: ending that first
+[   85.939739] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 2d313373
+[   85.976108] s31radio: glue: esp_wifi_disconnect 0 (0x0)
+[   85.976473] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[   85.997780] s31radio: glue: esp_wifi_connect 0 (0x0), join not allowed
+[   85.998230] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, join locked
+[   88.453167] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 2d313373
+[   88.458491] s31radio: cfg80211: connect failed after 2481 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   93.009705] s31radio: glue: esp_wifi_connect 0 (0x0), join not allowed
+[   93.010091] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, join locked
+[   95.461027] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 2d313373
+[   95.466423] s31radio: cfg80211: connect failed after 2475 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[host   13.40s] sent 'ps | grep -c iw; cat /proc/loadavg'
+ps | grep -c iw; cat /proc/loadavg
+2
+1.83 0.77 0.29 1/42 138
+
+====================================================================================================
+Kernel #12: iw event log and counters after the blocked scan
+(05-stat.log)
+====================================================================================================
+[host    0.00s] sent 'dmesg -c > /dev/null; cat /tmp/s.txt | head -c 300; s31p cat /tmp/ev.txt'
+dmesg -c > /dev/null; cat /tmp/s.txt | head -c 300; s31p cat /tmp/ev.txt
+88.403188: wlan0 (phy #0): timed out
+93.394195: wlan0 (phy #0): scan started
+93.403598: wlan0 (phy #0): scan aborted: 2412 2417 2422 2427 2432 2437 2442 2447 2452 2457 2462, ""
+95.411472: wlan0 (phy #0): timed out
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat\|stat: ta
+sk\|sram" > /tmp/d.txt; s31p cat /tmp/d.txt
+[  177.813121] s31radio: stat: sram pool 131072 bytes, used 32240, peak 34400, allocs 230, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  177.813878] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 1 (ok 0, aborted 1, not started 0), scan pending 0
+[  177.813973] s31radio: cfg80211: stat: frames received 0, held now 0, bss reported from frames 0, synthesised 0, tx dropped 0
+[  177.814056] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 5 (ok 0, failed 3, cancelled 1, watchdog 0), refused: not open 0, locked 1; disconnects 1, reported 0
+[  177.814163] s31radio: cfg80211: stat: events connected 0 disconnected 5 (stale 2, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  177.814254] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[  177.814343] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+[host    8.88s] sent 'iw dev wlan0 scan trigger; echo rc=$?'
+iw dev wlan0 scan trigger; echo rc=$?
+rc=0
+[host   14.55s] sent 'dmesg -c | grep "cfg80211" > /tmp/d.txt; s31p cat /tmp/d.txt'
+dmesg -c | grep "cfg80211" > /tmp/d.txt; s31p cat /tmp/d.txt
+[  187.040316] s31radio: cfg80211: scan 2: done after 2481 ms (active, channels all): frames 8 beacon 6 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  187.040456] s31radio: cfg80211: scan 2: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36192, kmalloc fallback 0
+
+====================================================================================================
+Final kernel (#13, src/linux 7c60657fa): boot, memory before and after "ip link set wlan0 up"
+(10-final-boot.log)
+====================================================================================================
+[host   14.05s] sent 'uname -v'
+uname -v
+#13 SMP Sat Dec 12 00:16:04 MST 2026
+[host   15.65s] sent 'grep -c "event (80" /usr/bin/s31conn'
+grep -c "event (80" /usr/bin/s31conn
+1
+[host   17.26s] sent 'dmesg | grep "Memory:\\|cfg80211: wlan0"'
+dmesg | grep "Memory:\|cfg80211: wlan0"
+[    0.121058] Memory: 13732K/16384K available (3426K kernel code, 302K rwdata, 558K rodata, 145K init, 179K bss, 2244K reserved, 0K cma-reserved)
+[    2.280626] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[host   19.12s] sent 'free; grep "^Slab" /proc/meminfo'
+free; grep "^Slab" /proc/meminfo
+              total        used        free      shared  buff/cache   available
+Mem:          14164        2792       10788           0         584       10376
+Swap:             0           0           0
+Slab:               1336 kB
+[host   20.77s] sent 'dmesg -n 1; ip link set wlan0 up; echo rc=$?; free; grep "^Slab" /proc/meminfo'
+dmesg -n 1; ip link set wlan0 up; echo rc=$?; free; grep "^Slab" /proc/memin
+fo
+rc=0
+              total        used        free      shared  buff/cache   available
+Mem:          14164        2824       10744           0         596       10336
+Swap:             0           0           0
+Slab:               1372 kB
+[host   22.73s] sent 'grep wlan0 /proc/net/dev'
+grep wlan0 /proc/net/dev
+ wlan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+
+====================================================================================================
+Kernel #13, earlier boot: variants E (scan while connecting), G (address and channel given), F (down while connecting), H (disconnect when idle), B (key given), I (connect while down)
+(07-variants2.log)
+====================================================================================================
+[host    5.02s] sent 'echo E; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 300000; iw dev wlan0 scan trigger; echo rc=$?'
+echo E; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 300000;
+ iw dev wlan0 scan trigger; echo rc=$?
+E
+rc=0
+command failed: Resource busy (-16)
+rc=240
+[host   11.29s] sent 'echo G; iw dev wlan0 connect s31-no-such-network 2437 xx:xx:xx:xx:xx:xx; echo rc=$?'
+echo G; iw dev wlan0 connect s31-no-such-network 2437 xx:xx:xx:xx:xx:xx; ech
+o rc=$?
+G
+rc=0
+[host   17.11s] sent 'echo F; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 500000; ip link set wlan0 down; echo rc=$?'
+echo F; iw dev wlan0 connect s31-no-such-network; echo rc=$?; usleep 500000;
+ ip link set wlan0 down; echo rc=$?
+F
+rc=0
+rc=0
+[host   21.53s] sent 'ip link set wlan0 up; echo rc=$?'
+ip link set wlan0 up; echo rc=$?
+rc=0
+[host   23.13s] sent 'echo H; iw dev wlan0 disconnect; echo rc=$?'
+echo H; iw dev wlan0 disconnect; echo rc=$?
+H
+rc=0
+[host   24.79s] sent 'echo B; iw dev wlan0 connect s31-no-such-network key 0:abcde; echo rc=$?; iw dev wlan0 connect s31-no-such-network auth shared key 0:abcde; echo rc=$?'
+echo B; iw dev wlan0 connect s31-no-such-network key 0:abcde; echo rc=$?; iw
+ dev wlan0 connect s31-no-such-network auth shared key 0:abcde; echo rc=$?
+B
+command failed: Invalid argument (-22)
+rc=234
+command failed: Invalid argument (-22)
+rc=234
+[host   26.80s] sent 'echo I; ip link set wlan0 down; iw dev wlan0 connect s31-no-such-network; echo rc=$?; ip link set wlan0 up'
+echo I; ip link set wlan0 down; iw dev wlan0 connect s31-no-such-network; ec
+ho rc=$?; ip link set wlan0 up
+I
+command failed: Network is down (-100)
+rc=156
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "s31radio" | grep -v "sta
+xt; wc -l /tmp/d.txt
+128 /tmp/d.txt
+[host   30.86s] sent 's31p cat /tmp/d.txt'
+s31p cat /tmp/d.txt
+[   31.960320] s31radio: glue: esp_wifi_connect 0 (0x0), join not allowed
+[   31.961717] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, join locked
+[   34.414176] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 00000000
+[   34.419281] s31radio: cfg80211: connect failed after 2478 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   38.215721] s31radio: glue: esp_wifi_connect 0 (0x0), join not allowed
+[   38.216129] s31radio: cfg80211: connect: started, ssid_len 19, bssid given, channel hint 6, join locked
+[   40.666303] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 00000000
+[   40.671527] s31radio: cfg80211: connect failed after 2477 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   44.047870] s31radio: glue: esp_wifi_connect 0 (0x0), join not allowed
+[   44.049983] s31radio: cfg80211: connect: started, ssid_len 19, bssid any, channel hint 0, join locked
+[   44.646889] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 00000000
+[   44.650678] s31radio: glue: esp_wifi_disconnect 0 (0x0)
+[   44.650961] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[   44.663052] s31radio: glue: esp_wifi_stop 0 (0x0)
+[   44.663241] s31radio: wifi: stop returned 0 (0x0)
+[   44.663311] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[   48.275801] s31radio: glue: esp_wifi_start 0 (0x0)
+[   48.275993] s31radio: wifi: start returned 0 (0x0)
+[   48.276063] s31radio: wifi: WIFI_EVENT_STA_START received
+[   48.276322] s31radio: stat: sram pool 131072 bytes, used 32240, peak 34144, allocs 176, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   48.277641] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[   48.280252] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[   53.576243] s31radio: glue: esp_wifi_stop 0 (0x0)
+[   53.577446] s31radio: wifi: stop returned 0 (0x0)
+[   53.577584] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[   53.843489] s31radio: glue: esp_wifi_start 0 (0x0)
+[   53.843699] s31radio: wifi: start returned 0 (0x0)
+[   53.843773] s31radio: wifi: WIFI_EVENT_STA_START received
+[   53.844037] s31radio: stat: sram pool 131072 bytes, used 32240, peak 34144, allocs 189, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   53.846343] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[   53.850225] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[   55.475035] s31radio: stat: sram pool 131072 bytes, used 32240, peak 34144, allocs 191, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   55.475752] s31radio: cfg80211: stat: wlan0 up, opens 3 stops 2, scans 0 (ok 0, aborted 0, not started 0), scan pending 0
+[   55.475839] s31radio: cfg80211: stat: frames received 0, held now 0, bss reported from frames 0, synthesised 0, tx dropped 0
+[   55.475921] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 3 (ok 0, failed 2, cancelled 1, watchdog 0), refused: not open 0, locked 0; disconnects 1, reported 0
+[   55.476038] s31radio: cfg80211: stat: events connected 0 disconnected 3 (stale 1, lost 0, pending 0), last reason 36, frames heard while connecting 0
+[   55.476128] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[   55.476217] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+[host   45.32s] sent 's31p cat /tmp/ev.txt'
+s31p cat /tmp/ev.txt
+34.363001: wlan0 (phy #0): timed out
+40.615034: wlan0 (phy #0): timed out
+
+====================================================================================================
+Kernel #13, final boot: s31conn 10 5 (28 connects, 15 scans, 5 down/up cycles)
+(11-stress-final.log)
+====================================================================================================
+[host    0.00s] sent 's31conn 10 5'
+s31conn 10 5
+== snapshot: interface up, before
+[   60.550927] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32560, allocs 46, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   60.551683] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 0 (ok 0, aborted 0, not started 0), scan pending 0
+[   60.551776] s31radio: cfg80211: stat: frames received 0, held now 0, bss reported from frames 0, synthesised 0, tx dropped 0
+[   60.551863] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 0 (ok 0, failed 0, cancelled 0, watchdog 0), refused: not open 0, locked 0; disconnects 0, reported 0
+[   60.551979] s31radio: cfg80211: stat: events connected 0 disconnected 0 (stale 0, lost 0, pending 0), last reason 0, frames heard while connecting 0
+[   60.552067] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[   60.552162] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+Mem:          14164        3124       10204           0         836        9912
+MemFree:           10208 kB MemAvailable:       9924 kB Slab:               1420 kB SUnreclaim:         1420 kB KernelStack:         360 kB
+connect A.1: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.1: iw exit 0, 14 bss
+connect A.2: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.2: iw exit 0, 13 bss
+connect A.3: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.3: iw exit 0, 13 bss
+connect A.4: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.4: iw exit 0, 13 bss
+connect A.5: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.5: iw exit 0, 13 bss
+connect A.6: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.6: iw exit 0, 13 bss
+connect A.7: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.7: iw exit 0, 15 bss
+connect A.8: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.8: iw exit 0, 13 bss
+connect A.9: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.9: iw exit 0, 14 bss
+connect A.10: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.10: iw exit 0, 13 bss
+[   63.795633] s31radio: cfg80211: connect failed after 2488 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   66.847076] s31radio: cfg80211: scan 1: done after 2479 ms (active, channels all): frames 10 beacon 4 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[   69.843969] s31radio: cfg80211: connect failed after 2489 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   72.740032] s31radio: cfg80211: scan 2: done after 2477 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[   75.688488] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   78.611999] s31radio: cfg80211: scan 3: done after 2480 ms (active, channels all): frames 8 beacon 5 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[   81.591397] s31radio: cfg80211: connect failed after 2504 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   84.495890] s31radio: cfg80211: scan 4: done after 2481 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[   87.456487] s31radio: cfg80211: connect failed after 2486 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   90.379890] s31radio: cfg80211: scan 5: done after 2479 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[   93.332491] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[   96.259863] s31radio: cfg80211: scan 6: done after 2484 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[   99.220507] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  102.136744] s31radio: cfg80211: scan 7: done after 2478 ms (active, channels all): frames 9 beacon 6 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  105.108711] s31radio: cfg80211: connect failed after 2478 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  108.048292] s31radio: cfg80211: scan 8: done after 2484 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  111.000566] s31radio: cfg80211: connect failed after 2476 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  113.955860] s31radio: cfg80211: scan 9: done after 2481 ms (active, channels all): frames 8 beacon 6 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  116.924478] s31radio: cfg80211: connect failed after 2477 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  119.879979] s31radio: cfg80211: scan 10: done after 2479 ms (active, channels all): frames 9 beacon 4 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+== snapshot: after 10 connects, each followed by a scan
+[  120.378557] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1186, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  120.379276] s31radio: cfg80211: stat: wlan0 up, opens 1 stops 0, scans 10 (ok 10, aborted 0, not started 0), scan pending 0
+[  120.379363] s31radio: cfg80211: stat: frames received 134, held now 0, bss reported from frames 134, synthesised 0, tx dropped 0
+[  120.379447] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 10 (ok 0, failed 10, cancelled 0, watchdog 0), refused: not open 0, locked 0; disconnects 0, reported 0
+[  120.379566] s31radio: cfg80211: stat: events connected 0 disconnected 10 (stale 0, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  120.379657] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[  120.379746] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+Mem:          14164        3268        9948           8         948        9716
+MemFree:            9924 kB MemAvailable:       9692 kB Slab:               1472 kB SUnreclaim:         1472 kB KernelStack:         360 kB
+cycle 1: connect started (iw exit 0), down while it runs
+cycle 1: down exit 0
+cycle 1: up exit 0
+connect cycle 1, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 1: iw exit 0, 13 bss
+[  121.767570] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  121.779809] s31radio: wifi: stop returned 0 (0x0)
+[  121.855268] s31radio: wifi: start returned 0 (0x0)
+[  121.855587] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1223, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  121.856354] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  121.860107] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  124.619126] s31radio: cfg80211: connect failed after 2485 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  127.687702] s31radio: cfg80211: scan 11: done after 2479 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 2: down exit 0
+cycle 2: up exit 0
+connect cycle 2, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 2: iw exit 0, 14 bss
+[  128.304078] s31radio: wifi: stop returned 0 (0x0)
+[  128.378707] s31radio: wifi: start returned 0 (0x0)
+[  128.379027] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1349, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  128.379786] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  128.383634] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  131.151388] s31radio: cfg80211: connect failed after 2489 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  134.207904] s31radio: cfg80211: scan 12: done after 2480 ms (active, channels all): frames 7 beacon 7 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+cycle 3: connect started (iw exit 0), down while it runs
+cycle 3: down exit 0
+cycle 3: up exit 0
+connect cycle 3, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 3: iw exit 0, 13 bss
+[  135.680486] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  135.692525] s31radio: wifi: stop returned 0 (0x0)
+[  135.767170] s31radio: wifi: start returned 0 (0x0)
+[  135.767494] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1504, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  135.768251] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  135.772120] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  138.535385] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  141.508569] s31radio: cfg80211: scan 13: done after 2482 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 4: down exit 0
+cycle 4: up exit 0
+connect cycle 4, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 4: iw exit 0, 13 bss
+[  142.116330] s31radio: wifi: stop returned 0 (0x0)
+[  142.188241] s31radio: wifi: start returned 0 (0x0)
+[  142.188563] s31radio: stat: sram pool 131072 bytes, used 32240, peak 35936, allocs 1628, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  142.190378] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  142.194474] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  144.952609] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  147.927890] s31radio: cfg80211: scan 14: done after 2477 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 5: connect started (iw exit 0), down while it runs
+cycle 5: down exit 0
+cycle 5: up exit 0
+connect cycle 5, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 5: iw exit 0, 13 bss
+[  149.379397] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  149.391758] s31radio: wifi: stop returned 0 (0x0)
+[  149.463848] s31radio: wifi: start returned 0 (0x0)
+[  149.464172] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 1782, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  149.464930] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  149.468863] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  152.230898] s31radio: cfg80211: connect failed after 2487 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  155.207934] s31radio: cfg80211: scan 15: done after 2480 ms (active, channels all): frames 8 beacon 5 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+== snapshot: after 5 down/up cycles
+[  155.775490] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 1901, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  155.776210] s31radio: cfg80211: stat: wlan0 up, opens 6 stops 5, scans 15 (ok 15, aborted 0, not started 0), scan pending 0
+[  155.776303] s31radio: cfg80211: stat: frames received 200, held now 0, bss reported from frames 200, synthesised 0, tx dropped 0
+[  155.776384] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 18 (ok 0, failed 15, cancelled 3, watchdog 0), refused: not open 0, locked 0; disconnects 3, reported 0
+[  155.776498] s31radio: cfg80211: stat: events connected 0 disconnected 18 (stale 3, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  155.776595] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[  155.776686] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+Mem:          14164        3196       10008          20         960        9776
+MemFree:           10008 kB MemAvailable:       9776 kB Slab:               1464 kB SUnreclaim:         1464 kB KernelStack:         360 kB
+connect B.1 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.2: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.3: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.4 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.5: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.6: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.7 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.8: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.9: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.10 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+[  159.004420] s31radio: cfg80211: connect failed after 2488 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  162.092548] s31radio: cfg80211: connect failed after 2480 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  163.180037] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  166.287291] s31radio: cfg80211: connect failed after 2487 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  169.379023] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  170.495441] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  173.611392] s31radio: cfg80211: connect failed after 2490 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  176.704659] s31radio: cfg80211: connect failed after 2482 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  177.795896] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  180.887122] s31radio: cfg80211: connect failed after 2477 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+== snapshot: after 10 more connects (every third cancelled), end
+[  181.474589] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2301, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  181.475405] s31radio: cfg80211: stat: wlan0 up, opens 6 stops 5, scans 15 (ok 15, aborted 0, not started 0), scan pending 0
+[  181.475494] s31radio: cfg80211: stat: frames received 200, held now 0, bss reported from frames 200, synthesised 0, tx dropped 0
+[  181.475580] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 28 (ok 0, failed 22, cancelled 6, watchdog 0), refused: not open 0, locked 0; disconnects 6, reported 0
+[  181.475695] s31radio: cfg80211: stat: events connected 0 disconnected 28 (stale 6, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  181.475787] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[  181.475873] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+Mem:          14164        3168       10032          24         964        9800
+MemFree:           10020 kB MemAvailable:       9788 kB Slab:               1464 kB SUnreclaim:         1464 kB KernelStack:         360 kB
+== cfg80211 events seen by iw: 22 timed out, 0 failed, 0 connected, 0 scans aborted
+s31conn: finished, 166 lines
+[host  157.59s] sent 'dmesg | grep -c "WARN\\|BUG\\|Oops\\|Call Trace\\|PAYLOAD"'
+dmesg | grep -c "WARN\|BUG\|Oops\|Call Trace\|PAYLOAD"
+0
+
+====================================================================================================
+Kernel #13, final boot: data path without association (T1 no carrier, T2 txforce, T3 and T4 injected ARP requests, T5 txforce off, T6 down with txforce on)
+(12-data-final.log)
+====================================================================================================
+[host    1.61s] sent 'echo T1 no carrier; ip addr add 192.0.2.2/24 dev wlan0; echo rc=$?; grep -c LOWER_UP /sys/class/net/wlan0/flags; cat /sys/class/net/wlan0/carrier; ping -c 3 -W 1 192.0.2.1 > /tmp/p.txt 2>&1; echo rc=$?; tail -n 1 /tmp/p.txt'
+echo T1 no carrier; ip addr add 192.0.2.2/24 dev wlan0; echo rc=$?; grep -c
+LOWER_UP /sys/class/net/wlan0/flags; cat /sys/class/net/wlan0/carrier; ping -c 3
+ -W 1 192.0.2.1 > /tmp/p.txt 2>&1; echo rc=$?; tail -n 1 /tmp/p.txt
+T1 no carrier
+rc=0
+0
+0
+[host    4.42s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\\|cfg80211: tx\\|stat: sram\\|WARN\\|BUG\\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|cfg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev
+rc=1
+3 packets transmitted, 0 packets received, 100% packet loss
+~ # echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|c
+fg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; gre
+p wlan0 /proc/net/dev
+[  243.664508] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2301, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  243.666757] s31radio: cfg80211: stat: tx queued 0, sent 0, errors 0 (last 0x0), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 0
+[  243.666848] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:       0       0    0    0    0     0          0         0        0       0    0    3    0     0       0          0
+[host   10.34s] sent 'echo T2 txforce; echo "cfg txforce 1" > /proc/s31radio; echo rc=$?; cat /sys/class/net/wlan0/carrier; ping -c 3 -W 1 192.0.2.1 > /tmp/p.txt 2>&1; echo rc=$?; tail -n 1 /tmp/p.txt'
+echo T2 txforce; echo "cfg txforce 1" > /proc/s31radio; echo rc=$?; cat /sys
+/class/net/wlan0/carrier; ping -c 3 -W 1 192.0.2.1 > /tmp/p.txt 2>&1; echo rc=$?
+; tail -n 1 /tmp/p.txt
+T2 txforce
+rc=0
+1
+[host   13.00s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\\|cfg80211: tx\\|stat: sram\\|WARN\\|BUG\\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|cfg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev
+rc=1
+3 packets transmitted, 0 packets received, 100% packet loss
+~ # echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|c
+fg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; gre
+p wlan0 /proc/net/dev
+[  249.053873] s31radio: cfg80211: tx: frame of 42 bytes not sent, esp_wifi_internal_tx 0x3006
+[  252.238095] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2301, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  252.239290] s31radio: cfg80211: stat: tx queued 3, sent 0, errors 3 (last 0x3006), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 1
+[  252.239380] s31radio: cfg80211: stat: rx frames 0 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:       0       0    0    0    0     0          0         0        0       0    3    3    0     0       0          0
+[host   18.97s] sent 'echo T3 rxinject 10; echo "cfg rxinject 10" > /proc/s31radio; echo rc=$?; usleep 300000; ip neigh show dev wlan0 | s31p cat; ping -c 3 -W 1 192.0.2.1 > /tmp/p.txt 2>&1; echo rc=$?; tail -n 1 /tmp/p.txt'
+echo T3 rxinject 10; echo "cfg rxinject 10" > /proc/s31radio; echo rc=$?; us
+leep 300000; ip neigh show dev wlan0 | s31p cat; ping -c 3 -W 1 192.0.2.1 > /tmp
+/p.txt 2>&1; echo rc=$?; tail -n 1 /tmp/p.txt
+T3 rxinject 10
+rc=0
+192.0.2.1 lladdr xx:xx:xx:xx:xx:xx used 7/60/0 probes 6 STALE
+[host   22.23s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\\|cfg80211: tx\\|stat: sram\\|WARN\\|BUG\\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|cfg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev
+rc=1
+3 packets transmitted, 0 packets received, 100% packet loss
+~ # echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|c
+fg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; gre
+p wlan0 /proc/net/dev
+[  261.523236] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2301, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  261.524299] s31radio: cfg80211: stat: tx queued 16, sent 0, errors 16 (last 0x3006), no-memory retries 0, queue stops 0, purged 0, in queue 0, txforce 1
+[  261.524399] s31radio: cfg80211: stat: rx frames 10 (deferred 5, injected 10), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:     420      10    0    0    0     0          0         0        0       0   16    3    0     0       0          0
+echo T4 rxinject 1000 x3; for i in 1 2 3; do echo "cfg rxinject 1000" > /pro
+c/s31radio; done; echo rc=$?
+T4 rxinject 1000 x3
+rc=0
+[host   33.13s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\\|cfg80211: tx\\|stat: sram\\|WARN\\|BUG\\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|c
+fg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; gre
+p wlan0 /proc/net/dev
+[  271.740888] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2301, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  271.742911] s31radio: cfg80211: stat: tx queued 1052, sent 0, errors 1052 (last 0x3006), no-memory retries 0, queue stops 43, purged 0, in queue 0, txforce 1
+[  271.743007] s31radio: cfg80211: stat: rx frames 3010 (deferred 1505, injected 3010), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:  126420    3010    0    0    0     0          0         0        0       0 1052    3    0     0       0          0
+[host   38.39s] sent 'echo T5 txforce off; echo "cfg txforce 0" > /proc/s31radio; cat /sys/class/net/wlan0/carrier; ping -c 2 -W 1 192.0.2.1 > /tmp/p.txt 2>&1; tail -n 1 /tmp/p.txt'
+echo T5 txforce off; echo "cfg txforce 0" > /proc/s31radio; cat /sys/class/n
+et/wlan0/carrier; ping -c 2 -W 1 192.0.2.1 > /tmp/p.txt 2>&1; tail -n 1 /tmp/p.t
+xt
+T5 txforce off
+0
+2 packets transmitted, 0 packets received, 100% packet loss
+[host   41.05s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\\|cfg80211: tx\\|stat: sram\\|WARN\\|BUG\\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|c
+fg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; gre
+p wlan0 /proc/net/dev
+[  279.666384] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2301, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  279.667459] s31radio: cfg80211: stat: tx queued 1052, sent 0, errors 1052 (last 0x3006), no-memory retries 0, queue stops 43, purged 0, in queue 0, txforce 0
+[  279.667554] s31radio: cfg80211: stat: rx frames 3010 (deferred 1505, injected 3010), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:  126420    3010    0    0    0     0          0         0        0       0 1052    6    0     0       0          0
+[host   46.32s] sent 'echo T6 down with txforce; echo "cfg txforce 1" > /proc/s31radio; ip link set wlan0 down; echo rc=$?; ip link set wlan0 up; echo rc=$?; cat /sys/class/net/wlan0/carrier; ip addr del 192.0.2.2/24 dev wlan0; free; grep "^Slab" /proc/meminfo'
+echo T6 down with txforce; echo "cfg txforce 1" > /proc/s31radio; ip link se
+t wlan0 down; echo rc=$?; ip link set wlan0 up; echo rc=$?; cat /sys/class/net/w
+lan0/carrier; ip addr del 192.0.2.2/24 dev wlan0; free; grep "^Slab" /proc/memin
+fo
+T6 down with txforce
+rc=0
+rc=0
+0
+              total        used        free      shared  buff/cache   available
+Mem:          14164        3060       10080          32        1024        9872
+Swap:             0           0           0
+Slab:               1412 kB
+[host   48.33s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\\|cfg80211: tx\\|stat: sram\\|WARN\\|BUG\\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x\|c
+fg80211: tx\|stat: sram\|WARN\|BUG\|Oops" > /tmp/d.txt; s31p cat /tmp/d.txt; gre
+p wlan0 /proc/net/dev
+[  285.100472] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2312, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  286.947665] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2314, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  286.948821] s31radio: cfg80211: stat: tx queued 1052, sent 0, errors 1052 (last 0x3006), no-memory retries 0, queue stops 43, purged 0, in queue 0, txforce 0
+[  286.948925] s31radio: cfg80211: stat: rx frames 3010 (deferred 1505, injected 3010), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:  126420    3010    0    0    0     0          0         0        0       0 1052    6    0     0       0          0
+
+====================================================================================================
+Kernel #13, final boot: injected floods one at a time (each line group: driver tx, driver rx, softnet_stat, /proc/net/dev)
+(13-flood.log)
+====================================================================================================
+[host    0.00s] sent 'dmesg -c >/dev/null; ip addr add 192.0.2.2/24 dev wlan0; echo "cfg txforce 1" > /proc/s31radio; echo "cfg rxinject 2" > /proc/s31radio; cat /sys/class/net/wlan0/tx_queue_len'
+dmesg -c >/dev/null; ip addr add 192.0.2.2/24 dev wlan0; echo "cfg txforce 1
+" > /proc/s31radio; echo "cfg rxinject 2" > /proc/s31radio; cat /sys/class/net/w
+lan0/tx_queue_len
+1000
+[host    1.81s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" | sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" |
+ sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep
+wlan0 /proc/net/dev
+tx queued 1054, sent 0, errors 1054 (last 0x3006), no-memory retries 0
+rx frames 3012 (deferred 1506, injected 3012), not connected 0, bad le
+00000000 00000000 00000000 00000000 0000
+00000bc4 00000000 00000000 00000000 0000
+ wlan0:  126504    3012    0    0    0     0          0         0        0       0 1054    6    0     0       0          0
+[host    3.87s] sent 'echo "cfg rxinject 1000" > /proc/s31radio'
+echo "cfg rxinject 1000" > /proc/s31radio
+[host    7.68s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" | sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" |
+ sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep
+wlan0 /proc/net/dev
+tx queued 2054, sent 0, errors 2054 (last 0x3006), no-memory retries 0
+rx frames 4012 (deferred 2006, injected 4012), not connected 0, bad le
+00000000 00000000 00000000 00000000 0000
+00000fac 00000000 00000000 00000000 0000
+ wlan0:  168504    4012    0    0    0     0          0         0        0       0 2054    6    0     0       0          0
+[host    9.74s] sent 'echo "cfg rxinject 1000" > /proc/s31radio'
+echo "cfg rxinject 1000" > /proc/s31radio
+[host   13.55s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" | sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" |
+ sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep
+wlan0 /proc/net/dev
+tx queued 3054, sent 0, errors 3054 (last 0x3006), no-memory retries 0
+rx frames 5012 (deferred 2506, injected 5012), not connected 0, bad le
+00000000 00000000 00000000 00000000 0000
+00001394 00000000 00000000 00000000 0000
+ wlan0:  210504    5012    0    0    0     0          0         0        0       0 3054    6    0     0       0          0
+[host   15.61s] sent 'echo "cfg rxinject 100" > /proc/s31radio'
+echo "cfg rxinject 100" > /proc/s31radio
+[host   19.22s] sent 'echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" | sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep wlan0 /proc/net/dev'
+echo "wifi stat" > /proc/s31radio; dmesg -c | grep "cfg80211: stat: [tr]x" |
+ sed "s/.*stat: //" | cut -c1-70; cat /proc/net/softnet_stat | cut -c1-40; grep
+wlan0 /proc/net/dev
+tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0
+rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad le
+00000000 00000000 00000000 00000000 0000
+000013f8 00000000 00000000 00000000 0000
+ wlan0:  214704    5112    0    0    0     0          0         0        0       0 3154    6    0     0       0          0
+[host   21.28s] sent 'echo "cfg txforce 0" > /proc/s31radio; ip addr del 192.0.2.2/24 dev wlan0'
+echo "cfg txforce 0" > /proc/s31radio; ip addr del 192.0.2.2/24 dev wlan0
+
+====================================================================================================
+Kernel #13, final boot: stage 3 regression s31stress 20 5, then s31conn 20 10 (55 connects, 30 scans, 10 down/up cycles)
+(14-regress-long.log)
+====================================================================================================
+[host    0.00s] sent 's31stress 20 5'
+s31stress 20 5
+== snapshot: interface up, before
+[  371.346812] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 2314, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  371.347576] s31radio: cfg80211: stat: wlan0 up, opens 7 stops 6, scans 15 (ok 15, aborted 0, not started 0), scan pending 0
+[  371.347672] s31radio: cfg80211: stat: frames received 200, held now 0, bss reported from frames 200, synthesised 0, tx dropped 0
+[  371.347761] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 28 (ok 0, failed 22, cancelled 6, watchdog 0), refused: not open 0, locked 0; disconnects 6, reported 0
+[  371.347879] s31radio: cfg80211: stat: events connected 0 disconnected 28 (stale 6, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  371.347973] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  371.348079] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+Mem:          14164        3096       10044          32        1024        9836
+MemFree:           10044 kB MemAvailable:       9836 kB Slab:               1460 kB SUnreclaim:         1460 kB KernelStack:         344 kB
+scan A.1: iw exit 0, 14 bss
+scan A.2: iw exit 0, 13 bss
+scan A.3: iw exit 0, 13 bss
+scan A.4: iw exit 0, 12 bss
+scan A.5: iw exit 0, 13 bss
+scan A.6: iw exit 0, 14 bss
+scan A.7: iw exit 0, 13 bss
+scan A.8: iw exit 0, 14 bss
+scan A.9: iw exit 0, 13 bss
+scan A.10: iw exit 0, 14 bss
+scan A.11: iw exit 0, 16 bss
+scan A.12: iw exit 0, 13 bss
+scan A.13: iw exit 0, 13 bss
+scan A.14: iw exit 0, 14 bss
+scan A.15: iw exit 0, 14 bss
+scan A.16: iw exit 0, 13 bss
+scan A.17: iw exit 0, 15 bss
+scan A.18: iw exit 0, 13 bss
+scan A.19: iw exit 0, 13 bss
+scan A.20: iw exit 0, 14 bss
+[  374.387861] s31radio: cfg80211: scan 16: done after 2479 ms (active, channels all): frames 7 beacon 7 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  374.388284] s31radio: cfg80211: scan 16: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  377.223816] s31radio: cfg80211: scan 17: done after 2479 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  377.224244] s31radio: cfg80211: scan 17: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  380.047878] s31radio: cfg80211: scan 18: done after 2477 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  380.048302] s31radio: cfg80211: scan 18: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  382.884141] s31radio: cfg80211: scan 19: done after 2483 ms (active, channels all): frames 5 beacon 7 presp (0 called beacon by the library), kept 12 (0 weaker, 0 dropped, 12 in atomic context), bss from frames 12, malformed 0, ds channel differs 0, no channel 0
+[  382.884570] s31radio: cfg80211: scan 19: records 12 of 12, 12 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  385.703914] s31radio: cfg80211: scan 20: done after 2480 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  385.704339] s31radio: cfg80211: scan 20: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  388.535930] s31radio: cfg80211: scan 21: done after 2479 ms (active, channels all): frames 7 beacon 7 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  388.536355] s31radio: cfg80211: scan 21: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  391.375762] s31radio: cfg80211: scan 22: done after 2477 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  391.376184] s31radio: cfg80211: scan 22: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  394.212078] s31radio: cfg80211: scan 23: done after 2477 ms (active, channels all): frames 9 beacon 5 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  394.212504] s31radio: cfg80211: scan 23: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  397.051748] s31radio: cfg80211: scan 24: done after 2477 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  397.052172] s31radio: cfg80211: scan 24: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  399.884053] s31radio: cfg80211: scan 25: done after 2483 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  399.884477] s31radio: cfg80211: scan 25: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  402.724393] s31radio: cfg80211: scan 26: done after 2483 ms (active, channels all): frames 11 beacon 5 presp (0 called beacon by the library), kept 16 (0 weaker, 0 dropped, 16 in atomic context), bss from frames 16, malformed 0, ds channel differs 0, no channel 0
+[  402.724812] s31radio: cfg80211: scan 26: records 16 of 16, 16 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  405.596507] s31radio: cfg80211: scan 27: done after 2482 ms (active, channels all): frames 8 beacon 5 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  405.596933] s31radio: cfg80211: scan 27: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  408.427882] s31radio: cfg80211: scan 28: done after 2480 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  408.428306] s31radio: cfg80211: scan 28: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  411.255997] s31radio: cfg80211: scan 29: done after 2479 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  411.256424] s31radio: cfg80211: scan 29: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  414.093041] s31radio: cfg80211: scan 30: done after 2482 ms (active, channels all): frames 8 beacon 6 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  414.094720] s31radio: cfg80211: scan 30: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  416.927846] s31radio: cfg80211: scan 31: done after 2479 ms (active, channels all): frames 8 beacon 5 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  416.928275] s31radio: cfg80211: scan 31: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  419.760519] s31radio: cfg80211: scan 32: done after 2480 ms (active, channels all): frames 7 beacon 8 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  419.760949] s31radio: cfg80211: scan 32: records 15 of 15, 15 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  422.603807] s31radio: cfg80211: scan 33: done after 2476 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  422.604231] s31radio: cfg80211: scan 33: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  425.431773] s31radio: cfg80211: scan 34: done after 2483 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  425.432202] s31radio: cfg80211: scan 34: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  428.268346] s31radio: cfg80211: scan 35: done after 2478 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  428.268772] s31radio: cfg80211: scan 35: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+== snapshot: after 20 scans
+[  428.763256] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 3649, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  428.763983] s31radio: cfg80211: stat: wlan0 up, opens 7 stops 6, scans 35 (ok 35, aborted 0, not started 0), scan pending 0
+[  428.764077] s31radio: cfg80211: stat: frames received 471, held now 0, bss reported from frames 471, synthesised 0, tx dropped 0
+[  428.764158] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 28 (ok 0, failed 22, cancelled 6, watchdog 0), refused: not open 0, locked 0; disconnects 6, reported 0
+[  428.764270] s31radio: cfg80211: stat: events connected 0 disconnected 28 (stale 6, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  428.764362] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  428.764463] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+Mem:          14164        3020       10112          36        1032        9908
+MemFree:           10112 kB MemAvailable:       9908 kB Slab:               1460 kB SUnreclaim:         1460 kB KernelStack:         344 kB
+cycle 1: down exit 0
+cycle 1: up exit 0
+cycle 1: scan after up: 13 bss
+[  429.230209] s31radio: wifi: stop returned 0 (0x0)
+[  429.230418] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[  429.302732] s31radio: wifi: start returned 0 (0x0)
+[  429.302808] s31radio: wifi: WIFI_EVENT_STA_START received
+[  429.303071] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 3660, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  429.303841] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  429.307764] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  431.939762] s31radio: cfg80211: scan 36: done after 2480 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  431.940190] s31radio: cfg80211: scan 36: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+cycle 2: down while a scan runs
+cycle 2: down exit 0
+cycle 2: up exit 0
+cycle 2: scan after up: 13 bss
+[  433.382647] s31radio: cfg80211: scan 37: ABORTED after 831 ms (active, channels all): frames 4 beacon 6 presp (0 called beacon by the library), kept 10 (0 weaker, 0 dropped, 10 in atomic context), bss from frames 10, malformed 0, ds channel differs 0, no channel 0
+[  433.383061] s31radio: cfg80211: scan 37: records 10 of 10, 10 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  433.396735] s31radio: wifi: stop returned 0 (0x0)
+[  433.396812] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[  433.470747] s31radio: wifi: start returned 0 (0x0)
+[  433.470821] s31radio: wifi: WIFI_EVENT_STA_START received
+[  433.471077] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 3785, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  433.471842] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  433.475147] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  436.110416] s31radio: cfg80211: scan 38: done after 2485 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  436.111006] s31radio: cfg80211: scan 38: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+cycle 3: down exit 0
+cycle 3: up exit 0
+cycle 3: scan after up: 14 bss
+[  436.722145] s31radio: wifi: stop returned 0 (0x0)
+[  436.722360] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[  436.794607] s31radio: wifi: start returned 0 (0x0)
+[  436.794676] s31radio: wifi: WIFI_EVENT_STA_START received
+[  436.794925] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 3863, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  436.795684] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  436.799058] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  439.427814] s31radio: cfg80211: scan 39: done after 2479 ms (active, channels all): frames 8 beacon 6 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  439.428242] s31radio: cfg80211: scan 39: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+cycle 4: down exit 0
+cycle 4: up exit 0
+cycle 4: scan after up: 13 bss
+[  440.027540] s31radio: wifi: stop returned 0 (0x0)
+[  440.027609] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[  440.099931] s31radio: wifi: start returned 0 (0x0)
+[  440.100004] s31radio: wifi: WIFI_EVENT_STA_START received
+[  440.100259] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 3943, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  440.101033] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  440.105054] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  442.735560] s31radio: cfg80211: scan 40: done after 2480 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  442.735985] s31radio: cfg80211: scan 40: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+cycle 5: down exit 0
+cycle 5: up exit 0
+cycle 5: scan after up: 13 bss
+[  443.334860] s31radio: wifi: stop returned 0 (0x0)
+[  443.334931] s31radio: wifi: WIFI_EVENT_STA_STOP received
+[  443.407346] s31radio: wifi: start returned 0 (0x0)
+[  443.407417] s31radio: wifi: WIFI_EVENT_STA_START received
+[  443.407672] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 4024, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  443.408438] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  443.412234] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  446.044023] s31radio: cfg80211: scan 41: done after 2477 ms (active, channels all): frames 8 beacon 5 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  446.044455] s31radio: cfg80211: scan 41: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+== snapshot: after 5 down/up cycles
+[  446.593975] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36064, allocs 4091, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  446.594953] s31radio: cfg80211: stat: wlan0 up, opens 12 stops 11, scans 41 (ok 40, aborted 1, not started 0), scan pending 0
+[  446.595043] s31radio: cfg80211: stat: frames received 547, held now 0, bss reported from frames 547, synthesised 0, tx dropped 0
+[  446.595131] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 28 (ok 0, failed 22, cancelled 6, watchdog 0), refused: not open 0, locked 0; disconnects 6, reported 0
+[  446.595250] s31radio: cfg80211: stat: events connected 0 disconnected 28 (stale 6, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  446.595337] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  446.595436] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+Mem:          14164        3044       10072          52        1048        9868
+MemFree:           10072 kB MemAvailable:       9868 kB Slab:               1464 kB SUnreclaim:         1464 kB KernelStack:         344 kB
+scan B.1: iw exit 0, 13 bss
+scan B.2: iw exit 0, 13 bss
+scan B.3: iw exit 0, 13 bss
+scan B.4: iw exit 0, 13 bss
+scan B.5: iw exit 0, 13 bss
+scan B.6: iw exit 0, 15 bss
+scan B.7: iw exit 0, 13 bss
+scan B.8: iw exit 0, 13 bss
+scan B.9: iw exit 0, 13 bss
+scan B.10: iw exit 0, 13 bss
+scan B.11: iw exit 0, 13 bss
+scan B.12: iw exit 0, 15 bss
+scan B.13: iw exit 0, 13 bss
+scan B.14: iw exit 0, 14 bss
+scan B.15: iw exit 0, 14 bss
+scan B.16: iw exit 0, 16 bss
+scan B.17: iw exit 0, 13 bss
+scan B.18: iw exit 0, 13 bss
+scan B.19: iw exit 0, 13 bss
+scan B.20: iw exit 0, 13 bss
+[  449.627832] s31radio: cfg80211: scan 42: done after 2477 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  449.628263] s31radio: cfg80211: scan 42: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  452.455871] s31radio: cfg80211: scan 43: done after 2479 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  452.456302] s31radio: cfg80211: scan 43: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  455.291883] s31radio: cfg80211: scan 44: done after 2477 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  455.292310] s31radio: cfg80211: scan 44: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  458.111729] s31radio: cfg80211: scan 45: done after 2479 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  458.112151] s31radio: cfg80211: scan 45: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  460.939912] s31radio: cfg80211: scan 46: done after 2479 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  460.940346] s31radio: cfg80211: scan 46: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  463.760272] s31radio: cfg80211: scan 47: done after 2477 ms (active, channels all): frames 9 beacon 6 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  463.760700] s31radio: cfg80211: scan 47: records 15 of 15, 15 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36064, kmalloc fallback 0
+[  466.603887] s31radio: cfg80211: scan 48: done after 2479 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  466.604318] s31radio: cfg80211: scan 48: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  469.427815] s31radio: cfg80211: scan 49: done after 2480 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  469.428247] s31radio: cfg80211: scan 49: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  472.259823] s31radio: cfg80211: scan 50: done after 2483 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  472.260251] s31radio: cfg80211: scan 50: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  475.086315] s31radio: cfg80211: scan 51: done after 2479 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  475.086975] s31radio: cfg80211: scan 51: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  477.916058] s31radio: cfg80211: scan 52: done after 2482 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  477.916490] s31radio: cfg80211: scan 52: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  480.739985] s31radio: cfg80211: scan 53: done after 2479 ms (active, channels all): frames 6 beacon 9 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  480.740412] s31radio: cfg80211: scan 53: records 15 of 15, 15 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  483.587695] s31radio: cfg80211: scan 54: done after 2477 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  483.588135] s31radio: cfg80211: scan 54: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  486.416485] s31radio: cfg80211: scan 55: done after 2485 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  486.416916] s31radio: cfg80211: scan 55: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  489.252341] s31radio: cfg80211: scan 56: done after 2480 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  489.252777] s31radio: cfg80211: scan 56: records 14 of 14, 14 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  492.098757] s31radio: cfg80211: scan 57: done after 2487 ms (active, channels all): frames 9 beacon 7 presp (0 called beacon by the library), kept 16 (0 weaker, 0 dropped, 16 in atomic context), bss from frames 16, malformed 0, ds channel differs 0, no channel 0
+[  492.099346] s31radio: cfg80211: scan 57: records 16 of 16, 16 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  494.943914] s31radio: cfg80211: scan 58: done after 2479 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  494.944343] s31radio: cfg80211: scan 58: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  497.776069] s31radio: cfg80211: scan 59: done after 2483 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  497.776503] s31radio: cfg80211: scan 59: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  500.604023] s31radio: cfg80211: scan 60: done after 2480 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  500.604447] s31radio: cfg80211: scan 60: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+[  503.428497] s31radio: cfg80211: scan 61: done after 2482 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  503.428928] s31radio: cfg80211: scan 61: records 13 of 13, 13 also seen as frames (rssi differs by at most 0, channel differs 0), 0 synthesised; sram used 32240 peak 36096, kmalloc fallback 0
+== snapshot: after 20 more scans, end
+[  503.912820] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36096, allocs 5429, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  503.914609] s31radio: cfg80211: stat: wlan0 up, opens 12 stops 11, scans 61 (ok 60, aborted 1, not started 0), scan pending 0
+[  503.914705] s31radio: cfg80211: stat: frames received 816, held now 0, bss reported from frames 816, synthesised 0, tx dropped 0
+[  503.914791] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 28 (ok 0, failed 22, cancelled 6, watchdog 0), refused: not open 0, locked 0; disconnects 6, reported 0
+[  503.914913] s31radio: cfg80211: stat: events connected 0 disconnected 28 (stale 6, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  503.915005] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  503.915106] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+Mem:          14164        2900       10200          68        1064        9996
+MemFree:           10200 kB MemAvailable:       9996 kB Slab:               1456 kB SUnreclaim:         1456 kB KernelStack:         344 kB
+s31stress: finished, 268 lines
+[host  169.60s] sent 's31conn 20 10'
+s31conn 20 10
+== snapshot: interface up, before
+[  541.347333] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36096, allocs 5429, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  541.348055] s31radio: cfg80211: stat: wlan0 up, opens 12 stops 11, scans 61 (ok 60, aborted 1, not started 0), scan pending 0
+[  541.348143] s31radio: cfg80211: stat: frames received 816, held now 0, bss reported from frames 816, synthesised 0, tx dropped 0
+[  541.348230] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 28 (ok 0, failed 22, cancelled 6, watchdog 0), refused: not open 0, locked 0; disconnects 6, reported 0
+[  541.348348] s31radio: cfg80211: stat: events connected 0 disconnected 28 (stale 6, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  541.348444] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  541.348544] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:  214704    5112    0    0    0     0          0         0        0       0 3154    6    0     0       0          0
+Mem:          14164        3000       10124          44        1040        9920
+MemFree:           10124 kB MemAvailable:       9920 kB Slab:               1488 kB SUnreclaim:         1488 kB KernelStack:         352 kB
+connect A.1: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.1: iw exit 0, 13 bss
+connect A.2: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.2: iw exit 0, 14 bss
+connect A.3: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.3: iw exit 0, 16 bss
+connect A.4: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.4: iw exit 0, 14 bss
+connect A.5: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.5: iw exit 0, 13 bss
+connect A.6: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.6: iw exit 0, 14 bss
+connect A.7: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.7: iw exit 0, 13 bss
+connect A.8: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.8: iw exit 0, 13 bss
+connect A.9: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.9: iw exit 0, 14 bss
+connect A.10: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.10: iw exit 0, 13 bss
+connect A.11: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.11: iw exit 0, 15 bss
+connect A.12: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.12: iw exit 0, 14 bss
+connect A.13: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.13: iw exit 0, 12 bss
+connect A.14: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.14: iw exit 0, 13 bss
+connect A.15: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.15: iw exit 0, 14 bss
+connect A.16: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.16: iw exit 0, 14 bss
+connect A.17: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.17: iw exit 0, 15 bss
+connect A.18: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.18: iw exit 0, 14 bss
+connect A.19: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.19: iw exit 0, 15 bss
+connect A.20: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan A.20: iw exit 0, 15 bss
+[  544.551606] s31radio: cfg80211: connect failed after 2486 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  547.528072] s31radio: cfg80211: scan 62: done after 2479 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  550.490502] s31radio: cfg80211: connect failed after 2489 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  553.347779] s31radio: cfg80211: scan 63: done after 2477 ms (active, channels all): frames 8 beacon 6 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  556.319481] s31radio: cfg80211: connect failed after 2491 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  559.171694] s31radio: cfg80211: scan 64: done after 2479 ms (active, channels all): frames 10 beacon 6 presp (0 called beacon by the library), kept 16 (0 weaker, 0 dropped, 16 in atomic context), bss from frames 16, malformed 0, ds channel differs 0, no channel 0
+[  562.159020] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  565.224418] s31radio: cfg80211: scan 65: done after 2481 ms (active, channels all): frames 9 beacon 5 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  568.194901] s31radio: cfg80211: connect failed after 2487 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  571.059665] s31radio: cfg80211: scan 66: done after 2477 ms (active, channels all): frames 8 beacon 5 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  574.014529] s31radio: cfg80211: connect failed after 2483 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  576.900708] s31radio: cfg80211: scan 67: done after 2478 ms (active, channels all): frames 9 beacon 5 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  579.875341] s31radio: cfg80211: connect failed after 2495 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  582.759932] s31radio: cfg80211: scan 68: done after 2480 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  585.715341] s31radio: cfg80211: connect failed after 2481 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  588.596074] s31radio: cfg80211: scan 69: done after 2483 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  591.550377] s31radio: cfg80211: connect failed after 2488 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  594.435921] s31radio: cfg80211: scan 70: done after 2478 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  597.406488] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  600.296169] s31radio: cfg80211: scan 71: done after 2479 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  603.259215] s31radio: cfg80211: connect failed after 2485 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  606.155953] s31radio: cfg80211: scan 72: done after 2478 ms (active, channels all): frames 7 beacon 8 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  609.126996] s31radio: cfg80211: connect failed after 2480 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  612.023932] s31radio: cfg80211: scan 73: done after 2477 ms (active, channels all): frames 7 beacon 7 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  614.999151] s31radio: cfg80211: connect failed after 2482 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  617.916216] s31radio: cfg80211: scan 74: done after 2477 ms (active, channels all): frames 5 beacon 7 presp (0 called beacon by the library), kept 12 (0 weaker, 0 dropped, 12 in atomic context), bss from frames 12, malformed 0, ds channel differs 0, no channel 0
+[  620.870575] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  623.779990] s31radio: cfg80211: scan 75: done after 2479 ms (active, channels all): frames 8 beacon 5 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+[  626.742178] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  629.656017] s31radio: cfg80211: scan 76: done after 2479 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  632.627605] s31radio: cfg80211: connect failed after 2483 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  635.548245] s31radio: cfg80211: scan 77: done after 2484 ms (active, channels all): frames 7 beacon 7 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  638.520820] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  641.444425] s31radio: cfg80211: scan 78: done after 2480 ms (active, channels all): frames 8 beacon 7 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  644.416649] s31radio: cfg80211: connect failed after 2480 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  647.343945] s31radio: cfg80211: scan 79: done after 2478 ms (active, channels all): frames 8 beacon 6 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+[  650.312803] s31radio: cfg80211: connect failed after 2481 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  653.231999] s31radio: cfg80211: scan 80: done after 2477 ms (active, channels all): frames 8 beacon 7 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+[  656.208408] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  659.131815] s31radio: cfg80211: scan 81: done after 2478 ms (active, channels all): frames 7 beacon 8 presp (0 called beacon by the library), kept 15 (0 weaker, 0 dropped, 15 in atomic context), bss from frames 15, malformed 0, ds channel differs 0, no channel 0
+== snapshot: after 20 connects, each followed by a scan
+[  659.747353] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 7720, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  659.748087] s31radio: cfg80211: stat: wlan0 up, opens 12 stops 11, scans 81 (ok 80, aborted 1, not started 0), scan pending 0
+[  659.748182] s31radio: cfg80211: stat: frames received 1094, held now 0, bss reported from frames 1094, synthesised 0, tx dropped 0
+[  659.748271] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 48 (ok 0, failed 42, cancelled 6, watchdog 0), refused: not open 0, locked 0; disconnects 6, reported 0
+[  659.748390] s31radio: cfg80211: stat: events connected 0 disconnected 48 (stale 6, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  659.748483] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  659.748584] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:  214704    5112    0    0    0     0          0         0        0       0 3154    6    0     0       0          0
+Mem:          14164        3052       10064          52        1048        9860
+MemFree:           10048 kB MemAvailable:       9844 kB Slab:               1472 kB SUnreclaim:         1472 kB KernelStack:         352 kB
+cycle 1: connect started (iw exit 0), down while it runs
+cycle 1: down exit 0
+cycle 1: up exit 0
+connect cycle 1, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 1: iw exit 0, 13 bss
+[  661.107692] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  661.118941] s31radio: wifi: stop returned 0 (0x0)
+[  661.191117] s31radio: wifi: start returned 0 (0x0)
+[  661.191455] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 7757, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  661.192241] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  661.195921] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  663.954742] s31radio: cfg80211: connect failed after 2485 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  667.003878] s31radio: cfg80211: scan 82: done after 2476 ms (active, channels all): frames 7 beacon 6 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 2: down exit 0
+cycle 2: up exit 0
+connect cycle 2, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 2: iw exit 0, 13 bss
+[  667.615541] s31radio: wifi: stop returned 0 (0x0)
+[  667.689036] s31radio: wifi: start returned 0 (0x0)
+[  667.690734] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 7885, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  667.691575] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  667.695489] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  670.455463] s31radio: cfg80211: connect failed after 2485 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  673.511906] s31radio: cfg80211: scan 83: done after 2482 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 3: connect started (iw exit 0), down while it runs
+cycle 3: down exit 0
+cycle 3: up exit 0
+connect cycle 3, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 3: iw exit 0, 13 bss
+[  674.978537] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  674.991170] s31radio: wifi: stop returned 0 (0x0)
+[  675.064759] s31radio: wifi: start returned 0 (0x0)
+[  675.066332] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 8040, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  675.067433] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  675.072484] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  677.828695] s31radio: cfg80211: connect failed after 2481 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  680.775922] s31radio: cfg80211: scan 84: done after 2483 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 4: down exit 0
+cycle 4: up exit 0
+connect cycle 4, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 4: iw exit 0, 14 bss
+[  681.383567] s31radio: wifi: stop returned 0 (0x0)
+[  681.455144] s31radio: wifi: start returned 0 (0x0)
+[  681.455487] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 8167, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  681.456281] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  681.459963] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  684.212495] s31radio: cfg80211: connect failed after 2480 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  687.155737] s31radio: cfg80211: scan 85: done after 2477 ms (active, channels all): frames 6 beacon 8 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+cycle 5: connect started (iw exit 0), down while it runs
+cycle 5: down exit 0
+cycle 5: up exit 0
+connect cycle 5, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 5: iw exit 0, 13 bss
+[  688.602743] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  688.615441] s31radio: wifi: stop returned 0 (0x0)
+[  688.688158] s31radio: wifi: start returned 0 (0x0)
+[  688.688494] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 8319, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  688.690367] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  688.694471] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  691.447427] s31radio: cfg80211: connect failed after 2482 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  694.416011] s31radio: cfg80211: scan 86: done after 2478 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 6: down exit 0
+cycle 6: up exit 0
+connect cycle 6, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 6: iw exit 0, 13 bss
+[  695.019880] s31radio: wifi: stop returned 0 (0x0)
+[  695.092495] s31radio: wifi: start returned 0 (0x0)
+[  695.092830] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 8445, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  695.094937] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  695.098602] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  697.847310] s31radio: cfg80211: connect failed after 2476 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  700.819903] s31radio: cfg80211: scan 87: done after 2480 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 7: connect started (iw exit 0), down while it runs
+cycle 7: down exit 0
+cycle 7: up exit 0
+connect cycle 7, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 7: iw exit 0, 13 bss
+[  702.265077] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  702.276614] s31radio: wifi: stop returned 0 (0x0)
+[  702.347219] s31radio: wifi: start returned 0 (0x0)
+[  702.347547] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 8598, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  702.348318] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  702.351990] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  705.100914] s31radio: cfg80211: connect failed after 2478 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  708.055786] s31radio: cfg80211: scan 88: done after 2478 ms (active, channels all): frames 6 beacon 7 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 8: down exit 0
+cycle 8: up exit 0
+connect cycle 8, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 8: iw exit 0, 13 bss
+[  708.660607] s31radio: wifi: stop returned 0 (0x0)
+[  708.731388] s31radio: wifi: start returned 0 (0x0)
+[  708.731723] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 8726, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  708.732542] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  708.736441] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  711.491244] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  714.463889] s31radio: cfg80211: scan 89: done after 2484 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 9: connect started (iw exit 0), down while it runs
+cycle 9: down exit 0
+cycle 9: up exit 0
+connect cycle 9, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 9: iw exit 0, 13 bss
+[  715.902864] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  715.914028] s31radio: wifi: stop returned 0 (0x0)
+[  715.986364] s31radio: wifi: start returned 0 (0x0)
+[  715.986705] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 8878, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  715.987497] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  715.990741] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  718.751360] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  721.732569] s31radio: cfg80211: scan 90: done after 2483 ms (active, channels all): frames 5 beacon 8 presp (0 called beacon by the library), kept 13 (0 weaker, 0 dropped, 13 in atomic context), bss from frames 13, malformed 0, ds channel differs 0, no channel 0
+cycle 10: down exit 0
+cycle 10: up exit 0
+connect cycle 10, after up: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+scan cycle 10: iw exit 0, 14 bss
+[  722.340217] s31radio: wifi: stop returned 0 (0x0)
+[  722.411152] s31radio: wifi: start returned 0 (0x0)
+[  722.411479] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 9003, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  722.412267] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[  722.415504] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[  725.175283] s31radio: cfg80211: connect failed after 2484 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  728.151872] s31radio: cfg80211: scan 91: done after 2480 ms (active, channels all): frames 8 beacon 6 presp (0 called beacon by the library), kept 14 (0 weaker, 0 dropped, 14 in atomic context), bss from frames 14, malformed 0, ds channel differs 0, no channel 0
+== snapshot: after 10 down/up cycles
+[  728.724538] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 9120, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  728.726256] s31radio: cfg80211: stat: wlan0 up, opens 22 stops 21, scans 91 (ok 90, aborted 1, not started 0), scan pending 0
+[  728.726558] s31radio: cfg80211: stat: frames received 1226, held now 0, bss reported from frames 1226, synthesised 0, tx dropped 0
+[  728.726649] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 63 (ok 0, failed 52, cancelled 11, watchdog 0), refused: not open 0, locked 0; disconnects 11, reported 0
+[  728.726770] s31radio: cfg80211: stat: events connected 0 disconnected 63 (stale 11, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  728.726861] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  728.726964] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:  214704    5112    0    0    0     0          0         0        0       0 3154    6    0     0       0          0
+Mem:          14164        3072       10016          80        1076        9812
+MemFree:           10008 kB MemAvailable:       9804 kB Slab:               1476 kB SUnreclaim:         1476 kB KernelStack:         352 kB
+connect B.1 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.2: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.3: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.4 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.5: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.6: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.7 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.8: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.9: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.10 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.11: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.12: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.13 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.14: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.15: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.16 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.17: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.18: iw exit 0, cancelled with disconnect (iw exit 0)
+connect B.19 (channel and address given): iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+connect B.20: iw exit 0, cfg80211 event: wlan0 (phy #0): timed out
+[  731.935528] s31radio: cfg80211: connect failed after 2481 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  735.015237] s31radio: cfg80211: connect failed after 2480 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  736.087707] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  739.180711] s31radio: cfg80211: connect failed after 2478 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  742.256509] s31radio: cfg80211: connect failed after 2475 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  743.317048] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  746.411572] s31radio: cfg80211: connect failed after 2481 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  749.507391] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  750.597044] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  753.700604] s31radio: cfg80211: connect failed after 2487 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  756.796406] s31radio: cfg80211: connect failed after 2479 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  757.863885] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  760.959194] s31radio: cfg80211: connect failed after 2482 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  764.047445] s31radio: cfg80211: connect failed after 2480 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  765.139149] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  768.235484] s31radio: cfg80211: connect failed after 2488 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  771.343424] s31radio: cfg80211: connect failed after 2490 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  772.423195] s31radio: cfg80211: disconnected event with no connection (reason 36, 802.11 reason code): ignored
+[  775.523263] s31radio: cfg80211: connect failed after 2488 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+[  778.627125] s31radio: cfg80211: connect failed after 2476 ms: reason 201 (NO_AP_FOUND), reported to cfg80211 as connect timeout, NL80211_TIMEOUT_SCAN; 0 frames heard; wpa_sta_connect hook calls 0, refused 0
+== snapshot: after 20 more connects (every third cancelled), end
+[  779.267439] s31radio: stat: sram pool 131072 bytes, used 32240, peak 36320, allocs 9916, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  779.268227] s31radio: cfg80211: stat: wlan0 up, opens 22 stops 21, scans 91 (ok 90, aborted 1, not started 0), scan pending 0
+[  779.268318] s31radio: cfg80211: stat: frames received 1226, held now 0, bss reported from frames 1226, synthesised 0, tx dropped 0
+[  779.268413] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 83 (ok 0, failed 66, cancelled 17, watchdog 0), refused: not open 0, locked 0; disconnects 17, reported 0
+[  779.268539] s31radio: cfg80211: stat: events connected 0 disconnected 83 (stale 17, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  779.268636] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  779.268741] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+ wlan0:  214704    5112    0    0    0     0          0         0        0       0 3154    6    0     0       0          0
+Mem:          14164        3008       10076          84        1080        9872
+MemFree:           10076 kB MemAvailable:       9872 kB Slab:               1476 kB SUnreclaim:         1476 kB KernelStack:         352 kB
+== cfg80211 events seen by iw: 44 timed out, 0 failed, 0 connected, 0 scans aborted
+s31conn: finished, 285 lines
+[host  459.22s] sent 'dmesg | grep -c "WARN\\|BUG\\|Oops\\|Call Trace\\|PAYLOAD"; uptime'
+dmesg | grep -c "WARN\|BUG\|Oops\|Call Trace\|PAYLOAD"; uptime
+0
+ 00:13:50 up 13 min,  load average: 2.52, 2.58, 1.63
+
+====================================================================================================
+Kernel #13, final boot: interface down, counters of the whole boot
+(15-end-of-boot.log)
+====================================================================================================
+[host    0.00s] sent 'ip link set wlan0 down; echo rc=$?; cat /sys/class/net/wlan0/carrier 2>&1 | head -c 40; echo "wifi stat" > /proc/s31radio; dmesg | grep "cfg80211: stat\\|stat: sram" | tail -7 > /tmp/d.txt; s31p cat /tmp/d.txt'
+ip link set wlan0 down; echo rc=$?; cat /sys/class/net/wlan0/carrier 2>&1 |
+head -c 40; echo "wifi stat" > /proc/s31radio; dmesg | grep "cfg80211: stat\|sta
+t: sram" | tail -7 > /tmp/d.txt; s31p cat /tmp/d.txt
+rc=0
+cat: read error: Invalid argument
+[  895.968631] s31radio: stat: sram pool 131072 bytes, used 30240, peak 36320, allocs 9920, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[  895.970592] s31radio: cfg80211: stat: wlan0 down, opens 22 stops 22, scans 91 (ok 90, aborted 1, not started 0), scan pending 0
+[  895.970693] s31radio: cfg80211: stat: frames received 1226, held now 0, bss reported from frames 1226, synthesised 0, tx dropped 0
+[  895.970788] s31radio: cfg80211: stat: connection state 0, library idle, carrier 0, join locked; connects 83 (ok 0, failed 66, cancelled 17, watchdog 0), refused: not open 0, locked 0; disconnects 17, reported 0
+[  895.970914] s31radio: cfg80211: stat: events connected 0 disconnected 83 (stale 17, lost 0, pending 0), last reason 201, frames heard while connecting 0
+[  895.971009] s31radio: cfg80211: stat: tx queued 3154, sent 0, errors 3154 (last 0x3006), no-memory retries 0, queue stops 127, purged 0, in queue 0, txforce 0
+[  895.971118] s31radio: cfg80211: stat: rx frames 5112 (deferred 2556, injected 5112), not connected 0, bad length 0, no memory 0, in queue 0
+[host    6.73s] sent 'dmesg | grep -c "WARN\\|BUG\\|Oops\\|Call Trace\\|PAYLOAD\\|bad header\\|exhausted"'
+dmesg | grep -c "WARN\|BUG\|Oops\|Call Trace\|PAYLOAD\|bad header\|exhausted
+"
+0
+
+====================================================================================================
+Kernel #13 after a reset: state the board was left in
+(16-final-state.log)
+====================================================================================================
+[host   14.05s] sent 'free'
+free
+              total        used        free      shared  buff/cache   available
+Mem:          14164        2484       11152           0         528       10680
+Swap:             0           0           0
+[host   15.66s] sent 'uname -v; grep "^Slab\\|KernelStack" /proc/meminfo'
+uname -v; grep "^Slab\|KernelStack" /proc/meminfo
+#13 SMP Sat Dec 12 00:16:04 MST 2026
+Slab:               1328 kB
+KernelStack:         328 kB
+[host   17.31s] sent 'ip link show wlan0 | grep -c "state DOWN"; iw dev wlan0 link; dmesg | grep -c "s31radio: wifi\\|s31radio: glue"'
+ip link show wlan0 | grep -c "state DOWN"; iw dev wlan0 link; dmesg | grep -
+c "s31radio: wifi\|s31radio: glue"
+1
+Not connected.
+0
+[host   19.32s] sent 'ps | grep "s31r" | grep -v grep'
+ps | grep "s31r" | grep -v grep
+   35 root     [s31r/timer]
+   36 root     [s31r/cfg]
+   37 root     [s31r/data]

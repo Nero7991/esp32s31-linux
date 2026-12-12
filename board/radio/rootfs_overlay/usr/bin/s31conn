@@ -1,0 +1,106 @@
+#!/bin/sh
+# Leak and crash check for the cfg80211 connect path WITHOUT joining anything:
+# every connect asks for a network name that does not exist, so the library
+# searches, finds nothing and reports "no access point found". Connects are
+# interleaved with scans, link down/up cycles (some with a connect in flight)
+# and disconnects that cancel a running attempt, with memory snapshots in
+# between. Everything goes to a file that is printed slowly at the end.
+#
+# Usage: s31conn [connects per round, default 10] [down/up cycles, default 5]
+N="${1:-10}"
+C="${2:-5}"
+IF=wlan0
+NAME=s31-no-such-network
+OUT=/tmp/s31conn.txt
+EV=/tmp/s31conn-ev.txt
+KEEP='cfg80211: \(connect\|disconnect\|stat\|open\|command\|scan [0-9]*: \(done\|ABORTED\)\)\|stat: sram\|returned\|PAYLOAD\|WARN\|BUG\|Oops\|rcu\|exhausted\|bad header\|Call Trace'
+: > "$OUT"
+: > "$EV"
+klog() { dmesg -c | grep "$KEEP" >> "$OUT"; }
+snap() {
+	echo "== snapshot: $1" >> "$OUT"
+	echo "wifi stat" > /proc/s31radio
+	klog
+	grep "$IF" /proc/net/dev >> "$OUT"
+	free | sed -n 2p >> "$OUT"
+	grep 'MemFree\|MemAvailable\|^Slab\|SUnreclaim\|KernelStack' /proc/meminfo | tr '\n' ' ' >> "$OUT"
+	echo >> "$OUT"
+}
+results() { grep -c 'timed out\|failed to connect\|connected' "$EV"; }
+# connect LABEL [extra iw arguments]: start, then wait for cfg80211's answer
+conn() {
+	label="$1"; shift
+	before="$(results)"
+	iw dev $IF connect $NAME "$@" >> "$OUT" 2>&1
+	rc=$?
+	t=0
+	while [ "$t" -lt 80 ] && [ "$(results)" -le "$before" ]; do
+		usleep 100000
+		t=$((t + 1))
+	done
+	if [ "$(results)" -gt "$before" ]; then
+		echo "connect $label: iw exit $rc, cfg80211 event: $(tail -n 1 "$EV" | sed 's/^[0-9.]*: //')" >> "$OUT"
+	else
+		echo "connect $label: iw exit $rc, NO cfg80211 event (80 polls)" >> "$OUT"
+	fi
+}
+scan() {
+	n="$(iw dev $IF scan flush 2>> "$OUT" | grep -c '^BSS')"
+	echo "scan $1: iw exit $?, $n bss" >> "$OUT"
+}
+dmesg -n 1
+dmesg -c > /dev/null
+ip link set $IF up || { echo "cannot bring $IF up"; exit 1; }
+iw event -t > "$EV" 2>&1 &
+EVPID=$!
+usleep 300000
+snap "interface up, before"
+
+i=1
+while [ "$i" -le "$N" ]; do
+	conn "A.$i"
+	scan "A.$i"
+	i=$((i + 1))
+done
+klog
+snap "after $N connects, each followed by a scan"
+
+i=1
+while [ "$i" -le "$C" ]; do
+	if [ $((i % 2)) = 1 ]; then
+		iw dev $IF connect $NAME >> "$OUT" 2>&1
+		echo "cycle $i: connect started (iw exit $?), down while it runs" >> "$OUT"
+		usleep 600000
+	fi
+	ip link set $IF down; echo "cycle $i: down exit $?" >> "$OUT"
+	ip link set $IF up; echo "cycle $i: up exit $?" >> "$OUT"
+	conn "cycle $i, after up"
+	scan "cycle $i"
+	klog
+	i=$((i + 1))
+done
+snap "after $C down/up cycles"
+
+i=1
+while [ "$i" -le "$N" ]; do
+	case $((i % 3)) in
+	0)	# cancel a running attempt
+		iw dev $IF connect $NAME >> "$OUT" 2>&1
+		rc=$?
+		usleep 400000
+		iw dev $IF disconnect >> "$OUT" 2>&1
+		echo "connect B.$i: iw exit $rc, cancelled with disconnect (iw exit $?)" >> "$OUT"
+		usleep 300000
+		;;
+	1)	conn "B.$i (channel and address given)" 2437 02:00:00:00:00:02 ;;
+	*)	conn "B.$i" ;;
+	esac
+	i=$((i + 1))
+done
+klog
+snap "after $N more connects (every third cancelled), end"
+
+kill "$EVPID" 2> /dev/null
+echo "== cfg80211 events seen by iw: $(grep -c 'timed out' "$EV") timed out, $(grep -c 'failed to connect' "$EV") failed, $(grep -c ' connected' "$EV") connected, $(grep -c 'scan aborted' "$EV") scans aborted" >> "$OUT"
+while IFS= read -r l; do echo "$l"; usleep 20000; done < "$OUT"
+echo "s31conn: finished, $(wc -l < "$OUT") lines"

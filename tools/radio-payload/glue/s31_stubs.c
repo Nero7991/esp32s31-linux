@@ -198,7 +198,5 @@ const char *const WIFI_EVENT = "WIFI_EVENT";
 esp_err_t esp_event_handler_register(const char *b, int32_t id, void *h, void *a) { return ESP_OK; }
 esp_err_t esp_event_handler_unregister(const char *b, int32_t id, void *h) { return ESP_OK; }
 esp_err_t esp_mesh_send_event_internal(int32_t id, void *data, size_t size) { return ESP_OK; }
-/* Never connect: stage 2 only scans. */
-esp_err_t esp_wifi_connect(void) { return ESP_FAIL; }
-esp_err_t esp_wifi_disconnect(void) { return ESP_FAIL; }
+/* esp_wifi_connect() and esp_wifi_disconnect() are in s31_glue.c since stage 4. */
 

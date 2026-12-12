@@ -46,3 +46,5 @@ s31k_event_post
 s31k_panic
 s31k_note
 s31k_scan_frame
+s31k_sta_event
+s31k_sta_rx

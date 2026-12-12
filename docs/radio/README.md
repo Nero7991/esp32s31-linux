@@ -37,10 +37,19 @@ question. Until it is settled, publish source and fetch scripts only.
 3. cfg80211 scan (`iw dev wlan0 scan`). **Done 2026-12-12: `wlan0` on a fullmac wiphy,
    `ip link set wlan0 up/down` starts and stops the library, `iw dev wlan0 scan` lists 12 to 18
    BSS with the real beacon and probe response elements, see `stage3-cfg80211-scan.md`.**
-   Not done: connect (returns -EOPNOTSUPP), data path, anything about regulatory beyond
-   declaring channels 1 to 11 at 20 dBm.
-4. Connect to an open AP, data path.
-5. WPA2-PSK.
+   Not done: anything about regulatory beyond declaring channels 1 to 11 at 20 dBm.
+4. Connect to an open AP, data path. **Prepared 2026-12-12, not yet run against a network:
+   cfg80211 connect and disconnect for open networks, station events with reason code
+   mapping, transmit and receive through `esp_wifi_internal_tx` and
+   `esp_wifi_internal_reg_rxcb`, see `stage4-prep-connect-path.md`.** Tested only with a
+   network name that does not exist: 93 of 93 attempts end with ESP-IDF reason 201 and a
+   cfg80211 connect timeout, no leak, no WARN over 83 connects, 91 scans and 22 up/down cycles
+   in one boot. Never associated: no authentication, no frame sent or received for real.
+   Joining is locked by default (`echo "cfg join 1" > /proc/s31radio` unlocks it). The
+   five-minute test for the first real join is in that file.
+5. WPA2-PSK. Not started. Design note with two options and a recommendation (ESP-IDF's
+   supplicant inside the payload, PSK through cfg80211) at the end of
+   `stage4-prep-connect-path.md`.
 6. Bluetooth controller with HCI.
 
 Details, risks and size estimates per stage are in section 5 of the study.
@@ -80,6 +89,21 @@ reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to 
 of the differences matter is not determined.
 
 Still to record for stage 0: BLE advertising, and PHY/analog (regi2c) state if stage 1 needs it.
+
+## Working with the stage 4 preparation code
+
+- `iw dev wlan0 connect <name>` (open networks only), `iw dev wlan0 disconnect`. The answer
+  comes as an event: keep `iw event -t` running, or use `iw dev wlan0 connect -w`.
+- While joining is locked, only names starting with `s31-no-such` are passed to the library
+  and the payload refuses to authenticate. `echo "cfg join 1" > /proc/s31radio` unlocks.
+- A scan request while a connect runs gets -EBUSY.
+- `/proc/s31radio`: `cfg txforce 0|1` (carrier on, frames go to the library unassociated),
+  `cfg rxinject N` (synthetic ARP requests into the receive path; give `wlan0` 192.0.2.2/24
+  first to see the stack answer), `wifi stat` prints connection, event, tx and rx counters.
+- `s31conn [connects] [cycles]` in the rootfs: the connect stress test (never joins).
+- `iw dev wlan0 scan` can wait for ever if the scan is aborted within milliseconds (an `iw`
+  limitation, `docs/debugging/2026-12-12_iw-scan-hangs-on-immediate-abort.md`); scripts
+  should prefer `scan trigger` plus `scan dump`.
 
 ## Working with the stage 3 code
 

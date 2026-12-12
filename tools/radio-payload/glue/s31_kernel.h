@@ -87,4 +87,14 @@ void s31k_scan_frame(uint32_t type, const uint8_t *frame, uint32_t len,
 		     const uint8_t *sender, int rssi, uint32_t channel,
 		     uint32_t tsf_lo, uint32_t tsf_hi);
 
+/*
+ * Stage 4. A station event: connected (bssid, channel, association id) or
+ * disconnected (bssid, ESP-IDF reason code, signal in dBm).
+ */
+void s31k_sta_event(uint32_t connected, const uint8_t *bssid, uint32_t channel,
+		    uint32_t reason, int rssi, uint32_t aid);
+
+/* A received Ethernet frame; the kernel copies it before returning. */
+void s31k_sta_rx(const uint8_t *frame, uint32_t len);
+
 #endif

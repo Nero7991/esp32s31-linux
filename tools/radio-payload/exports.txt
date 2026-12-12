@@ -12,6 +12,12 @@ s31w_scan_begin
 s31w_scan_stop
 s31w_scan_end
 s31w_scan_records
+s31w_connect
+s31w_disconnect
+s31w_conn_stat
+s31w_ap_info
+s31w_tx
+s31w_rx_enable
 s31w_phy_enable
 s31w_phy_disable
 s31r_payload_data_start

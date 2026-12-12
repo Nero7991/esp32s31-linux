@@ -56,14 +56,21 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   not the hello-python image. `echo wifi all > /proc/s31radio` runs the scan.
   Stage 3 passed (2026-12-12): the radio is a cfg80211 fullmac station, `wlan0`; `ip link set
   wlan0 up` then `iw dev wlan0 scan` lists networks with their real information elements
-  (`docs/radio/stage3-cfg80211-scan.md`). Scan only; connect returns -EOPNOTSUPP.
+  (`docs/radio/stage3-cfg80211-scan.md`).
+  Stage 4 is prepared but has never joined a network (2026-12-12): connect and disconnect
+  for open networks and the data path are implemented and tested only against a name that
+  does not exist (`docs/radio/stage4-prep-connect-path.md`, which also has the pending
+  five-minute join test and the stage 5 design note). Joining is locked by default;
+  `echo "cfg join 1" > /proc/s31radio` unlocks it. Do not join any network without the
+  owner's approval.
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
 ## Next steps
 
-- Radio stage 4 (connect to an open network, data path), and the open items of stages 2
-  and 3 (`docs/radio/README.md`).
+- Radio stage 4: the first real join of an open network (needs the owner's approval; the
+  procedure is in `docs/radio/stage4-prep-connect-path.md`), then stage 5 (WPA2-PSK). Open
+  items of stages 2 and 3 in `docs/radio/README.md`.
 - Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
 
 - A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.
