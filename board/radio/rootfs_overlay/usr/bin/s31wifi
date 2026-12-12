@@ -1,0 +1,37 @@
+#!/bin/sh
+# Join the network of /etc/s31wifi.conf at boot and keep it joined.
+# The file (ssid=<name>, psk=<64 hex digits>) is put into the image by
+# board/radio/post-build.sh from out/wifi/wifi.conf; without it this script
+# does nothing. Its presence is the owner's approval to join that network.
+# Started from inittab (respawn). Status: /run/s31wifi.status
+CONF=/etc/s31wifi.conf
+R=/proc/s31radio
+[ -s "$CONF" ] || { sleep 3600; exit 0; }
+SSID=$(sed -n 's/^ssid=//p' "$CONF")
+st() { echo "$(cut -d' ' -f1 /proc/uptime) $*" > /run/s31wifi.status; }
+carrier() { [ "$(cat /sys/class/net/wlan0/carrier 2>/dev/null)" = 1 ]; }
+# the driver registers wlan0 a few seconds into the boot
+n=0; while [ ! -e /sys/class/net/wlan0 ] && [ $n -lt 30 ]; do sleep 1; n=$((n + 1)); done
+ip link set wlan0 up || { st "wlan0 did not come up"; sleep 30; exit 1; }
+echo "cfg join 1" > $R
+while :; do
+	if ! carrier; then
+		killall udhcpc 2>/dev/null
+		ip addr flush dev wlan0
+		st "connecting"
+		# echo is a shell builtin: the key is not a process argument
+		echo "cfg psk $(sed -n 's/^psk=//p' "$CONF")" > $R
+		iw dev wlan0 connect "$SSID" 2>/dev/null
+		n=0; while ! carrier && [ $n -lt 15 ]; do sleep 1; n=$((n + 1)); done
+		if carrier; then
+			udhcpc -i wlan0 -t 8 -n -q >/dev/null 2>&1
+			udhcpc -i wlan0 -b -S >/dev/null 2>&1
+			st "connected $(ip addr show wlan0 | awk '/inet /{print $2}')"
+		else
+			iw dev wlan0 disconnect 2>/dev/null
+			st "connect failed, retrying"
+			sleep 10
+		fi
+	fi
+	sleep 5
+done
