@@ -48,3 +48,4 @@ s31k_note
 s31k_scan_frame
 s31k_sta_event
 s31k_sta_rx
+s31k_bt_rx

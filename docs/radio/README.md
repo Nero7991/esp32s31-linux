@@ -25,7 +25,9 @@ question. Until it is settled, publish source and fetch scripts only.
 
 ## Stages
 
-0. Radio works on this board under plain ESP-IDF. **Wi-Fi done, see below. BLE not yet run.**
+0. Radio works on this board under plain ESP-IDF. **Wi-Fi done, see below. BLE done
+   2026-12-12: a passive scan under ESP-IDF sees 70 advertisers, RSSI -95 to -45 dBm; register,
+   interrupt, heap and timing capture in `stage0-ble.md`.**
 1. Payload links into the kernel; PHY calibration runs from a kernel thread.
    **1a done 2026-12-11: `register_chipv7_phy` returns 0 from a kernel thread, see
    `stage1a-phy-in-kernel.md`.** Not done: the rest of `esp_phy_enable`, any RF check, a
@@ -50,7 +52,17 @@ question. Until it is settled, publish source and fetch scripts only.
 5. WPA2-PSK. Not started. Design note with two options and a recommendation (ESP-IDF's
    supplicant inside the payload, PSK through cfg80211) at the end of
    `stage4-prep-connect-path.md`.
-6. Bluetooth controller with HCI.
+6. Bluetooth controller with HCI. Study: `bt-port-study.md` (libraries, what they need,
+   HCI interface and its mapping to `hci_dev`, coexistence with Wi-Fi, plan 6a to 6f).
+   **6a done 2026-12-12: ESP-IDF's BLE controller is linked into the payload next to Wi-Fi,
+   `esp_bt_controller_init` and `_enable` return 0 from a kernel thread, HCI Reset, Read Local
+   Version and Read BD_ADDR answer in 1.5 to 5 ms, a passive scan reports about 1400
+   advertising packets from 66 to 69 advertisers in 10 s, and `iw dev wlan0 scan` still works
+   in the same boot, in either order; see `stage6a-bt-controller-in-kernel.md`.** Not done: an
+   `hci_dev` (needs `CONFIG_BT`), disable and deinit (the driver refuses `bt disable`),
+   anything that transmits. One library self-check is replaced
+   (`docs/debugging/2026-12-12_bt-broker-selfcheck-internal-ram.md`); whether the controller's
+   static data must live in internal SRAM is open.
 
 Details, risks and size estimates per stage are in section 5 of the study.
 
@@ -88,7 +100,29 @@ does not), the modem low-power clock control, and several HP clock gates. **Stag
 reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to work.** Which
 of the differences matter is not determined.
 
-Still to record for stage 0: BLE advertising, and PHY/analog (regi2c) state if stage 1 needs it.
+Still to record for stage 0: PHY/analog (regi2c) state if a later stage needs it.
+
+## Working with the stage 6a code (Bluetooth)
+
+- `/proc/s31radio`: `bt init`, `bt enable`, `bt test` (HCI Reset, Read Local Version, Read
+  BD_ADDR), `bt all` (the three), `bt scan [seconds]` (passive LE scan, receive only: sets the
+  event masks, scans, prints report and advertiser counts and the RSSI range),
+  `bt hci <hex bytes>` (one command as an H4 packet, for example `bt hci 01 03 0c 00`),
+  `bt stat`. They work with `wlan0` up or down. Events are printed with addresses blanked.
+- There is no way back from enabled: `bt disable` is refused (it needs task deletion in the
+  kernel OS layer). Reboot to get an idle radio.
+- A first run of changed payload code should be made with the console on (no `dmesg -n 1`):
+  an assertion inside the payload stops the command thread and the shell with it, and with a
+  quiet console that looks like a dead board. `esptool --after watchdog-reset read-mac`
+  resets it.
+- Payload: `tools/radio-payload/build.sh` now also needs the controller-only reference build
+  `src/idf-apps/bt-hci-ref/build` (from `tools/idf-bt-hci-ref`) and links `libble_app.a`,
+  `libbtdm_common.a` and `libbtbb.a` from `src/ref/libs`. `BT=0 build.sh` builds the Wi-Fi-only
+  payload of the earlier stages. Sources compiled from ESP-IDF: `bt-sources.txt`; glue:
+  `glue/bt/`.
+- ESP-IDF reference apps: `tools/idf-ble-ref` (NimBLE observer, register capture, stage 0),
+  `tools/idf-bt-hci-ref` (controller only, raw HCI; built, not yet run on the board). They
+  overwrite the SPL at `0x2000`; write `spl_app.bin` back afterwards.
 
 ## Working with the stage 4 preparation code
 

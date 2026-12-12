@@ -1,0 +1,226 @@
+# BLE stage 0: tools/idf-ble-ref under ESP-IDF 2ef4b3a9 on the ESP32-S31-Zero, 2026-12-12.
+# Passive scan (receive only). Register lines are in docs/radio/ref/idf-2ef4b3a9-ble-regs.txt.
+# Device addresses redacted; advertisers are listed by index only. Second of two runs;
+# the first (scan left running 33 s) is summarised at the end.
+BLEREF start
+HEAP boot internal_free 429528 internal_min 429432 largest 376832
+INTR boot begin
+CPU 0 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: LP_ANAPERI
+  2     1    Level  Used: SYSTIMER_TARGET2
+  3     1    Level  Used: CPU_FROM_CPU_0
+  4     1    Level  Used: SYSTIMER_TARGET0
+  5     1    Level  Used: TIMERGRP0_WDT
+CPU 1 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: CPU_FROM_CPU_1
+  2     1    Level  Used: SYSTIMER_TARGET1
+Interrupts available for general use: 45
+Shared interrupts: 0
+INTR boot end
+I (3316) BTDM_INIT: BTDM version [2857eac]
+I (3316) BTDM_SLEEP: Using 136 kHz RC as clock source
+I (3316) BLE_CTRL_INIT: BLE controller compile version [fa8c337]
+I (3316) BLE_CTRL_INIT: Bluetooth MAC: xx:xx:xx:xx:xx:xx
+I (3316) BTDM_INIT: BTDM controller init OK
+RESULT esp_bt_controller_init 0x0
+HEAP bt_init internal_free 402740 internal_min 402740 largest 368640
+INTR bt_init begin
+CPU 0 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: LP_ANAPERI
+  2     1    Level  Used: SYSTIMER_TARGET2
+  3     1    Level  Used: CPU_FROM_CPU_0
+  4     1    Level  Used: SYSTIMER_TARGET0
+  5     1    Level  Used: TIMERGRP0_WDT
+  7     3    Level  Used: MODEM_LP_TIMER
+CPU 1 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: CPU_FROM_CPU_1
+  2     1    Level  Used: SYSTIMER_TARGET1
+Interrupts available for general use: 44
+Shared interrupts: 0
+INTR bt_init end
+I (3416) phy_init: phy_version 102,c74ba24,Sep 24 2026,10:10:07
+I (3506) phy: libbtbb version: c9cd63c, Sep 24 2026, 10:10:11
+RESULT esp_bt_controller_enable 0x0
+TIME bt_init_us 5565 bt_enable_us 87050
+HEAP bt_enable internal_free 398192 internal_min 398192 largest 360448
+INTR bt_enable begin
+CPU 0 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: LP_ANAPERI
+  2     1    Level  Used: SYSTIMER_TARGET2
+  3     1    Level  Used: CPU_FROM_CPU_0
+  4     1    Level  Used: SYSTIMER_TARGET0
+  5     1    Level  Used: TIMERGRP0_WDT
+  7     3    Level  Used: MODEM_LP_TIMER
+  8     3    Level  Used: MODEM_BT_MAC
+  9     3    Level  Used: MODEM_BT_MAC_INT1
+CPU 1 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: CPU_FROM_CPU_1
+  2     1    Level  Used: SYSTIMER_TARGET1
+Interrupts available for general use: 42
+Shared interrupts: 0
+INTR bt_enable end
+RESULT esp_nimble_init 0x0
+W (3606) NimBLE: Failed to persist local IRK (rc=8)
+TIME host_sync_us 3351
+HEAP host_sync internal_free 391288 internal_min 391288 largest 352256
+INTR host_sync begin
+CPU 0 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: LP_ANAPERI
+  2     1    Level  Used: SYSTIMER_TARGET2
+  3     1    Level  Used: CPU_FROM_CPU_0
+  4     1    Level  Used: SYSTIMER_TARGET0
+  5     1    Level  Used: TIMERGRP0_WDT
+  7     3    Level  Used: MODEM_LP_TIMER
+  8     3    Level  Used: MODEM_BT_MAC
+  9     3    Level  Used: MODEM_BT_MAC_INT1
+CPU 1 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: CPU_FROM_CPU_1
+  2     1    Level  Used: SYSTIMER_TARGET1
+Interrupts available for general use: 42
+Shared interrupts: 0
+INTR host_sync end
+I (3716) NimBLE: GAP procedure initiated: discovery; 
+I (3716) NimBLE: own_addr_type=0 filter_policy=0 passive=1 limited=0 filter_duplicates=0 
+I (3716) NimBLE: duration=10000ms
+I (3716) NimBLE: 
+RESULT ble_gap_disc 0 (passive, 10000 ms)
+HEAP scanning internal_free 388344 internal_min 388208 largest 352256
+INTR scanning begin
+CPU 0 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: LP_ANAPERI
+  2     1    Level  Used: SYSTIMER_TARGET2
+  3     1    Level  Used: CPU_FROM_CPU_0
+  4     1    Level  Used: SYSTIMER_TARGET0
+  5     1    Level  Used: TIMERGRP0_WDT
+  7     3    Level  Used: MODEM_LP_TIMER
+  8     3    Level  Used: MODEM_BT_MAC
+  9     3    Level  Used: MODEM_BT_MAC_INT1
+CPU 1 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: CPU_FROM_CPU_1
+  2     1    Level  Used: SYSTIMER_TARGET1
+Interrupts available for general use: 42
+Shared interrupts: 0
+INTR scanning end
+SCAN no completion event from the host, ble_gap_disc_cancel 0
+TIME scan_us 15091723
+SCAN reports in the second after the stop: 0
+SCAN complete reason -1 advertisers 70 reports 2558 table_overflow 0 rssi_min -95 rssi_max -45
+SCAN report types adv_ind 1939 adv_direct_ind 0 adv_scan_ind 0 adv_nonconn_ind 619 scan_rsp 0
+ADV   1 addr_type public reports 111 rssi -93..-88
+ADV   2 addr_type random reports 95 rssi -84..-68
+ADV   3 addr_type random reports 31 rssi -90..-82
+ADV   4 addr_type public reports 266 rssi -88..-80
+ADV   5 addr_type random reports 8 rssi -85..-60
+ADV   6 addr_type public reports 79 rssi -78..-74
+ADV   7 addr_type random reports 114 rssi -84..-70
+ADV   8 addr_type public reports 125 rssi -77..-70
+ADV   9 addr_type public reports 207 rssi -59..-48
+ADV  10 addr_type public reports 89 rssi -77..-73
+ADV  11 addr_type random reports 8 rssi -77..-72
+ADV  12 addr_type random reports 26 rssi -92..-86
+ADV  13 addr_type random reports 39 rssi -93..-86
+ADV  14 addr_type random reports 48 rssi -77..-70
+ADV  15 addr_type random reports 42 rssi -84..-74
+ADV  16 addr_type public reports 65 rssi -80..-66
+ADV  17 addr_type random reports 48 rssi -78..-72
+ADV  18 addr_type public reports 40 rssi -94..-86
+ADV  19 addr_type public reports 72 rssi -94..-81
+ADV  20 addr_type random reports 42 rssi -84..-68
+ADV  21 addr_type random reports 48 rssi -76..-71
+ADV  22 addr_type public reports 72 rssi -58..-52
+ADV  23 addr_type random reports 59 rssi -88..-74
+ADV  24 addr_type random reports 4 rssi -89..-82
+ADV  25 addr_type random reports 3 rssi -87..-87
+ADV  26 addr_type random reports 61 rssi -77..-71
+ADV  27 addr_type random reports 72 rssi -78..-69
+ADV  28 addr_type random reports 75 rssi -77..-71
+ADV  29 addr_type random reports 79 rssi -73..-61
+ADV  30 addr_type random reports 47 rssi -86..-60
+ADV  31 addr_type random reports 25 rssi -87..-83
+ADV  32 addr_type random reports 23 rssi -94..-85
+ADV  33 addr_type public reports 33 rssi -94..-86
+ADV  34 addr_type random reports 42 rssi -87..-72
+ADV  35 addr_type public reports 15 rssi -70..-63
+ADV  36 addr_type random reports 71 rssi -78..-70
+ADV  37 addr_type random reports 33 rssi -92..-85
+ADV  38 addr_type random reports 4 rssi -84..-75
+ADV  39 addr_type random reports 4 rssi -84..-77
+ADV  40 addr_type random reports 8 rssi -74..-62
+ADV  41 addr_type random reports 7 rssi -76..-71
+ADV  42 addr_type random reports 8 rssi -89..-75
+ADV  43 addr_type random reports 29 rssi -78..-75
+ADV  44 addr_type public reports 22 rssi -95..-86
+ADV  45 addr_type random reports 14 rssi -93..-88
+ADV  46 addr_type random reports 7 rssi -91..-86
+ADV  47 addr_type random reports 7 rssi -81..-70
+ADV  48 addr_type public reports 17 rssi -89..-71
+ADV  49 addr_type public reports 14 rssi -60..-45
+ADV  50 addr_type random reports 6 rssi -80..-77
+ADV  51 addr_type random reports 4 rssi -89..-88
+ADV  52 addr_type random reports 7 rssi -81..-76
+ADV  53 addr_type random reports 5 rssi -83..-81
+ADV  54 addr_type random reports 2 rssi -88..-85
+ADV  55 addr_type random reports 7 rssi -72..-69
+ADV  56 addr_type random reports 8 rssi -91..-83
+ADV  57 addr_type random reports 7 rssi -76..-72
+ADV  58 addr_type random reports 7 rssi -88..-73
+ADV  59 addr_type random reports 5 rssi -87..-73
+ADV  60 addr_type random reports 4 rssi -77..-76
+ADV  61 addr_type random reports 9 rssi -90..-86
+ADV  62 addr_type random reports 5 rssi -85..-79
+ADV  63 addr_type public reports 7 rssi -94..-89
+ADV  64 addr_type random reports 6 rssi -92..-80
+ADV  65 addr_type random reports 1 rssi -89..-89
+ADV  66 addr_type random reports 2 rssi -95..-89
+ADV  67 addr_type random reports 4 rssi -83..-82
+ADV  68 addr_type random reports 1 rssi -73..-73
+ADV  69 addr_type random reports 1 rssi -84..-84
+ADV  70 addr_type public reports 2 rssi -90..-89
+HEAP after_scan internal_free 391288 internal_min 388208 largest 352256
+INTR after_scan begin
+CPU 0 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: LP_ANAPERI
+  2     1    Level  Used: SYSTIMER_TARGET2
+  3     1    Level  Used: CPU_FROM_CPU_0
+  4     1    Level  Used: SYSTIMER_TARGET0
+  5     1    Level  Used: TIMERGRP0_WDT
+  7     3    Level  Used: MODEM_LP_TIMER
+  8     3    Level  Used: MODEM_BT_MAC
+  9     3    Level  Used: MODEM_BT_MAC_INT1
+CPU 1 interrupt status:
+ Int  Level  Type   Status
+  0     1    Level  Used: CPU_FROM_CPU_1
+  2     1    Level  Used: SYSTIMER_TARGET1
+Interrupts available for general use: 42
+Shared interrupts: 0
+INTR after_scan end
+BLEREF end
+I (19956) main_task: Returned from app_main()
+
+# Run 1 (same app before the explicit stop was added; the scan ran about 33 s):
+I (3321) BTDM_INIT: BTDM version [2857eac]
+I (3321) BTDM_SLEEP: Using 136 kHz RC as clock source
+I (3321) BTDM_INIT: BTDM controller init OK
+RESULT esp_bt_controller_init 0x0
+I (3421) phy_init: phy_version 102,c74ba24,Sep 24 2026,10:10:07
+W (3421) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+I (3541) phy: libbtbb version: c9cd63c, Sep 24 2026, 10:10:11
+RESULT esp_bt_controller_enable 0x0
+TIME bt_init_us 5541 bt_enable_us 122252
+RESULT esp_nimble_init 0x0
+TIME host_sync_us 3331
+RESULT ble_gap_disc 0 (passive, 10000 ms)
+SCAN no completion event
+SCAN complete reason -1 advertisers 72 reports 5733 table_overflow 0 rssi_min -97 rssi_max -45
+SCAN report types adv_ind 4326 adv_direct_ind 0 adv_scan_ind 0 adv_nonconn_ind 1407 scan_rsp 0

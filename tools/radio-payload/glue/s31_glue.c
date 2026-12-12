@@ -106,7 +106,18 @@ uint32_t esp_log_timestamp(void)
 struct glue_timer {
 	esp_timer_cb_t cb;
 	void *arg;
+	bool active, periodic;
+	int64_t expiry_us;
 };
+
+static void glue_timer_fire(void *p)
+{
+	struct glue_timer *t = p;
+
+	if (!t->periodic)
+		t->active = false;
+	t->cb(t->arg);
+}
 
 esp_err_t esp_timer_create(const esp_timer_create_args_t *args, esp_timer_handle_t *out)
 {
@@ -116,25 +127,38 @@ esp_err_t esp_timer_create(const esp_timer_create_args_t *args, esp_timer_handle
 		return ESP_ERR_NO_MEM;
 	t->cb = args->callback;
 	t->arg = args->arg;
-	s31k_timer_setfn(t, args->callback, args->arg);
+	s31k_timer_setfn(t, glue_timer_fire, t);
 	*out = (esp_timer_handle_t)t;
 	return ESP_OK;
 }
 
-esp_err_t esp_timer_start_periodic(esp_timer_handle_t t, uint64_t period_us)
+esp_err_t esp_timer_start_periodic(esp_timer_handle_t h, uint64_t period_us)
 {
+	struct glue_timer *t = (struct glue_timer *)h;
+
+	t->periodic = true;
+	t->active = true;
+	t->expiry_us = s31k_time_us() + period_us;
 	s31k_timer_arm_us(t, (uint32_t)period_us, 1);
 	return ESP_OK;
 }
 
-esp_err_t esp_timer_start_once(esp_timer_handle_t t, uint64_t timeout_us)
+esp_err_t esp_timer_start_once(esp_timer_handle_t h, uint64_t timeout_us)
 {
+	struct glue_timer *t = (struct glue_timer *)h;
+
+	t->periodic = false;
+	t->active = true;
+	t->expiry_us = s31k_time_us() + timeout_us;
 	s31k_timer_arm_us(t, (uint32_t)timeout_us, 0);
 	return ESP_OK;
 }
 
-esp_err_t esp_timer_stop(esp_timer_handle_t t)
+esp_err_t esp_timer_stop(esp_timer_handle_t h)
 {
+	struct glue_timer *t = (struct glue_timer *)h;
+
+	t->active = false;
 	s31k_timer_disarm(t);
 	return ESP_OK;
 }
@@ -143,6 +167,22 @@ esp_err_t esp_timer_delete(esp_timer_handle_t t)
 {
 	s31k_timer_done(t);
 	s31k_free(t);
+	return ESP_OK;
+}
+
+/* Used by the Bluetooth porting layer (callouts). */
+bool esp_timer_is_active(esp_timer_handle_t h)
+{
+	return ((struct glue_timer *)h)->active;
+}
+
+esp_err_t esp_timer_get_expiry_time(esp_timer_handle_t h, uint64_t *expiry)
+{
+	struct glue_timer *t = (struct glue_timer *)h;
+
+	if (!t->active || t->periodic)
+		return ESP_ERR_INVALID_STATE;
+	*expiry = t->expiry_us;
 	return ESP_OK;
 }
 
@@ -805,18 +845,20 @@ extern void *g_coa_funcs_p;
 extern void *coexist_funcs;
 
 static bool s_inited;
+static bool s_system_inited;
 
 /*
- * Stage: 0 full sequence; otherwise stop after that step (for bisecting a
- * failure from the kernel side). Returns the esp_err_t of the failing call.
+ * What ESP-IDF does once at system start, before any radio is initialised.
+ * Shared by Wi-Fi (s31w_init) and Bluetooth (s31b_init in bt/s31_bt.c):
+ * whichever comes first runs it.
  */
-int s31w_init(int cpu_mhz, int static_rx, int dynamic_rx)
+void s31_system_init(int cpu_mhz)
 {
-	wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
 	int r;
 
-	if (s_inited)
-		return ESP_ERR_INVALID_STATE;
+	if (s_system_inited)
+		return;
+	s_system_inited = true;
 
 	/* ROM delay loops count CPU cycles; ESP-IDF tells the ROM the CPU speed. */
 	GLOG("rom cpu frequency %u MHz, setting %d", (unsigned)ets_get_cpu_frequency(), cpu_mhz);
@@ -835,6 +877,22 @@ int s31w_init(int cpu_mhz, int static_rx, int dynamic_rx)
 	GLOG("esp_coex_adapter_register %d", r);
 	r = coex_pre_init();
 	GLOG("coex_pre_init %d", r);
+}
+
+/*
+ * Stage: 0 full sequence; otherwise stop after that step (for bisecting a
+ * failure from the kernel side). Returns the esp_err_t of the failing call.
+ */
+int s31w_init(int cpu_mhz, int static_rx, int dynamic_rx)
+{
+	wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+	int r;
+
+	if (s_inited)
+		return ESP_ERR_INVALID_STATE;
+
+	s31_system_init(cpu_mhz);
+	/* Also from ESP-IDF's system start (clk.c), for the Wi-Fi module. */
 	modem_clock_select_lp_clock_source(PERIPH_WIFI_MODULE, MODEM_CLOCK_LPCLK_SRC_RC_SLOW, 0);
 
 	/* esp_wifi_init(), without power management and NVS. */

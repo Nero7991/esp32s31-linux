@@ -97,4 +97,11 @@ void s31k_sta_event(uint32_t connected, const uint8_t *bssid, uint32_t channel,
 /* A received Ethernet frame; the kernel copies it before returning. */
 void s31k_sta_rx(const uint8_t *frame, uint32_t len);
 
+/*
+ * Stage 6a. One H4 packet from the Bluetooth controller (type byte, then the
+ * HCI event or data packet); the kernel copies it before returning. Called
+ * from the controller task.
+ */
+void s31k_bt_rx(const uint8_t *pkt, uint32_t len);
+
 #endif

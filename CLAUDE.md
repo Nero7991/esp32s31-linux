@@ -12,7 +12,7 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   flash layout, expected boot log, limitations) and what it leaves out.
 - `CLAUDE.local.md`: which serial ports the boards are on, disk constraints, local tooling.
 
-## Current state (2026-12-11)
+## Current state (2026-12-12)
 
 - **Board: Waveshare ESP32-S31-Zero N32R32** (32 MB flash, 32 MB PSRAM), not Espressif's
   Function-CoreBoard-1. See `docs/hardware/README.md`. No Ethernet, no UART bridge; the only
@@ -63,6 +63,14 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   five-minute join test and the stage 5 design note). Joining is locked by default;
   `echo "cfg join 1" > /proc/s31radio` unlocks it. Do not join any network without the
   owner's approval.
+  **Bluetooth (2026-12-12):** BLE stage 0 passed under ESP-IDF (`docs/radio/stage0-ble.md`,
+  app `tools/idf-ble-ref`). Stage 6a passed: ESP-IDF's BLE controller runs inside the kernel
+  next to Wi-Fi, raw HCI from `/proc/s31radio` (`echo bt all`, `echo bt scan 10`, receive
+  only), and the Wi-Fi scan still works in the same boot
+  (`docs/radio/stage6a-bt-controller-in-kernel.md`; study and plan in
+  `docs/radio/bt-port-study.md`). No `hci_dev` yet; `bt disable` is refused (reboot instead).
+  The payload build now also needs `src/idf-apps/bt-hci-ref/build` (from
+  `tools/idf-bt-hci-ref`). Passive scanning only so far: no advertising, no connections.
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
@@ -71,6 +79,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - Radio stage 4: the first real join of an open network (needs the owner's approval; the
   procedure is in `docs/radio/stage4-prep-connect-path.md`), then stage 5 (WPA2-PSK). Open
   items of stages 2 and 3 in `docs/radio/README.md`.
+- Bluetooth stage 6b: `CONFIG_BT` and an `hci_dev` on top of the stage 6a controller; then
+  task deletion in the kernel OS layer so that the controller can be disabled
+  (`docs/radio/bt-port-study.md`, section 9).
 - Adopt the non-XIP kernel properly (rootfs node and bootargs in the forks).
 
 - A device tree for the Zero (LED, buttons, SD, UART0 pins) instead of the CoreBoard-1 one.
@@ -88,6 +99,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   capture twice until it is fixed. One cause is fixed on `radio-wip` only (the transmit
   interrupt ran without the port lock, `docs/debugging/2026-12-12_usb-console-replay-tx-race.md`);
   the rest is not investigated.
+- Bluetooth: the controller library assumes its RAM lies in `0x2f000000..0x2f3fffff`
+  (pointer compression). Its heap does; the payload's static data does not. Nothing has
+  failed, and nothing proves it cannot (`docs/radio/bt-port-study.md`, section 4).
 - GPIO numbers for the Zero's LED, buttons, SD and UART0 pins (need the schematic).
 - Console behaviour with no USB host reading (the driver drops output after a 50 ms stall;
   untested).

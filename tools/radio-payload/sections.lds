@@ -17,6 +17,12 @@ SECTIONS
 		*(.wifi0iram .wifi0iram.* .wifirxiram .wifirxiram.*)
 		*(.wifiextrairam .wifiextrairam.* .wifislpiram .wifislpiram.*)
 		*(.wifislprxiram .wifislprxiram.* .coexiram .coexiram.*)
+		/* The Bluetooth controller's RAM-resident code, same treatment. */
+		*(.iram_adv_fast_tx .iram_adv_fast_tx.* .iram_adv_fast_tx_sleep_adv .iram_adv_fast_tx_sleep_adv.*)
+		*(.iram_btslp .iram_btslp.* .iram_high_perf .iram_high_perf.*)
+		*(.iram_single_sleep .iram_single_sleep.* .iram_sleep .iram_sleep.*)
+		*(.iram_sleep_adv .iram_sleep_adv.* .iram_sleep_conn .iram_sleep_conn.*)
+		*(.critical_iram .critical_iram.*)
 	}
 	.rodata : {
 		*(.rodata .rodata.* .srodata .srodata.*)

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Build the radio payload object that is linked into the kernel.
 #
-# Stage 2: Wi-Fi. Inputs:
+# Wi-Fi (stage 2 on) and the Bluetooth controller (stage 6a). Inputs:
 #   - Espressif's binary libraries for esp32s31 (Apache-2.0, not committed
-#     here): libcore, libnet80211, libpp, libmesh, libespnow, libphy, libcoexist;
+#     here): libcore, libnet80211, libpp, libmesh, libespnow, libphy, libcoexist,
+#     and for Bluetooth libble_app, libbtdm_common, libbtbb;
 #   - a few ESP-IDF sources compiled unmodified from the ESP-IDF checkout
-#     (idf-sources.txt);
-#   - our glue (glue/*.c): OS adapter, stubs, entry points.
+#     (idf-sources.txt for Wi-Fi, bt-sources.txt for Bluetooth);
+#   - our glue (glue/*.c, glue/bt/*.c): OS adapters, stubs, entry points.
 # They are linked into one relocatable object with unused sections discarded.
 # Every symbol that is still undefined must be one of:
 #   - a kernel import listed in imports.txt (s31k_*, implemented by the driver),
@@ -27,6 +28,10 @@
 #   IDF_BUILD     build directory of an ESP-IDF esp32s31 Wi-Fi app, for
 #                 compile_commands.json and sdkconfig.h
 #                 (default: src/idf-apps/radio-ref/build, from tools/idf-radio-ref)
+#   IDF_BUILD_BT  build directory of an ESP-IDF esp32s31 controller-only
+#                 Bluetooth app, for the Bluetooth sources
+#                 (default: src/idf-apps/bt-hci-ref/build, from tools/idf-bt-hci-ref)
+#   BT=0          leave Bluetooth out (the stage 2 to 4 payload)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -36,6 +41,9 @@ LIBS="${LIBS:-$ROOT/src/ref/libs}"
 IDF="${IDF_PATH_S31:-$HOME/esp/s31-master}"
 IDF_BUILD="${IDF_BUILD:-$ROOT/src/idf-apps/radio-ref/build}"
 CCJ="$IDF_BUILD/compile_commands.json"
+IDF_BUILD_BT="${IDF_BUILD_BT:-$ROOT/src/idf-apps/bt-hci-ref/build}"
+CCJ_BT="$IDF_BUILD_BT/compile_commands.json"
+BT="${BT:-1}"
 OUT="${1:-$ROOT/src/radio-payload/esp32s31-radio-payload.o}"
 WORK="$(dirname "$OUT")/work"
 
@@ -48,6 +56,14 @@ ARCHIVES=(
 	"$LIBS/phy/esp32s31/libphy.a"
 	"$LIBS/coex/esp32s31/libcoexist.a"
 )
+if [ "$BT" = 1 ]; then
+	ARCHIVES+=(
+		"$LIBS/bt/libble_app.a"
+		"$LIBS/bt/libbtdm_common.a"
+		"$LIBS/phy/esp32s31/libbtbb.a"
+	)
+	[ -e "$CCJ_BT" ] || { echo "missing: $CCJ_BT" >&2; exit 1; }
+fi
 for f in "${ARCHIVES[@]}" "$CCJ" "$IDF/components/esp_rom/esp32s31/ld/esp32s31.rom.phy.ld"; do
 	[ -e "$f" ] || { echo "missing: $f" >&2; exit 1; }
 done
@@ -72,6 +88,23 @@ for src in "$HERE"/glue/*.c; do
 		-I"$HERE/glue" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch
 	objs+=("$o")
 done
+if [ "$BT" = 1 ]; then
+	while read -r src; do
+		case "$src" in ''|'#'*) continue ;; esac
+		# shellcheck disable=SC2086
+		set -- $src
+		o="$WORK/obj/bt_$(basename "$1" .c).o"
+		src1="$1"; shift
+		python3 "$HERE/idfcc.py" "$CCJ_BT" "$src1" "$o" "$@"
+		objs+=("$o")
+	done < "$HERE/bt-sources.txt"
+	for src in "$HERE"/glue/bt/*.c; do
+		o="$WORK/obj/$(basename "$src" .c).o"
+		python3 "$HERE/idfcc.py" "$CCJ_BT" "like:bt/controller/esp32s31/bt.c=$src" "$o" \
+			-I"$HERE/glue" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch
+		objs+=("$o")
+	done
+fi
 IDF_CC="$(python3 - "$CCJ" <<'PY'
 import json, shlex, sys
 print(shlex.split(json.load(open(sys.argv[1]))[0]["command"])[0])
@@ -109,6 +142,7 @@ PY
 roots=()
 while read -r sym; do
 	case "$sym" in s31r_payload_*|'') continue ;; esac
+	[ "$BT" = 1 ] || case "$sym" in s31b_*) continue ;; esac
 	roots+=(-u "$sym")
 done < "$HERE/exports.txt"
 

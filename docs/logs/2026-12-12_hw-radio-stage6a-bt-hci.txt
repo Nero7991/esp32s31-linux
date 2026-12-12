@@ -1,0 +1,224 @@
+Radio stage 6a: ESP-IDF's Bluetooth controller inside the Linux kernel, raw HCI from /proc/s31radio.
+Waveshare ESP32-S31-Zero, Linux 6.18 fork, branch esp32s31-zero/radio-wip (c32ca6ed0, kernel
+build #16), 2026-12-12. Kernel log lines of the driver, read back with "dmesg | grep" through
+scripts/console-run.py after each sequence (console quiet during the tests, "dmesg -n 1").
+Receive only: the scans are passive LE scans; nothing advertises or connects. Hardware
+addresses are blanked by the driver (the six bytes of the Read BD_ADDR answer print as xx).
+Removed: per-task "stat: task" lines except where they show something, repeated stat blocks.
+Complete captures: out/ble0/ (not in git).
+
+====================================================================================================
+Sequence A, fresh boot, Bluetooth first. Commands typed, in order:
+  dmesg -n 1
+  echo bt init > /proc/s31radio          (rc 0)
+  echo bt enable > /proc/s31radio        (rc 0)
+  echo bt test > /proc/s31radio          (rc 0)
+  echo bt scan 10 > /proc/s31radio       (rc 0)
+  ip link set wlan0 up                   (0)
+  iw dev wlan0 scan | grep -c ^BSS       -> 15
+  iw dev wlan0 scan | grep -c ^BSS       -> 16
+  echo bt scan 10 > /proc/s31radio       (rc 0, wlan0 up)
+  iw dev wlan0 scan | grep -c ^BSS       -> 16
+  ip link set wlan0 down                 (0)
+  echo bt scan 10 > /proc/s31radio       (rc 0)
+  echo bt test > /proc/s31radio          (rc 0)
+  echo bt stat > /proc/s31radio
+  dmesg | grep -c -i 'WARN\|BUG\|Oops\|ABORT'   -> 0
+====================================================================================================
+[   15.534971] s31radio: bt: s_ticks_per_us (rom) 40, free sram 131072
+[   15.537295] s31radio: BTDM_INIT: I (15473) BTDM_INIT: BTDM version [2857eac]
+[   15.537700] s31radio: BTDM_SLEEP: I (15474) BTDM_SLEEP: Using 136 kHz RC as clock source
+[   15.538169] s31radio: bt esp_intr_alloc source, flags: 0000007f 00000408
+[   15.542745] s31radio: interrupt source 127 -> irq 28 on cpu1 (affinity 0)
+[   15.543275] s31radio: BLE_CTRL_INIT: I (15479) BLE_CTRL_INIT: BLE controller compile version [fa8c337]
+[   15.546057] s31radio: BLE_CTRL_INIT: I (15482) BLE_CTRL_INIT: Bluetooth MAC: xx:xx:xx:xx:xx:xx
+[   15.552150] s31radio: BTDM_INIT: I (15487) BTDM_INIT: BTDM controller init OK
+[   15.552561] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 17226 us, status 1
+[   15.552637] s31radio: bt init: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=00070080 power_st=64646400
+[   15.552731] s31radio: bt init: lpcon coex_lp=00000314 wifi_lp=00000000 clk_conf=0000000e power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   17.139433] s31radio: phy_init: I (17075) phy_init: phy_version 102,c74ba24,Sep 24 2026,10:10:07
+[   17.140804] s31radio: phy_init: E (17077) phy_init: esp_phy_load_cal_data_from_nvs: NVS has not been initialized. Call nvs_flash_init before starting WiFi/BT.
+[   17.140960] s31radio: phy_init: W (17077) phy_init: failed to load RF calibration data (0x1101), falling back to full calibration
+[   17.224851] s31radio: phy: libbtbb version: c9cd63c, Sep 24 2026, 10:10:11
+[   17.226520] s31radio: bt esp_intr_alloc source, flags: 0000007c 00000408
+[   17.232628] s31radio: interrupt source 124 -> irq 30 on cpu1 (affinity 0)
+[   17.238220] s31radio: task btdm: stack 16384 (asked 4096) prio 23 core 0 -> cpu1
+[   17.238841] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 99831 us, status 2
+[   17.238977] s31radio: bt enable: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe080 power_st=64646400
+[   17.239079] s31radio: bt enable: lpcon coex_lp=00000314 wifi_lp=00000000 clk_conf=0000000e power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   17.243104] s31radio: bt esp_intr_alloc source, flags: 00000085 00000008
+[   17.249998] s31radio: interrupt source 133 -> irq 32 on cpu1 (affinity 0)
+[   17.250652] s31radio: bt: event len 6: 04 0e 03 01 00 00
+[   18.796632] s31radio: bt: event len 7: 04 0e 04 05 03 0c 00
+[   18.797597] s31radio: bt: reset (opcode 0x0c03): answered after 3275 us, status 0x00
+[   18.798622] s31radio: bt: event len 15: 04 0e 0c 05 01 10 00 0e 00 00 0e e5 02 00 00
+[   18.799407] s31radio: bt: read local version (opcode 0x1001): answered after 1546 us, status 0x00
+[   18.801197] s31radio: bt: event len 13: 04 0e 0a 05 09 10 00 xx xx xx xx xx xx
+[   18.802010] s31radio: bt: read bd_addr (opcode 0x1009): answered after 1598 us, status 0x00
+[   20.352908] s31radio: bt: event len 7: 04 0e 04 05 01 0c 00
+[   20.353840] s31radio: bt: set event mask (opcode 0x0c01): answered after 2720 us, status 0x00
+[   20.354868] s31radio: bt: event len 7: 04 0e 04 05 01 20 00
+[   20.356341] s31radio: bt: le set event mask (opcode 0x2001): answered after 2235 us, status 0x00
+[   20.357475] s31radio: bt: event len 7: 04 0e 04 05 0b 20 00
+[   20.358256] s31radio: bt: le set scan parameters (passive) (opcode 0x200b): answered after 1605 us, status 0x00
+[   20.361156] s31radio: bt: event len 7: 04 0e 04 05 0c 20 00
+[   20.362133] s31radio: bt: le set scan enable 1 (opcode 0x200c): answered after 3604 us, status 0x00
+[   30.498500] s31radio: bt: event len 7: 04 0e 04 05 0c 20 00
+[   30.500300] s31radio: bt: le set scan enable 0 (opcode 0x200c): answered after 3486 us, status 0x00
+[   31.616308] s31radio: bt: advertising reports in the second after the scan was disabled: 0
+[   31.616595] s31radio: bt: passive scan 10 s: 1392 advertising reports in 1392 events, 66 advertisers (16 public, 50 random), rssi -96 to -46 dBm
+[   35.039541] s31radio: interrupt source 122 -> irq 34 on cpu1 (affinity 0)
+[   35.044472] s31radio: interrupt source 120 -> irq 36 on cpu1 (affinity 0)
+[   52.768674] s31radio: bt: event len 7: 04 0e 04 05 01 0c 00
+[   52.769617] s31radio: bt: set event mask (opcode 0x0c01): answered after 2682 us, status 0x00
+[   52.770648] s31radio: bt: event len 7: 04 0e 04 05 01 20 00
+[   52.771434] s31radio: bt: le set event mask (opcode 0x2001): answered after 1548 us, status 0x00
+[   52.773186] s31radio: bt: event len 7: 04 0e 04 05 0b 20 00
+[   52.774004] s31radio: bt: le set scan parameters (passive) (opcode 0x200b): answered after 1647 us, status 0x00
+[   52.776837] s31radio: bt: event len 7: 04 0e 04 05 0c 20 00
+[   52.777826] s31radio: bt: le set scan enable 1 (opcode 0x200c): answered after 3553 us, status 0x00
+[   63.014322] s31radio: bt: event len 7: 04 0e 04 05 0c 20 00
+[   63.015408] s31radio: bt: le set scan enable 0 (opcode 0x200c): answered after 2778 us, status 0x00
+[   64.128218] s31radio: bt: advertising reports in the second after the scan was disabled: 0
+[   64.128507] s31radio: bt: passive scan 10 s: 1437 advertising reports in 1437 events, 69 advertisers (17 public, 52 random), rssi -94 to -46 dBm
+[   77.559235] s31radio: bt: event len 7: 04 0e 04 05 01 0c 00
+[   77.560961] s31radio: bt: set event mask (opcode 0x0c01): answered after 2679 us, status 0x00
+[   77.562048] s31radio: bt: event len 7: 04 0e 04 05 01 20 00
+[   77.562837] s31radio: bt: le set event mask (opcode 0x2001): answered after 1573 us, status 0x00
+[   77.564455] s31radio: bt: event len 7: 04 0e 04 05 0b 20 00
+[   77.565316] s31radio: bt: le set scan parameters (passive) (opcode 0x200b): answered after 2215 us, status 0x00
+[   77.567515] s31radio: bt: event len 7: 04 0e 04 05 0c 20 00
+[   77.569132] s31radio: bt: le set scan enable 1 (opcode 0x200c): answered after 3536 us, status 0x00
+[   87.591360] s31radio: bt: event len 7: 04 0e 04 05 0c 20 00
+[   87.593048] s31radio: bt: le set scan enable 0 (opcode 0x200c): answered after 3391 us, status 0x00
+[   88.704192] s31radio: bt: advertising reports in the second after the scan was disabled: 0
+[   88.704476] s31radio: bt: passive scan 10 s: 1402 advertising reports in 1402 events, 66 advertisers (17 public, 49 random), rssi -93 to -46 dBm
+[   92.158867] s31radio: bt: event len 7: 04 0e 04 05 03 0c 00
+[   92.160635] s31radio: bt: reset (opcode 0x0c03): answered after 3251 us, status 0x00
+[   92.161757] s31radio: bt: event len 15: 04 0e 0c 05 01 10 00 0e 00 00 0e e5 02 00 00
+[   92.162559] s31radio: bt: read local version (opcode 0x1001): answered after 1619 us, status 0x00
+[   92.164141] s31radio: bt: event len 13: 04 0e 0a 05 09 10 00 xx xx xx xx xx xx
+[   92.165033] s31radio: bt: read bd_addr (opcode 0x1009): answered after 2202 us, status 0x00
+[   93.707506] s31radio: bt: controller status 2, events 4253, not events 0
+[   93.708661] s31radio: bt stat: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe7ff power_st=64646400
+[   93.708809] s31radio: bt stat: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=0000000f power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   93.708922] s31radio: stat: sram pool 131072 bytes, used 66448, peak 72096, allocs 8989, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   93.709022] s31radio: stat: timers 31, callbacks run 151, events 0000000e
+[   93.709088] s31radio: stat: interrupt 1 source 122 irq 34 off count 0
+[   93.709160] s31radio: stat: interrupt 1 source 120 irq 36 off count 192
+[   93.709237] s31radio: stat: interrupt 8 source 127 irq 28 on count 0
+[   93.709309] s31radio: stat: interrupt 9 source 124 irq 30 on count 4534
+[   93.709381] s31radio: stat: interrupt 10 source 133 irq 32 on count 0
+[   93.709464] s31radio: stat: handlers: longest 484 us, interrupted user mode 0 times (0 with FS on), left FS dirty 0 times
+[   93.709536] s31radio: stat: task switches out of radio tasks 4644, with FS dirty 1
+[   93.709599] s31radio: stat: task timer pid 35 state 2
+[   93.709663] s31radio: stat: task cmd pid 37 state 402
+[   93.709796] s31radio: stat: task wifi pid 49 state 2
+[   93.709860] s31radio: stat: task cmd pid 60 state 0
+
+====================================================================================================
+Sequence B, fresh boot, Wi-Fi first, then a forced disable and a second enable (kernel build #16,
+before "bt disable" was made to refuse). Commands typed, in order:
+  dmesg -n 1
+  ip link set wlan0 up                   (0)
+  iw dev wlan0 scan | grep -c ^BSS       -> 16
+  echo bt all > /proc/s31radio           (rc 0: init, enable, test)
+  echo bt scan 10 > /proc/s31radio       (rc 0)
+  iw dev wlan0 scan | grep -c ^BSS       -> 16
+  ip link set wlan0 down                 (0)
+  echo bt disable > /proc/s31radio       (rc 0)
+  echo bt stat > /proc/s31radio
+  echo bt enable > /proc/s31radio        (rc 0)
+  echo bt test > /proc/s31radio          (rc 0)
+  echo bt scan 5 > /proc/s31radio        (rc 0, but no report: see the stage record)
+  ip link set wlan0 up                   (0)
+  iw dev wlan0 scan | grep -c ^BSS       -> 14
+  ip link set wlan0 down                 (0)
+  dmesg | grep -c -i 'WARN\|BUG\|Oops\|ABORT'   -> 0
+====================================================================================================
+[    2.302561] s31radio: task timer: stack 32768 (asked 16384) prio 22 core 1 -> cpu1
+[   15.377879] s31radio: task wifi: stack 16384 (asked 6656) prio 23 core 0 -> cpu1
+[   15.405677] s31radio: stat: sram pool 131072 bytes, used 30240, peak 30288, allocs 36, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   15.511335] s31radio: interrupt source 122 -> irq 28 on cpu1 (affinity 0)
+[   15.515431] s31radio: interrupt source 120 -> irq 30 on cpu1 (affinity 0)
+[   15.522365] s31radio: stat: sram pool 131072 bytes, used 32240, peak 32576, allocs 44, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   26.678378] s31radio: bt: s_ticks_per_us (rom) 320, free sram 98832
+[   26.678833] s31radio: BTDM_INIT: I (26614) BTDM_INIT: BTDM version [2857eac]
+[   26.679305] s31radio: BTDM_SLEEP: I (26615) BTDM_SLEEP: Using 136 kHz RC as clock source
+[   26.679792] s31radio: bt esp_intr_alloc source, flags: 0000007f 00000408
+[   26.683916] s31radio: interrupt source 127 -> irq 32 on cpu1 (affinity 0)
+[   26.694675] s31radio: BTDM_INIT: I (26630) BTDM_INIT: BTDM controller init OK
+[   26.694926] s31radio: bt: esp_bt_controller_init returned 0 (0x0) after 16189 us, status 1
+[   26.695001] s31radio: bt init: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe7ff power_st=64646400
+[   26.695095] s31radio: bt init: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=0000000b power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   26.695202] s31radio: stat: sram pool 131072 bytes, used 68352, peak 68352, allocs 352, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   26.699825] s31radio: bt esp_intr_alloc source, flags: 0000007c 00000408
+[   26.705503] s31radio: interrupt source 124 -> irq 34 on cpu1 (affinity 0)
+[   26.713792] s31radio: task btdm: stack 16384 (asked 4096) prio 23 core 0 -> cpu1
+[   26.714355] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 18328 us, status 2
+[   26.714511] s31radio: bt enable: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe7ff power_st=64646400
+[   26.714614] s31radio: bt enable: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=0000000f power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   26.714725] s31radio: stat: sram pool 131072 bytes, used 68448, peak 68608, allocs 358, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   26.717725] s31radio: bt esp_intr_alloc source, flags: 00000085 00000008
+[   26.722459] s31radio: interrupt source 133 -> irq 36 on cpu1 (affinity 0)
+[   26.722959] s31radio: bt: event len 6: 04 0e 03 01 00 00
+[   26.725771] s31radio: bt: reset (opcode 0x0c03): answered after 10132 us, status 0x00
+[   26.726892] s31radio: bt: event len 15: 04 0e 0c 05 01 10 00 0e 00 00 0e e5 02 00 00
+[   26.727679] s31radio: bt: read local version (opcode 0x1001): answered after 1578 us, status 0x00
+[   26.730099] s31radio: bt: event len 13: 04 0e 0a 05 09 10 00 xx xx xx xx xx xx
+[   26.730924] s31radio: bt: read bd_addr (opcode 0x1009): answered after 2963 us, status 0x00
+[   30.293240] s31radio: bt: set event mask (opcode 0x0c01): answered after 2730 us, status 0x00
+[   30.295134] s31radio: bt: le set event mask (opcode 0x2001): answered after 1577 us, status 0x00
+[   30.297589] s31radio: bt: le set scan parameters (passive) (opcode 0x200b): answered after 2198 us, status 0x00
+[   30.301422] s31radio: bt: le set scan enable 1 (opcode 0x200c): answered after 3557 us, status 0x00
+[   40.485040] s31radio: bt: le set scan enable 0 (opcode 0x200c): answered after 3445 us, status 0x00
+[   41.604768] s31radio: bt: advertising reports in the second after the scan was disabled: 0
+[   41.605059] s31radio: bt: passive scan 10 s: 1438 advertising reports in 1438 events, 68 advertisers (17 public, 51 random), rssi -95 to -46 dBm
+[   41.605169] s31radio: stat: sram pool 131072 bytes, used 68448, peak 72096, allocs 3255, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   55.075257] s31radio: task delete of btdm from s31radio: not supported, task left alive
+[   55.078130] s31radio: bt: esp_bt_controller_disable returned 0 (0x0), status 1
+[   55.078344] s31radio: bt disable: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe7ff power_st=64646400
+[   55.078465] s31radio: bt disable: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=0000000b power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   59.634300] s31radio: bt: controller status 1, events 1447, not events 0
+[   59.634640] s31radio: bt stat: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe7ff power_st=64646400
+[   59.634761] s31radio: bt stat: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=0000000b power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   59.634873] s31radio: stat: sram pool 131072 bytes, used 66352, peak 72096, allocs 3318, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   61.198782] s31radio: bt esp_intr_alloc source, flags: 0000007c 00000408
+[   61.205164] s31radio: task btdm: stack 16384 (asked 4096) prio 23 core 0 -> cpu1
+[   61.205770] s31radio: bt: esp_bt_controller_enable returned 0 (0x0) after 10038 us, status 2
+[   61.205905] s31radio: bt enable: modem_conf=0000001d syscon clk_conf=7e601002 clk_conf1=003fe7ff power_st=64646400
+[   61.206005] s31radio: bt enable: lpcon coex_lp=00000314 wifi_lp=00000001 clk_conf=0000000f power_st=66660000 pmu icg_modem=80000000 clk_state0=91580002
+[   61.206116] s31radio: stat: sram pool 131072 bytes, used 66448, peak 72096, allocs 3320, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   61.209992] s31radio: bt esp_intr_alloc source, flags: 00000085 00000008
+[   61.213536] s31radio: bt: event len 6: 04 0e 03 01 00 00
+[   65.763516] s31radio: bt: reset (opcode 0x0c03): answered after 2658 us, status 0x00
+[   65.765220] s31radio: bt: event len 15: 04 0e 0c 05 01 10 00 0e 00 00 0e e5 02 00 00
+[   65.766116] s31radio: bt: read local version (opcode 0x1001): answered after 2333 us, status 0x00
+[   65.767101] s31radio: bt: event len 13: 04 0e 0a 05 09 10 00 xx xx xx xx xx xx
+[   65.767909] s31radio: bt: read bd_addr (opcode 0x1009): answered after 1527 us, status 0x00
+[   69.326864] s31radio: bt: set event mask (opcode 0x0c01): answered after 2037 us, status 0x00
+[   69.329409] s31radio: bt: le set event mask (opcode 0x2001): answered after 2284 us, status 0x00
+[   69.331317] s31radio: bt: le set scan parameters (passive) (opcode 0x200b): answered after 1621 us, status 0x00
+[   69.335074] s31radio: bt: le set scan enable 1 (opcode 0x200c): answered after 3485 us, status 0x00
+[   74.535066] s31radio: bt: le set scan enable 0 (opcode 0x200c): answered after 2332 us, status 0x00
+[   75.652638] s31radio: bt: advertising reports in the second after the scan was disabled: 0
+[   75.652930] s31radio: bt: passive scan 5 s: no advertising report
+[   75.653002] s31radio: stat: sram pool 131072 bytes, used 66448, peak 72096, allocs 3340, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   78.958036] s31radio: stat: sram pool 131072 bytes, used 68448, peak 72096, allocs 3346, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+
+====================================================================================================
+Final kernel (ec0f1aec2, build #17): fresh boot, "bt all", "bt disable" (refused, rc 1),
+"bt scan 10", wlan0 up, Wi-Fi scan (13 BSS), wlan0 down.
+====================================================================================================
+[   15.534698] s31radio: bt: event len 15: 04 0e 0c 05 01 10 00 0e 00 00 0e e5 02 00 00
+[   15.535558] s31radio: bt: read local version (opcode 0x1001): answered after 2586 us, status 0x00
+[   15.536564] s31radio: bt: event len 13: 04 0e 0a 05 09 10 00 xx xx xx xx xx xx
+[   15.538649] s31radio: bt: read bd_addr (opcode 0x1009): answered after 2776 us, status 0x00
+[   19.111715] s31radio: bt: disable is not supported yet (needs task deletion); reboot instead
+[   20.670407] s31radio: bt: set event mask (opcode 0x0c01): answered after 2748 us, status 0x00
+[   20.672286] s31radio: bt: le set event mask (opcode 0x2001): answered after 1530 us, status 0x00
+[   20.674715] s31radio: bt: le set scan parameters (passive) (opcode 0x200b): answered after 2141 us, status 0x00
+[   20.678528] s31radio: bt: le set scan enable 1 (opcode 0x200c): answered after 3515 us, status 0x00
+[   30.754567] s31radio: bt: le set scan enable 0 (opcode 0x200c): answered after 3377 us, status 0x00
+[   31.869667] s31radio: bt: advertising reports in the second after the scan was disabled: 0
+[   31.869976] s31radio: bt: passive scan 10 s: 1393 advertising reports in 1393 events, 66 advertisers (16 public, 50 random), rssi -93 to -46 dBm
