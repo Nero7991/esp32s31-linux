@@ -127,3 +127,19 @@ without the countdown and the greeting.
 - 32 MB flash/PSRAM variants in one image are planned.
 - Kernel size options in use: `CONFIG_CC_OPTIMIZE_FOR_SIZE`, `CONFIG_SLUB_TINY`.
 - The article calls the software a preview, not a product.
+
+## Checked against the repos (2026-12-11)
+
+- `esp-buildroot-external` at `a87fc32`: its README tells users to build with Espressif's
+  Buildroot fork (`integration/v2025.02`, `9bdc6fa` when fetched), described as v2025.02 plus
+  Espressif patches. This contradicts the article's upstream `2025.02.19`. We use the fork.
+- The README flashes at 1152000 baud and suggests 460800 if unstable; the article uses 921600.
+- Defconfigs in `configs/`: `function_core_board_1`, `function_core_board_1_xip_nor`,
+  `function_core_board_nonxip`, `function_core_board_nor_{blink,hello_python,hello_world,sd_rootfs,system_dashboard}`,
+  `korvo_1`, `korvo_1_xip_nor` (all prefixed `espressif_esp32s31_`). The second board is the
+  ESP32-S31-Korvo-1.
+- Console: `inittab` and `esp-example-target.conf` use `ttyS0` at 115200.
+- Toolchain URL in the defconfig: `riscv64-esp-linux-musl-14.1.1_20260922`, kernel headers 6.6.
+- esptool 5.7.0 accepts `--chip esp32s31`; 5.0.2 was not tested.
+- Emulator: `espressif/esp-emulator` publishes release binaries; v1.5.0 has an
+  `x86_64-unknown-linux-gnu` tarball containing a single `esp-emu` binary.

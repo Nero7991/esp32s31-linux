@@ -14,8 +14,22 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Current state (2026-12-11)
 
-Repo created. Nothing cloned, built or flashed. Every fact in `docs/upstream-notes.md` comes
-from the article and is unverified here.
+- S31 board identified: ESP32-S31NRV32 rev v0.0 with **32 MB flash and 32 MB PSRAM**, not the
+  16 MB + 16 MB the article's image assumes. Board model (CoreBoard-1 or Korvo-1) not yet
+  confirmed. Port and download-mode notes are in `CLAUDE.local.md`. The two other attached
+  devices are ESP32-S3 and are not part of this project.
+- esptool 5.7.0 in `.venv/` supports `--chip esp32s31`; the scripts default to it.
+- Trees fetched: `esp-buildroot-external` at `a87fc32`, Espressif Buildroot fork
+  `integration/v2025.02` at `9bdc6fa`. The external tree's README says to use the fork, not
+  upstream Buildroot as the article does; we follow the README.
+- hello-python image built (`src/buildroot/output/images/s31_full_flash.bin`, 16 MB layout,
+  about 35 minutes, 17 GB in `src/buildroot`). Branch heads at build time: linux `122cae9`,
+  u-boot `f3763a5`, opensbi `0a3ea69`, esp-linux-bsp `0b3cbe2`.
+- Emulator dry run passes: `esp-emu` v1.5.0 boots it to the Python greeting and a shell with
+  2 CPUs and 13964K/16384K memory. Log: `docs/logs/2026-12-11_emu-hello-python.txt`.
+- Factory flash backed up and verified against the chip. The factory firmware is an ESP-IDF
+  `board_test` app.
+- Not flashed yet.
 
 ## Plan
 
@@ -34,11 +48,17 @@ from the article and is unverified here.
 
 ## Open questions
 
-- Which UART or USB interface carries the Linux console on this board (the article flashes
-  through `/dev/ttyUSB0`, a UART bridge; our boards enumerate as USB Serial/JTAG).
-- Minimum esptool version with S31 support.
-- Name of the standard, non-Python defconfig.
-- Whether the user's board matches the article's board and memory sizes.
+- Console: the images put the shell on `ttyS0` (UART0) at 115200, not on USB Serial/JTAG. We
+  have no UART bridge yet. Either wire one to UART0 or move the console to USB Serial/JTAG.
+  The kernel tree has `drivers/tty/serial/esp32_acm.c` (`esp,esp32s3-acm`, device `ttyGS`),
+  but it is not enabled in the config, has no DT node on the S31, and the S31 pinctrl driver
+  clears the USB pad enable. U-Boot and SPL output would stay on UART0 either way.
+- Whether the user's S31 board is a Function-CoreBoard-1 or a Korvo-1 (both have defconfigs),
+  and its flash and PSRAM sizes.
+
+Answered: esptool 5.7.0 has S31 support. The standard images are
+`espressif_esp32s31_function_core_board_1_defconfig` (and `_1_xip_nor`, `_nonxip`,
+`_nor_sd_rootfs`); the second board is `espressif_esp32s31_korvo_1`.
 
 ## Conventions
 
