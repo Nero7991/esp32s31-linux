@@ -21,3 +21,17 @@ What matters for Linux:
 
 Not yet extracted: the GPIO numbers for the LED, buttons, SD and UART0 pins (the page's pinout
 is interactive and only partly captured in the PDF; use the schematic under Resources).
+
+## Chip documents
+
+Copies of Espressif's public documents, identical (SHA-256) to the files on
+documentation.espressif.com when checked on 2026-12-11; no newer release existed then.
+
+- `esp32-s31_technical_reference_manual_en.pdf`: Technical Reference Manual, Pre-release v0.2
+  (2026-11-18, 1332 pages). No HP CPU, MMU or TLB chapter yet.
+  https://documentation.espressif.com/esp32-s31_technical_reference_manual_en.pdf
+- `esp32-s31_datasheet_en.pdf`: Datasheet, Pre-release v0.6 (2026-11-19, 112 pages).
+  https://documentation.espressif.com/esp32-s31_datasheet_en.pdf
+
+Facts used so far: each HP core has a private 32 KB instruction cache and the two cores share
+one 64 KB data cache, both two-way set associative with 64-byte lines (TRM 5.3.3.2).
