@@ -64,6 +64,8 @@ question. Until it is settled, publish source and fetch scripts only.
    of the slot). The procedure for the first real join, open and WPA2-PSK, is in that file.
    **First real join passed (2026-12-12):** WPA2-PSK/CCMP, handshake, DHCP and ping, see the
    result section at the end of `stage5-prep-wpa2.md`.
+   First soak (16 minutes of traffic with BLE scans, no drop, no leak, but about 2 Mbit/s
+   and the radio heap running out): `soak-wifi-2026-12-12.md`.
 6. Bluetooth controller with HCI. Study: `bt-port-study.md` (libraries, what they need,
    HCI interface and its mapping to `hci_dev`, coexistence with Wi-Fi, plan 6a to 6f).
    **6a done 2026-12-12: ESP-IDF's BLE controller is linked into the payload next to Wi-Fi,

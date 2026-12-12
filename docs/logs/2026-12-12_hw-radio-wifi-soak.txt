@@ -1,0 +1,51 @@
+Wi-Fi soak on a WPA2-PSK connection, kernel build #26, 32 cycles of s31soak (about 16 minutes).
+Per cycle: 10 pings to the gateway, 2 MB HTTP download, 531 kB HTTP upload (scripts/soak-server.py on a host
+on the same network), every second cycle with a 25 s passive BLE scan running. Addresses redacted.
+
+cycle 1 ping 10/10 avg/max 13.504/26.654 down rc=0 2312kbit/s up rc=0 1528kbit/s carrier 1 free 8168kB
+cycle 2 ping 10/10 avg/max 28.664/51.611 down rc=0 2288kbit/s up rc=0 1470kbit/s carrier 1 free 8124kB ble 1035 reports 70 advertisers
+cycle 3 ping 10/10 avg/max 12.783/20.041 down rc=0 2176kbit/s up rc=0 1523kbit/s carrier 1 free 8200kB
+cycle 4 ping 10/10 avg/max 28.034/65.225 down rc=0 2219kbit/s up rc=0 1491kbit/s carrier 1 free 8132kB ble 1041 reports 65 advertisers
+cycle 5 ping 10/10 avg/max 12.838/24.074 down rc=0 2176kbit/s up rc=0 1573kbit/s carrier 1 free 8216kB
+cycle 6 ping 10/10 avg/max 26.500/54.707 down rc=0 2288kbit/s up rc=0 1517kbit/s carrier 1 free 8100kB ble 1026 reports 69 advertisers
+cycle 7 ping 10/10 avg/max 14.120/27.835 down rc=0 2086kbit/s up rc=0 1550kbit/s carrier 1 free 8124kB
+cycle 8 ping 10/10 avg/max 41.169/78.737 down rc=0 2002kbit/s up rc=0 1460kbit/s carrier 1 free 8124kB ble 987 reports 67 advertisers
+cycle 9 ping 10/10 avg/max 13.493/24.192 down rc=0 2102kbit/s up rc=0 1591kbit/s carrier 1 free 8184kB
+cycle 10 ping 10/10 avg/max 30.621/56.197 down rc=0 2234kbit/s up rc=0 1523kbit/s carrier 1 free 8148kB ble 974 reports 73 advertisers
+cycle 11 ping 10/10 avg/max 16.217/24.599 down rc=0 2302kbit/s up rc=0 1539kbit/s carrier 1 free 8196kB
+cycle 12 ping 10/10 avg/max 35.552/63.563 down rc=0 2263kbit/s up rc=0 1440kbit/s carrier 1 free 8168kB ble 1020 reports 71 advertisers
+cycle 13 ping 10/10 avg/max 12.800/20.002 down rc=0 2194kbit/s up rc=0 1556kbit/s carrier 1 free 8224kB
+cycle 14 ping 10/10 avg/max 27.124/47.809 down rc=0 1918kbit/s up rc=0 1388kbit/s carrier 1 free 8048kB ble 988 reports 68 advertisers
+cycle 15 ping 10/10 avg/max 17.496/32.237 down rc=0 2197kbit/s up rc=0 1550kbit/s carrier 1 free 8288kB
+cycle 16 ping 10/10 avg/max 35.256/56.316 down rc=0 2064kbit/s up rc=0 1440kbit/s carrier 1 free 8068kB ble 966 reports 70 advertisers
+cycle 17 ping 10/10 avg/max 13.932/24.253 down rc=0 2312kbit/s up rc=0 1539kbit/s carrier 1 free 8040kB
+cycle 18 ping 10/10 avg/max 26.099/49.833 down rc=0 2366kbit/s up rc=0 1512kbit/s carrier 1 free 8084kB ble 903 reports 65 advertisers
+cycle 19 ping 10/10 avg/max 14.889/24.757 down rc=0 2206kbit/s up rc=0 1512kbit/s carrier 1 free 8128kB
+cycle 20 ping 10/10 avg/max 34.857/64.008 down rc=0 2136kbit/s up rc=0 1545kbit/s carrier 1 free 8316kB ble 931 reports 70 advertisers
+cycle 21 ping 10/10 avg/max 13.019/19.222 down rc=0 2136kbit/s up rc=0 1528kbit/s carrier 1 free 8120kB
+cycle 22 ping 10/10 avg/max 27.063/47.017 down rc=0 1963kbit/s up rc=0 1539kbit/s carrier 1 free 8144kB ble 1030 reports 72 advertisers
+cycle 23 ping 10/10 avg/max 13.448/28.722 down rc=0 2176kbit/s up rc=0 1545kbit/s carrier 1 free 8220kB
+cycle 24 ping 10/10 avg/max 28.041/55.781 down rc=0 2219kbit/s up rc=0 1475kbit/s carrier 1 free 8060kB ble 953 reports 76 advertisers
+cycle 25 ping 10/10 avg/max 12.655/18.961 down rc=0 2165kbit/s up rc=0 1562kbit/s carrier 1 free 8244kB
+cycle 26 ping 10/10 avg/max 40.466/67.752 down rc=0 2346kbit/s up rc=0 1430kbit/s carrier 1 free 8160kB ble 993 reports 68 advertisers
+cycle 27 ping 10/10 avg/max 13.820/19.559 down rc=0 2139kbit/s up rc=0 1640kbit/s carrier 1 free 8092kB
+cycle 28 ping 10/10 avg/max 35.243/101.525 down rc=0 1568kbit/s up rc=0 1539kbit/s carrier 1 free 8040kB ble 778 reports 62 advertisers
+cycle 29 ping 10/10 avg/max 39.189/108.091 down rc=0 2173kbit/s up rc=0 1568kbit/s carrier 1 free 8172kB
+cycle 30 ping 10/10 avg/max 33.939/72.762 down rc=0 2472kbit/s up rc=0 1506kbit/s carrier 1 free 8128kB ble 912 reports 67 advertisers
+cycle 31 ping 10/10 avg/max 14.896/19.607 down rc=0 2141kbit/s up rc=0 1550kbit/s carrier 1 free 8184kB
+cycle 32 ping 10/10 avg/max 32.819/59.751 down rc=0 2282kbit/s up rc=0 1517kbit/s carrier 1 free 8128kB ble 911 reports 65 advertisers
+soak done
+
+Host pinging the board once a second during the run:
+1000 packets transmitted, 1000 received, 0% packet loss, time 1000197ms
+rtt min/avg/max/mdev = 7.747/78.401/656.053/105.970 ms
+
+Before: MemFree 9260 kB, Slab 1600 kB. After: MemFree 9204 kB, Slab 1600 kB.
+
+Counters after the run (totals since boot, three joins):
+[host    1.81s] sent 'echo "wifi stat" > /proc/s31radio; dmesg | grep -E "sram pool|stat: (tx|rx)|disconnects|events connected" | tail -5 | cut -c1-230'
+[27730.073620] s31radio: stat: sram pool 131072 bytes, used 70144, peak 130704, allocs 225966, misses 74; kmalloc overflow 74 allocs, 0 bytes live
+[27730.075076] s31radio: cfg80211: stat: connection state 2, library active, carrier 1, join allowed; connects 3 (ok 3, failed 0, cancelled 0, watchdog 0), refused: not open 0, locked 0; disconnects 2, reported 2
+[27730.075201] s31radio: cfg80211: stat: events connected 3 disconnected 2 (stale 0, lost 0, pending 0), last reason 8, frames heard while connecting 3
+[27730.075295] s31radio: cfg80211: stat: tx queued 38564, sent 38561, errors 3 (last 0x101), no-memory retries 19, queue stops 358, purged 0, in queue 0, txforce 0
+[27730.075400] s31radio: cfg80211: stat: rx frames 61824 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0

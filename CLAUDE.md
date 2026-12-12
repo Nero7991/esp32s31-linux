@@ -100,7 +100,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Next steps
 
-- Radio: repeat joins, throughput (iperf), long-run stability, reconnect after loss, an open
+- Radio: throughput is about 2 Mbit/s and the 128 KiB radio heap runs out under traffic
+  (`docs/radio/soak-wifi-2026-12-12.md`); find the cause. Also long-run stability, reconnect after loss, an open
   network, PMF and WPA3-mixed networks; `iw dev wlan0 link` station info (get_station is
   not implemented, prints -95). Joining real networks still needs the owner's approval.
   Open items of stages 2 and 3 in `docs/radio/README.md`.

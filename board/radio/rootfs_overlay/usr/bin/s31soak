@@ -1,0 +1,31 @@
+#!/bin/sh
+# Wi-Fi soak on an existing connection: per cycle, ping the gateway, download
+# and upload through scripts/soak-server.py on a host, optionally with a
+# passive BLE scan running, and print one line of numbers.
+# Usage: s31soak <host:port> <cycles> [ble]
+PEER="$1"; N="${2:-10}"; BLE="${3:-}"
+GW=$(ip route | awk '/default/{print $3}')
+now() { awk '{printf "%d", $1*100}' /proc/uptime; }
+# text, not binary: busybox wget --post-file stops at the first NUL byte
+dd if=/dev/urandom bs=1024 count=384 2>/dev/null | base64 > /tmp/soak.up
+UPN=$(wc -c < /tmp/soak.up)
+[ -n "$BLE" ] && s31bt up >/dev/null 2>&1
+i=1
+while [ "$i" -le "$N" ]; do
+	b=""
+	if [ -n "$BLE" ] && [ $((i % 2)) -eq 0 ]; then
+		s31bt lescan 25 > /tmp/soak.ble 2>&1 &
+		b=1
+	fi
+	p=$(ping -c 10 -q "$GW" 2>&1 | awk '/packets/{l=$1"/"$4} /round-trip/{split($4,a,"/"); r=a[2]"/"a[3]} END{print l" avg/max "r}')
+	t0=$(now); wget -q -T 20 -O /dev/null "http://$PEER/data/2000000"; dr=$?; t1=$(now)
+	wget -q -T 20 -O /dev/null --post-file /tmp/soak.up "http://$PEER/sink"; ur=$?; t2=$(now)
+	dk=$((2000000 * 8 / 10 / (t1 - t0 + 1))); uk=$((UPN * 8 / 10 / (t2 - t1 + 1)))
+	line="cycle $i ping $p down rc=$dr ${dk}kbit/s up rc=$ur ${uk}kbit/s carrier $(cat /sys/class/net/wlan0/carrier) free $(awk '/MemFree/{print $2}' /proc/meminfo)kB"
+	if [ -n "$b" ]; then wait; line="$line ble $(sed -n 's/.*: \([0-9]* reports\).*, \([0-9]* advertisers\).*/\1 \2/p' /tmp/soak.ble)"; fi
+	echo "$line"
+	i=$((i + 1))
+done
+[ -n "$BLE" ] && s31bt down >/dev/null 2>&1
+rm -f /tmp/soak.up /tmp/soak.ble
+echo "soak done"
