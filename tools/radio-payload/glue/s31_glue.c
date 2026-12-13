@@ -434,7 +434,8 @@ static int get_time_w(void *t)
  * RTC slow clock period, 12 fractional bits of microseconds, as
  * esp_coex_common_clk_slowclk_cal_get_wrapper() returns it. ESP-IDF measures
  * it at boot; nothing measures it here. Value for a 136 kHz RC_SLOW clock.
- * Only light-sleep timing uses it and power save is off in stage 2.
+ * Light-sleep timing uses it. Modem sleep (s31w_set_ps) kept the association
+ * and its beacon timing with this constant, so it was left unmeasured.
  */
 static uint32_t slowclk_cal_get_w(void) { return 30117; }
 
@@ -457,8 +458,15 @@ static uint32_t log_timestamp_w(void) { return esp_log_timestamp(); }
 extern void set_bb_wdg(bool busy_chk, bool srch_chk, uint16_t max_busy, uint16_t max_srch,
 		       bool rst_en, bool int_en, bool clr);
 
+/*
+ * Calls of the two PHY wrappers below. With modem sleep on, the library
+ * calls them around every wake for a beacon; s31w_ps_stat() reports them.
+ */
+static uint32_t s_phy_enables, s_phy_disables;
+
 static void phy_enable_w(void)
 {
+	s_phy_enables++;
 	esp_phy_enable(PHY_MODEM_WIFI);
 	phy_wifi_enable_set(1);
 	set_bb_wdg(true, false, 0x18, 0xaa, false, false, false);
@@ -466,6 +474,7 @@ static void phy_enable_w(void)
 
 static void phy_disable_w(void)
 {
+	s_phy_disables++;
 	phy_wifi_enable_set(0);
 	esp_phy_disable(PHY_MODEM_WIFI);
 }
@@ -773,6 +782,18 @@ int s31w_init(int cpu_mhz, int static_rx, int dynamic_rx)
 	return ESP_OK;
 }
 
+/*
+ * Wi-Fi power save: 0 is WIFI_PS_NONE (the receiver stays on), 1 is
+ * WIFI_PS_MIN_MODEM (modem sleep, the station wakes for every DTIM beacon).
+ * Kept here so that a stop and start of the library keeps the mode.
+ */
+static int s_ps;
+
+static wifi_ps_type_t ps_type(void)
+{
+	return s_ps ? WIFI_PS_MIN_MODEM : WIFI_PS_NONE;
+}
+
 int s31w_start(void)
 {
 	int r;
@@ -783,11 +804,35 @@ int s31w_start(void)
 	GLOG("esp_wifi_set_mode(STA) %d (0x%x)", r, r);
 	if (r != ESP_OK)
 		return r;
-	r = esp_wifi_set_ps(WIFI_PS_NONE);
-	GLOG("esp_wifi_set_ps(NONE) %d", r);
+	r = esp_wifi_set_ps(ps_type());
+	GLOG("esp_wifi_set_ps(%s) %d", s_ps ? "MIN_MODEM" : "NONE", r);
 	r = esp_wifi_start();
 	GLOG("esp_wifi_start %d (0x%x)", r, r);
 	return r;
+}
+
+/* For cfg80211's set_power_mgmt. The library must be initialised. */
+int s31w_set_ps(int on)
+{
+	int r;
+
+	s_ps = !!on;
+	r = esp_wifi_set_ps(ps_type());
+	GLOG("esp_wifi_set_ps(%s) %d (0x%x)", s_ps ? "MIN_MODEM" : "NONE", r, r);
+	return r;
+}
+
+/*
+ * out[0]: the mode the library reports (wifi_ps_type_t, -1 if it gave none);
+ * out[1], out[2]: calls of the library's PHY enable and disable hooks.
+ */
+void s31w_ps_stat(uint32_t *out)
+{
+	wifi_ps_type_t t = WIFI_PS_NONE;
+
+	out[0] = esp_wifi_get_ps(&t) == ESP_OK ? (uint32_t)t : 0xffffffffU;
+	out[1] = s_phy_enables;
+	out[2] = s_phy_disables;
 }
 
 int s31w_stop(void)

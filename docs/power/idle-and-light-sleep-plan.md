@@ -5,6 +5,19 @@ port was opened, nothing was flashed, reset or built, and no shared tree was mod
 
 The request, verbatim: "let's get idle task to do light sleep".
 
+**Update, 2026-12-12 (later the same day):** stages 0, 1 and 2 were carried out; result in
+`docs/power/2026-12-12_idle-stage1-2-result.md`. Three statements below turned out wrong or
+incomplete and are left in place:
+
+- Section 1.5 and 4.3 propose `devmem 0x20586118`. User space reads 0 for every peripheral
+  register on this kernel. Read in the kernel, the register is `0x00000001`: the force-on
+  bit is set.
+- Section 1.2 and 2b expect tickless idle to cost nothing. It costs about 15 % of the Wi-Fi
+  download rate (`docs/debugging/2026-12-12_nohz-idle-costs-download-throughput.md`).
+- Section 2c, risk 3, expects modem sleep to need high resolution timers. It worked with
+  4 ms timers as well. Risk 1 (Bluetooth keeps the RF on) was real: Bluetooth controller
+  sleep is worth as much again as Wi-Fi modem sleep alone.
+
 ## 0. Answers
 
 - **Idle today is plain `wfi` on both harts, woken 250 times a second each by a periodic

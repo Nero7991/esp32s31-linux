@@ -24,19 +24,38 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   That tree hangs an R16 board. Flash: still only the first 16 MB are mapped.
   Record: `docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md`.
 - **The radio image exists in two variants** that differ only in the kernel slot
-  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#30`) and
+  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#36`) and
   non-XIP (`src/out-radio-nonxip`, `fit_kernel.itb`: U-Boot copies the kernel to PSRAM, no
   boot loader change). **The non-XIP radio kernel is not usable**: it boots and then hangs
   under fork/exec, tied to the radio's identity windows in the page tables, not root-caused
   (`docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`). Switch with
   `BR_OUT=out-radio tools/radio-payload/flash-radio.sh <port> kernel-only` (or
   `BR_OUT=out-radio-nonxip`). Build of the second output: see the result record.
-  `src/known-good-30/` holds the images on the board, `src/known-good-28/` the ones before
-  (16 MB tree).
+  `src/known-good-36/` holds the images on the board, `src/known-good-30/` the ones before
+  the power work, `src/known-good-28/` the 16 MB tree; each has a `RESTORE.txt`.
 - **Wi-Fi at boot** (2026-12-12): the owner stored a network (`out/wifi/wifi.conf`,
   gitignored, never print it); the root filesystem carries it and `s31wifi` joins it about
   11 s after boot, runs DHCP, writes `/run/s31wifi.status` and rejoins after a disconnect.
   Joining anything else still needs the owner's approval.
+- **Power, idle v1** (2026-12-12, `docs/power/2026-12-12_idle-stage1-2-result.md`; plan:
+  `docs/power/idle-and-light-sleep-plan.md`). No current meter: judged by counters and the
+  die temperature. In kernel `#36`:
+  - Tickless idle (`CONFIG_NO_HZ_IDLE`, `CONFIG_HIGH_RES_TIMERS`, both in
+    `tools/radio-payload/kernel.config`; no clockevent change was needed): timer interrupts
+    500/s to about 30/s. The radio threads wait in `TASK_IDLE`: load average 0.1 instead of 3.0.
+    **It costs about 15 % of the Wi-Fi download rate** (1.7 to 1.8 Mbit/s instead of 2.1) and
+    shows no temperature change; kept because deeper idle states need it. Three config lines
+    go back (`docs/debugging/2026-12-12_nohz-idle-costs-download-throughput.md`).
+  - Wi-Fi modem sleep: `iw dev wlan0 set power_save on|off`, **default off**. On: die
+    temperature 8 C lower at idle (49 to 41 C; about half of that needs the Bluetooth
+    controller sleep below; with `wlan0` down it reads 35 C), ping from outside 220 to 270 ms on average instead of 15, throughput
+    up to 10 % lower, BLE scans see two to three times as many packets.
+  - Bluetooth controller sleep is on (`tools/idf-bt-hci-ref/sdkconfig.defaults`; the
+    reference app must be rebuilt before a payload build): the controller releases the PHY
+    between events. Scanning only was tested.
+  - `devmem` reads 0 for every peripheral register; use
+    `echo "r <hex address> [count]" > /proc/s31radio`. `hci0` is down after a boot until
+    `s31bt up`.
 - **JTAG works** through the same USB cable while Linux runs (OpenOCD
   `board/esp32s31-builtin.cfg`, select the board with `adapter serial`; command line in the
   debugging record above). `scripts/boot-time.py` times reset to prompt (5.5 s).
@@ -141,13 +160,19 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 ## Next steps
 
 - Radio: throughput is about 2 Mbit/s and the 128 KiB radio heap runs out under traffic
-  (`docs/radio/soak-wifi-2026-12-12.md`); find the cause. Also long-run stability, reconnect after loss, an open
+  (`docs/radio/soak-wifi-2026-12-12.md`); find the cause. Timer resolution is ruled out
+  (`CONFIG_HIGH_RES_TIMERS` changes nothing). Also long-run stability, reconnect after loss, an open
   network, PMF and WPA3-mixed networks; `iw dev wlan0 link` station info (get_station is
   not implemented, prints -95). Joining real networks still needs the owner's approval.
   Open items of stages 2 and 3 in `docs/radio/README.md`.
 - Bluetooth stage 6c: task deletion in the kernel OS layer so that closing hci0 can really
   disable the controller (`docs/radio/bt-port-study.md`, section 9). Then 6d (static data in
   SRAM) and, with approval, 6e (first transmissions).
+- Power: decide whether tickless idle stays (it costs download rate, see above); a cpuidle
+  driver so that the tick is only stopped for long idle periods and residency can be
+  counted; then plan stage 3 (idle frequency step) and stage 4 (PMU light sleep through
+  OpenSBI, a boot chain flash). Modem sleep over hours and with the access point lost; a
+  current meter (the plan names two).
 - Non-XIP radio kernel: find why it hangs (open list in
   `docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`; JTAG is available). The
   packaging is done (`configs/radio-nonxip-usb-console.fragment`).

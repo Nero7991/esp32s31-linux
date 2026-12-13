@@ -311,7 +311,9 @@ int esp_rom_printf(const char *fmt, ...)
  * Slow clock, for btdm_lp.c. ESP-IDF selects RC_SLOW (136 kHz nominal) as the
  * RTC slow clock by default and hands the controller a fifth of its calibrated
  * frequency. Our boot chain does not calibrate it; the nominal value is used.
- * Only the controller's sleep timing depends on it, and sleep is disabled.
+ * Only the controller's sleep timing would depend on it, and the build with
+ * controller sleep takes its low-power clock from the main crystal instead
+ * (CONFIG_BT_CTRL_LP_CLK_SRC_MAIN_XTAL), so these are not what times it.
  */
 int rtc_clk_slow_src_get(void)
 {
@@ -329,3 +331,23 @@ esp_err_t esp_clk_tree_src_get_freq_hz(int clk_src, int precision, uint32_t *fre
 		*freq = 136000;
 	return ESP_OK;
 }
+
+/*
+ * Register retention for light sleep with the modem domain powered down.
+ * esp_btbb_enable() asks for it when the controller is built with sleep
+ * (CONFIG_BT_CTRL_SLEEP_ENABLE). Linux never enters that state: the modem
+ * keeps its power, so there is nothing to save or restore. The calls succeed
+ * and keep no list. Unused, and discarded at link time, when the controller
+ * is built without sleep.
+ */
+esp_err_t sleep_retention_entries_create(const void *entries, int num, int priority, int module)
+{
+	return ESP_OK;
+}
+
+esp_err_t sleep_retention_module_init(int module, void *param) { return ESP_OK; }
+esp_err_t sleep_retention_module_deinit(int module) { return ESP_OK; }
+esp_err_t sleep_retention_module_allocate(int module) { return ESP_OK; }
+esp_err_t sleep_retention_module_free(int module) { return ESP_OK; }
+esp_err_t sleep_retention_module_attach(int module) { return ESP_OK; }
+esp_err_t sleep_retention_module_detach(int module) { return ESP_OK; }

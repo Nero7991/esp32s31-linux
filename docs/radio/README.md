@@ -126,6 +126,26 @@ of the differences matter is not determined.
 
 Still to record for stage 0: PHY/analog (regi2c) state if a later stage needs it.
 
+## Working with power save (power stage 2, 2026-12-12)
+
+Result and numbers: `docs/power/2026-12-12_idle-stage1-2-result.md`.
+
+- `iw dev wlan0 set power_save on|off`, `iw dev wlan0 get power_save`. On is ESP-IDF's
+  `WIFI_PS_MIN_MODEM` (the station sleeps between DTIM beacons), off is `WIFI_PS_NONE`. The
+  default is off (`CONFIG_CFG80211_DEFAULT_PS=n`); the state survives a reconnect and a
+  down/up of `wlan0`, not a reboot. With it on, traffic that arrives unasked waits for a
+  beacon (ping from outside: 220 to 270 ms on average), and BLE scans see two to three
+  times as many packets.
+- `echo "wifi stat" > /proc/s31radio` prints a `stat: power save` line: the mode the library
+  reports and how often it called its PHY enable and disable hooks (about 8 per second
+  with modem sleep on).
+- The Bluetooth controller is built with sleep (`CONFIG_BT_CTRL_SLEEP_ENABLE` and the main
+  crystal as low-power clock, in `tools/idf-bt-hci-ref/sdkconfig.defaults`): it releases the
+  PHY between its events. The boot log says `Bluetooth modem sleep is enabled`. A payload
+  build needs the reference app rebuilt from that file.
+- Peripheral registers cannot be read with `devmem` (user space reads 0). Use
+  `echo "r <hex address> [count]" > /proc/s31radio` and `dmesg`.
+
 ## Working with the stage 5 preparation code (WPA2-PSK)
 
 - A key for `iw dev wlan0 connect`: `s31psk` asks for the passphrase without echo and hands it

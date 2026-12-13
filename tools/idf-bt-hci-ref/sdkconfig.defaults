@@ -6,3 +6,8 @@ CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 CONFIG_BT_ENABLED=y
 CONFIG_BT_CONTROLLER_ONLY=y
 CONFIG_BTDM_CTRL_MODE_BLE_ONLY=y
+# Power stage 2 (docs/power/2026-12-12_idle-stage1-2-result.md): the controller sleeps
+# between its events and releases the PHY, with its low-power clock from the main crystal
+# (100 kHz, accurate; the RC oscillator is not calibrated under Linux).
+CONFIG_BT_CTRL_SLEEP_ENABLE=y
+CONFIG_BT_CTRL_LP_CLK_SRC_MAIN_XTAL=y
