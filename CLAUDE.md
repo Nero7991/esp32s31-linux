@@ -24,14 +24,15 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   That tree hangs an R16 board. Flash: still only the first 16 MB are mapped.
   Record: `docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md`.
 - **The radio image exists in two variants** that differ only in the kernel slot
-  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#56`) and
+  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#59`) and
   non-XIP (`src/out-radio-nonxip`, `fit_kernel.itb`: U-Boot copies the kernel to PSRAM, no
   boot loader change). **The non-XIP radio kernel is not usable**: it boots and then hangs
   under fork/exec, tied to the radio's identity windows in the page tables, not root-caused
   (`docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`). Switch with
   `BR_OUT=out-radio tools/radio-payload/flash-radio.sh <port> kernel-only` (or
   `BR_OUT=out-radio-nonxip`). Build of the second output: see the result record.
-  `src/known-good-56/` holds the images on the board (after the soak fixes of 2026-12-13),
+  `src/known-good-59/` holds the images on the board (the thermal guard of 2026-12-13),
+  `src/known-good-56/` the ones after the soak fixes of the same day, without the guard,
   `src/known-good-47/` the ones after the throughput work (they have the Bluetooth stall),
   `src/known-good-36/` the ones before it, `src/known-good-30/` the ones before the power
   work, `src/known-good-28/` the 16 MB tree; each has a `RESTORE.txt`.
@@ -190,6 +191,24 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   `src/known-good-56/` holds the images. Soak and capture tools: `tools/soak/`,
   `scripts/serial-log.py`, `scripts/hang-capture.sh`, `scripts/jtag-capture.sh`.
 
+- **Heat and the thermal guard** (2026-12-13, kernel build `#59`, `radio-wip` at
+  `b95c56c26`, local): the bare board idles at 53 C joined (37 C with `wlan0` down, 43 C with
+  power save on), two busy CPUs or a download give 66 C, and a continuous upload at the
+  default 20 dBm passed 90 C in two minutes, still rising (77 C at 15 dBm, 65 C at 5 dBm).
+  The datasheet gives no die limit, only 85 C ambient. The sensor is now a thermal zone
+  (`/sys/class/thermal/thermal_zone0`): passive trip 80 C mapped to a cooling device of the
+  radio driver that caps the transmit power limit (20, 15, 8.5, 5, 2 dBm), critical trip
+  105 C that closes `wlan0` and powers off (the board then stays halted until a reset;
+  `flash-radio.sh` brings it back). With the guard the same upload stays at 74 to 83.5 C.
+  At one metre from the access point lower power is also faster: 8.0 to 8.8 Mbit/s up at
+  5 dBm every time, 1.8 to 8 at 20 dBm, changing between boots and within one for no known
+  reason; the default stays 20 dBm. The sensor driver now moves its range like the
+  PHY's ROM code does. `tools/soak/signal-baseline.sh` records what the radio hears, for
+  comparing before and after a heat sink. Trips are tested by flashing a device tree with
+  lowered values (`dtb-only`), never by heating the chip. Do not load the transmitter at
+  20 dBm for minutes on a kernel older than `#59`.
+  Record: `docs/thermal/2026-12-13_heat-under-wifi-traffic.md`.
+
 - **SSH (2026-12-12):** the radio image runs dropbear (`s31sshd` from inittab), root login by
   public key only. `board/radio/post-build.sh` bakes in the builder's `~/.ssh/*.pub` (or
   `$S31_SSH_AUTHORIZED_KEYS`) and a host key kept in `out/ssh/` (gitignored). Works once the
@@ -218,6 +237,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   `docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`; JTAG is available). The
   packaging is done (`configs/radio-nonxip-usb-console.fragment`).
 
+- Thermal: repeat the signal baseline and the state table once a heat sink is fitted; a
+  current meter and a thermometer; a transmit power policy by signal strength once the
+  measurement at distance exists; a binding document for the `esp,esp32s31-radio` node.
 - Zero device tree: a driver for the WS2812 LED (GPIO60), the same tree for the other images.
 - Use the full 32 MB of flash (the SPL maps 16 MB of it from offset 0x100000). PSRAM is done.
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
@@ -231,8 +253,16 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   nothing is lost, four in 6 h of soak, each during a download; both CPUs idle. The peer was
   a Wi-Fi station of the same access point, so the board is not shown to be the cause
   (`docs/radio/soak-wifi-bt-2026-12-13.md`). Repeat with a wired peer.
-- The chip's sensor reads 80 to 87 C under continuous transmission (no heat sink). Nothing
-  failed and nothing limits it.
+- Why an upload at 20 dBm runs at anything from 1.8 to 8 Mbit/s one metre from the access
+  point, with nothing moved, while 5 dBm gives 8 to 9 every time, and whether that holds at
+  a distance: the access point's receiver overdriven, this board's transmitter at its upper
+  power steps, or a PHY calibration that differs from start to start. Needs the board at a
+  few metres. Until then the default power stays
+  (`docs/thermal/2026-12-13_heat-under-wifi-traffic.md`).
+- Thermal: no die temperature limit is published, so the trips (80 and 105 C) are choices.
+  Not verified: absolute sensor accuracy (no thermometer), the critical trip at its real
+  temperature, the guard in warm surroundings or with a weak signal. Readings scatter by up
+  to 4 C while the transmitter works at full power.
 - Bluetooth code that ESP-IDF keeps in RAM still runs from flash here (52 KB; advertising,
   connections). The stall showed that such code can have microsecond deadlines; check before
   stage 6e.

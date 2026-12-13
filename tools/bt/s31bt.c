@@ -311,13 +311,17 @@ static int do_cmd(int argc, char **argv)
 
 /* ---------------------------------------------------------------- lescan */
 
+#define WEAK_DBM (-85)
+
 #define MAX_ADV 1024
 
 static struct {
 	uint8_t key[7];
+	int8_t best;		/* strongest report, 127: none with a signal value */
 } adv[MAX_ADV];
 static int adv_count, adv_public, rssi_min = 127, rssi_max = -128;
 static unsigned long reports, report_events, ext_reports;
+static unsigned long rssi_hist[256];	/* reports by signal, index rssi + 128 */
 
 static void seen(uint8_t addr_type, const uint8_t *addr, int8_t rssi)
 {
@@ -330,13 +334,18 @@ static void seen(uint8_t addr_type, const uint8_t *addr, int8_t rssi)
 			rssi_min = rssi;
 		if (rssi > rssi_max)
 			rssi_max = rssi;
+		rssi_hist[rssi + 128]++;
 	}
 	key[0] = addr_type;
 	memcpy(key + 1, addr, 6);
 	for (i = 0; i < adv_count; i++)
-		if (!memcmp(adv[i].key, key, 7))
+		if (!memcmp(adv[i].key, key, 7)) {
+			if (rssi != 127 && (adv[i].best == 127 || rssi > adv[i].best))
+				adv[i].best = rssi;
 			return;
+		}
 	if (adv_count < MAX_ADV) {
+		adv[adv_count].best = rssi;
 		memcpy(adv[adv_count++].key, key, 7);
 		if ((addr_type & 1) == 0)
 			adv_public++;
@@ -508,6 +517,42 @@ static int do_lescan(int argc, char **argv)
 	       active ? "active" : "passive", ext ? "extended" : "legacy", secs, reports,
 	       report_events, reports / (t1 - t0), adv_count, adv_public, adv_count - adv_public,
 	       rssi_min, rssi_max, after);
+	/*
+	 * The signal distribution, for comparing two antenna situations: the
+	 * median over all reports, and per advertiser its strongest report
+	 * (the weak ones are the first to go when reception gets worse).
+	 */
+	{
+		unsigned long n = 0, half = 0, hist[256] = { 0 };
+		int i, with = 0, weak = 0, rep_med = 127, adv_med = 127;
+
+		for (i = 0; i < 256; i++)
+			n += rssi_hist[i];
+		for (i = 0; i < 256 && n; i++) {
+			half += rssi_hist[i];
+			if (2 * half >= n) {
+				rep_med = i - 128;
+				break;
+			}
+		}
+		for (i = 0; i < adv_count; i++) {
+			if (adv[i].best == 127)
+				continue;
+			with++;
+			hist[adv[i].best + 128]++;
+			if (adv[i].best < WEAK_DBM)
+				weak++;
+		}
+		for (i = 0, half = 0; i < 256 && with; i++) {
+			half += hist[i];
+			if (2 * half >= (unsigned long)with) {
+				adv_med = i - 128;
+				break;
+			}
+		}
+		printf("lescan signal: median of the reports %d dBm; advertisers by their strongest report: median %d dBm, %d of %d below %d dBm\n",
+		       rep_med, adv_med, weak, with, WEAK_DBM);
+	}
 	return 0;
 }
 

@@ -20,6 +20,34 @@ What matters for Linux:
   the QE fix in our u-boot fork (`docs/debugging/2026-12-11_slow-boot-flash-dio.md`).
 - Waveshare's own examples use ESP-IDF v6.1 with `--preview`.
 
+## Heat (2026-12-13)
+
+The board has no heat sink and the chip gets hot. On-chip sensor, still air, room
+temperature, measured on our unit (`docs/thermal/2026-12-13_heat-under-wifi-traffic.md`):
+
+| State | Die, C |
+|---|---|
+| `wlan0` down | 37 |
+| Joined, idle, Wi-Fi power save on / off | 43 / 53 |
+| Two busy CPUs, or a download | 66 |
+| Upload, transmit power limit 5 / 8.5 / 15 dBm | 65 / 69 / 77 |
+| Upload at the default 20 dBm, no guard | past 90 after two minutes, still rising |
+
+- The datasheet rates the part for 85 C ambient and gives no limit for the die, no thermal
+  resistance and no thermal shutdown.
+- Since kernel `#59` the radio image protects itself: above 80 C the Wi-Fi transmit power
+  limit is lowered step by step (20, 15, 8.5, 5, 2 dBm) and raised again below 75 C; at
+  105 C the radio is closed and the system powers off (it stays off until a reset; poweroff
+  does not cut the supply). State: `/sys/class/thermal/thermal_zone0/temp`,
+  `/sys/class/thermal/cooling_device0/cur_state`, `iw dev wlan0 info`.
+- Close to the access point, lower the transmit power yourself: it runs cooler and, at one
+  metre, faster up (8 to 9 Mbit/s at 5 dBm every time, 1.8 to 8 at 20 dBm):
+  `iw dev wlan0 set txpower limit 500`; the setting is lost at reboot.
+- If the board is idle most of the time, `iw dev wlan0 set power_save on` takes 10 C off.
+- In a case or in warm surroundings, fit a heat sink. A signal baseline taken before one was
+  fitted is in the thermal record, with `tools/soak/signal-baseline.sh` to repeat it.
+- The images other than the radio image have no guard.
+
 ## Pin map (2026-12-12)
 
 Sources, all public:

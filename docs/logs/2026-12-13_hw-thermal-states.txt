@@ -1,0 +1,1325 @@
+Thermal states, ESP32-S31-Zero N32R32, bare board, still air, 2026-12-13.
+Kernel #56 for the state run; #58 and #59 for the guard tests. Times are the workstation's (UTC-7).
+Addresses and the network name are replaced. No ambient thermometer, no current meter.
+
+=== 1. state run: orchestrator summary (kernel #56) ===
+12:50:42 run: idle0 cpu2 dl20 ul20 ul15 ul10 ul05 dl05 idle1 udpfull20 udphalf20 udpquarter20 udpquarter05 udpfull05 cyclepsoff cyclepson idlepson wlandown idle2
+12:50:42 [idle0] start
+12:52:34 [idle0] cpu:
+s31cpu: cpu0 user 1.1% sys 9.7% idle 86.5% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.6% sys 4.5% idle 88.0% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 1.6%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 0.2%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.8%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.5%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 2.5%
+s31cpu: thread dropbear         pid 1243  user 0.1% sys 0.1%
+12:54:45 [idle0] end after 241 s: steady; last 60 s: 52.8 to 53.3 C (median 53.3), codes 153 to 154, dac [15], state max 59.0 C, first 59.0 C
+12:54:45 [idle0] info:
+	tx failed:	0
+	signal:  	-18 dBm
+	txpower 20.00 dBm
+Power save: off
+Terminated
+upload failed
+12:54:50 [cpu2] start
+12:56:42 [cpu2] cpu:
+s31cpu: cpu0 user 92.8% sys 7.1% idle 0.0% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 87.2% sys 12.7% idle 0.0% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.1%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 1.9%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 0.2%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 1.9%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.5%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 5.0%
+s31cpu: thread dropbear         pid 1243  user 0.0% sys 0.1%
+s31cpu: thread dropbear         pid 1831  user 0.1% sys 0.1%
+12:59:17 [cpu2] end after 263 s: steady; last 60 s: 65.6 to 66.0 C (median 66.0), codes 181 to 182, dac [15], state max 66.0 C, first 53.3 C
+12:59:17 [cpu2] info:
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 20.00 dBm
+Power save: off
+12:59:22 [dl20] start
+13:01:16 [dl20] cpu:
+s31cpu: cpu0 user 4.6% sys 87.4% idle 2.7% irq 0.0% softirq 0.6%
+s31cpu: cpu1 user 1.6% sys 84.1% idle 5.0% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.1%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 4.5%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 2.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.3%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.5%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 13.4%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 34.4%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.5%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 64.1%
+13:03:37 [dl20] end after 245 s: steady; last 60 s: 65.1 to 66.0 C (median 65.1), codes 179 to 182, dac [15], state max 66.0 C, first 64.7 C
+13:03:37 [dl20] info:
+	tx failed:	0
+	signal:  	-18 dBm
+	txpower 20.00 dBm
+Power save: off
+board-side TCP rate, 70 transfers of 4000000 bytes: median 9249 kbit/s (min 7407, max 10390)
+13:03:42 [ul20] start
+13:05:36 [ul20] cpu:
+s31cpu: cpu0 user 2.6% sys 59.9% idle 11.9% irq 0.0% softirq 7.0%
+s31cpu: cpu1 user 1.9% sys 45.2% idle 21.2% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.8%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 4.0%
+s31cpu: thread migration/0      pid 15    user 0.0% sys 0.1%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.7%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.2%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 37.1%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 27.1%
+s31cpu: thread s31wifi          pid 45    user 0.2% sys 0.7%
+13:05:58 [ul20] end after 132 s: STOPPED at 90 C, not steady; last 60 s: 80.3 to 90.8 C (median 89.1), codes 159 to 177, dac [7, 15], state max 90.8 C, first 63.4 C
+13:05:58 [ul20] info:
+[ 1242.272887] s31radio: wifi: txstat: acks 1908, block acks 3432 (frames acknowledged in them 7246, widest 6), round trip us min 49 max 46886 total 39466836 (mean 5005)
+[ 2251.714858] s31radio: wifi: txstat (0): enable 22859 complete 22859 success 26368, edca retries 23438, collisions 0, timeouts 0, failures 22859, no memory 0, error a0 0
+[ 2251.715514] s31radio: wifi: txstat: acks 5575, block acks 9866 (frames acknowledged in them 20793, widest 6), round trip us min 32 max 66932 total 110307524 (mean 4825)
+	tx failed:	0
+	signal:  	-18 dBm
+	txpower 20.00 dBm
+Power save: off
+board-side TCP rate, 28 transfers of 1062374 bytes: median 1848 kbit/s (min 757, max 2073)
+13:06:04 [ul15] setup: txpower 15.00 dBm
+13:06:04 [ul15] start
+13:07:57 [ul15] cpu:
+s31cpu: cpu0 user 4.1% sys 63.3% idle 10.8% irq 0.0% softirq 9.0%
+s31cpu: cpu1 user 2.5% sys 48.9% idle 23.7% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 3.1%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 4.4%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.7%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.2%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 31.4%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 19.8%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.8%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 33.3%
+13:10:15 [ul15] end after 243 s: steady; last 60 s: 75.9 to 79.4 C (median 77.0), codes 138 to 139, dac [7], state max 82.5 C, first 82.5 C
+13:10:15 [ul15] info:
+[ 2251.715514] s31radio: wifi: txstat: acks 5575, block acks 9866 (frames acknowledged in them 20793, widest 6), round trip us min 32 max 66932 total 110307524 (mean 4825)
+[ 2504.827537] s31radio: wifi: txstat (0): enable 28321 complete 28321 success 119764, edca retries 89344, collisions 0, timeouts 0, failures 28321, no memory 0, error a0 0
+[ 2504.828112] s31radio: wifi: txstat: acks 2199, block acks 19413 (frames acknowledged in them 117565, widest 10), round trip us min 31 max 69684 total 149339704 (mean 5273)
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 15.00 dBm
+Power save: off
+board-side TCP rate, 160 transfers of 1062374 bytes: median 5685 kbit/s (min 3441, max 7082)
+13:10:21 [ul10] setup: txpower 10.00 dBm
+13:10:21 [ul10] start
+13:12:15 [ul10] cpu:
+s31cpu: cpu0 user 3.5% sys 68.9% idle 7.4% irq 0.0% softirq 11.4%
+s31cpu: cpu1 user 3.8% sys 58.1% idle 16.7% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 4.3%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 5.3%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.4%
+s31cpu: thread ksoftirqd/1      pid 19    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.2%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 32.2%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 22.1%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.7%
+13:15:07 [ul10] end after 279 s: steady; last 60 s: 68.0 to 71.1 C (median 68.9), codes 123 to 129, dac [7], state max 72.8 C, first 72.8 C
+13:15:07 [ul10] info:
+[ 2504.828112] s31radio: wifi: txstat: acks 2199, block acks 19413 (frames acknowledged in them 117565, widest 10), round trip us min 31 max 69684 total 149339704 (mean 5273)
+[ 2797.710532] s31radio: wifi: txstat (0): enable 35391 complete 35391 success 169922, edca retries 122332, collisions 0, timeouts 0, failures 35391, no memory 0, error a0 0
+[ 2797.710979] s31radio: wifi: txstat: acks 4280, block acks 26356 (frames acknowledged in them 165642, widest 18), round trip us min 31 max 67087 total 133295915 (mean 3766)
+	tx failed:	0
+	signal:  	-19 dBm
+	txpower 10.00 dBm
+Power save: off
+board-side TCP rate, 226 transfers of 1062374 bytes: median 7142 kbit/s (min 4166, max 8018)
+13:15:13 [ul05] setup: txpower 5.00 dBm
+13:15:14 [ul05] start
+13:17:07 [ul05] cpu:
+s31cpu: cpu0 user 4.4% sys 70.2% idle 6.8% irq 0.0% softirq 11.9%
+s31cpu: cpu1 user 3.3% sys 55.2% idle 20.3% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events_ pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 5.0%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 4.7%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.6%
+s31cpu: thread ksoftirqd/1      pid 19    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 34.8%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 23.1%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.9%
+13:19:25 [ul05] end after 244 s: steady; last 60 s: 64.5 to 64.9 C (median 64.9), codes 115 to 115, dac [7], state max 66.7 C, first 66.3 C
+13:19:25 [ul05] info:
+[ 2797.710979] s31radio: wifi: txstat: acks 4280, block acks 26356 (frames acknowledged in them 165642, widest 18), round trip us min 31 max 67087 total 133295915 (mean 3766)
+[ 3054.704369] s31radio: wifi: txstat (0): enable 22097 complete 22097 success 163445, edca retries 24554, collisions 0, timeouts 0, failures 22097, no memory 0, error a0 0
+[ 3054.704756] s31radio: wifi: txstat: acks 758, block acks 20257 (frames acknowledged in them 162687, widest 25), round trip us min 29 max 61587 total 74098598 (mean 3353)
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 5.00 dBm
+Power save: off
+board-side TCP rate, 221 transfers of 1062374 bytes: median 8172 kbit/s (min 4473, max 9041)
+13:19:30 [dl05] setup: txpower 5.00 dBm
+13:19:31 [dl05] start
+13:21:24 [dl05] cpu:
+s31cpu: cpu0 user 4.8% sys 86.3% idle 2.5% irq 0.0% softirq 0.7%
+s31cpu: cpu1 user 1.6% sys 86.7% idle 3.5% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 4.6%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 1.8%
+s31cpu: thread ksoftirqd/1      pid 19    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.2%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.5%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 15.9%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 30.6%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 1.1%
+13:23:43 [dl05] end after 244 s: steady; last 60 s: 63.2 to 63.6 C (median 63.2), codes 112 to 112, dac [7], state max 63.6 C, first 63.2 C
+13:23:43 [dl05] info:
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 5.00 dBm
+Power save: off
+board-side TCP rate, 86 transfers of 4000000 bytes: median 11470 kbit/s (min 9195, max 13445)
+13:23:48 [idle1] start
+13:25:39 [idle1] cpu:
+s31cpu: cpu0 user 0.6% sys 7.7% idle 88.5% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.7% sys 6.1% idle 88.4% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 1.4%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 0.2%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.5%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.6%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 2.4%
+s31cpu: thread dropbear         pid 1954  user 0.0% sys 0.3%
+s31cpu: thread tlogger.sh       pid 1959  user 0.1% sys 1.1%
+13:27:55 [idle1] end after 246 s: steady; last 60 s: 52.7 to 53.1 C (median 52.7), codes 88 to 89, dac [7], state max 61.0 C, first 61.0 C
+13:27:55 [idle1] info:
+	tx failed:	0
+	signal:  	-20 dBm
+	txpower 20.00 dBm
+Power save: off
+Terminated
+download failed
+13:28:00 [udpfull20] start
+13:29:56 [udpfull20] cpu:
+s31cpu: cpu0 user 2.6% sys 75.2% idle 5.5% irq 0.0% softirq 1.1%
+s31cpu: cpu1 user 1.2% sys 62.5% idle 11.7% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.9%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 4.6%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 2.4%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.2%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 40.1%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.4%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.9%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 42.4%
+13:30:13 [udpfull20] end after 129 s: STOPPED at 90 C, not steady; last 60 s: 85.1 to 90.4 C (median 88.2), codes 163 to 171, dac [7], state max 90.4 C, first 64.5 C
+13:30:13 [udpfull20] info:
+[ 3054.704756] s31radio: wifi: txstat: acks 758, block acks 20257 (frames acknowledged in them 162687, widest 25), round trip us min 29 max 61587 total 74098598 (mean 3353)
+[ 3706.336872] s31radio: wifi: txstat (0): enable 25255 complete 25255 success 30059, edca retries 26456, collisions 0, timeouts 0, failures 25255, no memory 0, error a0 0
+[ 3706.338627] s31radio: wifi: txstat: acks 6473, block acks 11148 (frames acknowledged in them 23586, widest 6), round trip us min 51 max 66130 total 115514013 (mean 4573)
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 20.00 dBm
+Power save: off
+tx: 5664 datagrams of 1400 bytes in 30.19 s, 2101 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 5664 datagrams of 1400 bytes in 30.04 s, 2112 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+Terminated
+13:30:18 [udphalf20] start
+13:32:12 [udphalf20] cpu:
+s31cpu: cpu0 user 2.4% sys 45.4% idle 30.9% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.5% sys 39.1% idle 31.9% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 3.3%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.9%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.2%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 18.4%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.7%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.8%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 32.0%
+s31cpu: thread dropbear         pid 1954  user 0.0% sys 0.3%
+s31cpu: thread tlogger.sh       pid 1959  user 0.1% sys 2.0%
+13:34:30 [udphalf20] end after 244 s: steady; last 60 s: 74.6 to 77.7 C (median 75.7), codes 138 to 145, dac [7], state max 79.8 C, first 78.5 C
+13:34:30 [udphalf20] info:
+[ 3706.338627] s31radio: wifi: txstat: acks 6473, block acks 11148 (frames acknowledged in them 23586, widest 6), round trip us min 51 max 66130 total 115514013 (mean 4573)
+[ 3960.110384] s31radio: wifi: txstat (0): enable 37850 complete 37849 success 31192, edca retries 19370, collisions 1, timeouts 0, failures 37849, no memory 0, error a0 0
+[ 3960.110992] s31radio: wifi: txstat: acks 8699, block acks 20279 (frames acknowledged in them 22493, widest 4), round trip us min 26 max 64238 total 120145859 (mean 3174)
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 20.00 dBm
+Power save: off
+tx: 2784 datagrams of 1400 bytes in 30.02 s, 1039 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 2816 datagrams of 1400 bytes in 30.03 s, 1050 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 2800 datagrams of 1400 bytes in 30.01 s, 1045 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+13:34:35 [udpquarter20] start
+13:36:28 [udpquarter20] cpu:
+s31cpu: cpu0 user 2.2% sys 29.5% idle 50.4% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.5% sys 25.0% idle 50.5% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.1%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.1%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 3.1%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.5%
+s31cpu: thread kworker/u8:2-events pid 31    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 9.3%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.8%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 1.2%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 22.1%
+13:38:49 [udpquarter20] end after 248 s: steady; last 60 s: 64.9 to 67.1 C (median 66.0), codes 117 to 123, dac [7], state max 71.1 C, first 71.1 C
+13:38:49 [udpquarter20] info:
+[ 3960.110992] s31radio: wifi: txstat: acks 8699, block acks 20279 (frames acknowledged in them 22493, widest 4), round trip us min 26 max 64238 total 120145859 (mean 3174)
+[ 4220.898921] s31radio: wifi: txstat (0): enable 25821 complete 25821 success 20355, edca retries 11914, collisions 0, timeouts 0, failures 25821, no memory 0, error a0 0
+[ 4220.899573] s31radio: wifi: txstat: acks 5789, block acks 14210 (frames acknowledged in them 14566, widest 4), round trip us min 26 max 59961 total 70104784 (mean 2715)
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 20.00 dBm
+Power save: off
+tx: 1760 datagrams of 1400 bytes in 30.17 s, 653 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 1760 datagrams of 1400 bytes in 30.20 s, 653 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 1760 datagrams of 1400 bytes in 30.03 s, 656 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+13:38:55 [udpquarter05] setup: txpower 5.00 dBm
+13:38:55 [udpquarter05] start
+13:40:47 [udpquarter05] cpu:
+s31cpu: cpu0 user 2.0% sys 27.2% idle 51.7% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.5% sys 22.7% idle 56.2% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.1%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 2.9%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.5%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 8.8%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.5%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.5%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 17.8%
+s31cpu: thread dropbear         pid 1954  user 0.1% sys 0.2%
+13:43:04 [udpquarter05] end after 243 s: steady; last 60 s: 57.0 to 57.5 C (median 57.5), codes 98 to 100, dac [7], state max 62.3 C, first 62.3 C
+13:43:04 [udpquarter05] info:
+[ 4220.899573] s31radio: wifi: txstat: acks 5789, block acks 14210 (frames acknowledged in them 14566, widest 4), round trip us min 26 max 59961 total 70104784 (mean 2715)
+[ 4475.303068] s31radio: wifi: txstat (0): enable 18942 complete 18942 success 16767, edca retries 4633, collisions 0, timeouts 0, failures 18942, no memory 0, error a0 0
+[ 4475.303635] s31radio: wifi: txstat: acks 2292, block acks 14352 (frames acknowledged in them 14475, widest 4), round trip us min 26 max 60976 total 40523411 (mean 2139)
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 5.00 dBm
+Power save: off
+tx: 1776 datagrams of 1400 bytes in 30.03 s, 662 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 1792 datagrams of 1400 bytes in 30.26 s, 663 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 1776 datagrams of 1400 bytes in 30.02 s, 663 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+13:43:09 [udpfull05] setup: txpower 5.00 dBm
+13:43:10 [udpfull05] start
+13:45:05 [udpfull05] cpu:
+s31cpu: cpu0 user 2.7% sys 87.4% idle 1.8% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 1.1% sys 68.9% idle 5.5% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 3.8%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 2.0%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.2%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 30.0%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.9%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.9%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 44.0%
+s31cpu: thread dropbear         pid 1954  user 0.1% sys 0.2%
+13:47:21 [udpfull05] end after 240 s: steady; last 60 s: 62.3 to 62.7 C (median 62.5), codes 110 to 111, dac [7], state max 62.7 C, first 57.9 C
+13:47:21 [udpfull05] info:
+[ 4475.303635] s31radio: wifi: txstat: acks 2292, block acks 14352 (frames acknowledged in them 14475, widest 4), round trip us min 26 max 60976 total 40523411 (mean 2139)
+[ 4728.212605] s31radio: wifi: txstat (0): enable 43592 complete 43592 success 67006, edca retries 10513, collisions 0, timeouts 0, failures 43592, no memory 0, error a0 0
+[ 4728.214245] s31radio: wifi: txstat: acks 3190, block acks 37129 (frames acknowledged in them 63816, widest 21), round trip us min 29 max 65690 total 106842027 (mean 2450)
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 5.00 dBm
+Power save: off
+tx: 8000 datagrams of 1400 bytes in 30.04 s, 2982 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 8064 datagrams of 1400 bytes in 30.03 s, 3008 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+tx: 7920 datagrams of 1400 bytes in 30.00 s, 2956 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+13:47:26 [cyclepsoff] start
+13:49:20 [cyclepsoff] cpu:
+s31cpu: cpu0 user 2.7% sys 34.7% idle 55.7% irq 0.0% softirq 0.6%
+s31cpu: cpu1 user 1.1% sys 31.6% idle 56.9% irq 0.0% softirq 0.1%
+s31cpu: thread kworker/0:1-mm_perc pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 3.1%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 6.7%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 9.1%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.3%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 14.7%
+13:51:34 [cyclepsoff] end after 244 s: steady; last 60 s: 57.0 to 65.8 C (median 57.9), codes 98 to 110, dac [7], state max 68.0 C, first 60.6 C
+13:51:34 [cyclepsoff] info:
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 20.00 dBm
+Power save: off
+round-trip min/avg/max = 13.089/20.655/25.783 ms
+round-trip min/avg/max = 12.426/18.530/31.204 ms
+round-trip min/avg/max = 12.240/17.084/28.675 ms
+13:51:39 [cyclepson] start
+13:53:34 [cyclepson] cpu:
+s31cpu: cpu0 user 2.7% sys 32.8% idle 57.0% irq 0.0% softirq 1.2%
+s31cpu: cpu1 user 1.4% sys 33.6% idle 56.1% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events_ pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 2.9%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.5%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 5.8%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 6.2%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.5%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 11.9%
+13:55:48 [cyclepson] end after 245 s: steady; last 60 s: 51.1 to 63.8 C (median 53.3), codes 151 to 177, dac [15], state max 66.4 C, first 55.3 C
+13:55:48 [cyclepson] info:
+	tx failed:	0
+	signal:  	-18 dBm
+	txpower 20.00 dBm
+Power save: on
+round-trip min/avg/max = 11.586/19.088/39.999 ms
+round-trip min/avg/max = 13.055/19.595/31.078 ms
+round-trip min/avg/max = 14.172/21.354/29.666 ms
+13:55:53 [idlepson] start
+13:57:44 [idlepson] cpu:
+s31cpu: cpu0 user 0.8% sys 7.9% idle 88.2% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.6% sys 7.2% idle 86.1% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 1.4%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.4%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 0.1%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.5%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.5%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 3.7%
+s31cpu: thread s31cpu           pid 1252  user 0.2% sys 3.2%
+s31cpu: thread sleep            pid 1262  user 0.0% sys 0.3%
+14:00:11 [idlepson] end after 256 s: steady; last 60 s: 42.3 to 45.0 C (median 43.2), codes 129 to 134, dac [15], state max 50.7 C, first 50.7 C
+14:00:11 [idlepson] info:
+	tx failed:	0
+	signal:  	-17 dBm
+	txpower 20.00 dBm
+Power save: on
+round-trip min/avg/max = 13.055/19.595/31.078 ms
+round-trip min/avg/max = 14.172/21.354/29.666 ms
+round-trip min/avg/max = 15.224/21.402/35.609 ms
+14:00:16 [wlandown] start
+14:09:02 [wlandown] back: 6018.12 connected <addr>
+14:09:02 [wlandown] 90 samples over 480 s; last 60 s: 36.6 to 37.1 C (median 37.1), the 60 s before: median 37.1, codes 116, dac 15
+14:09:07 [idle2] start
+14:10:59 [idle2] cpu:
+s31cpu: cpu0 user 0.7% sys 7.6% idle 87.9% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.7% sys 7.7% idle 86.3% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 1.3%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 0.1%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 1.8%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 0.5%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 3.8%
+s31cpu: thread tlogger.sh       pid 1959  user 0.0% sys 1.2%
+s31cpu: thread dropbear         pid 2519  user 0.1% sys 0.2%
+14:13:09 [idle2] end after 241 s: steady; last 60 s: 50.2 to 51.1 C (median 50.7), codes 147 to 148, dac [15], state max 51.1 C, first 44.5 C
+14:13:09 [idle2] info:
+	tx failed:	0
+	signal:  	-20 dBm
+	txpower 20.00 dBm
+Power save: off
+round-trip min/avg/max = 13.055/19.595/31.078 ms
+round-trip min/avg/max = 14.172/21.354/29.666 ms
+round-trip min/avg/max = 15.224/21.402/35.609 ms
+14:13:14 all done
+
+=== 2. state run: temperature series, one line per 5 s ===
+host time, state, board uptime s, millidegrees, code, range DAC, range offset, eFuse correction (0.1 C)
+12:50:34 none 1329.43 59426 168 15 0 -67
+12:50:37 none 1334.67 59426 167 15 0 -67
+12:50:43 idle0 1339.92 58987 166 15 0 -67
+12:50:49 idle0 1345.17 58549 165 15 0 -67
+12:50:54 idle0 1350.47 58110 165 15 0 -67
+12:50:59 idle0 1355.72 58110 164 15 0 -67
+12:51:04 idle0 1360.96 57671 164 15 0 -67
+12:51:10 idle0 1366.27 57233 162 15 0 -67
+12:51:15 idle0 1371.58 57233 162 15 0 -67
+12:51:20 idle0 1376.82 56794 161 15 0 -67
+12:51:25 idle0 1382.05 56356 160 15 0 -67
+12:51:31 idle0 1387.33 56356 160 15 0 -67
+12:51:36 idle0 1392.63 55917 160 15 0 -67
+12:51:41 idle0 1397.87 55917 159 15 0 -67
+12:51:46 idle0 1403.10 55478 159 15 0 -67
+12:51:52 idle0 1408.36 55478 159 15 0 -67
+12:51:57 idle0 1413.61 55478 158 15 0 -67
+12:52:02 idle0 1418.85 55040 158 15 0 -67
+12:52:07 idle0 1424.08 55040 157 15 0 -67
+12:52:13 idle0 1429.32 55040 157 15 0 -67
+12:52:18 idle0 1434.62 54601 157 15 0 -67
+12:52:23 idle0 1439.89 54601 157 15 0 -67
+12:52:28 idle0 1445.17 54601 156 15 0 -67
+12:52:34 idle0 1450.43 54601 156 15 0 -67
+12:52:39 idle0 1455.71 54601 156 15 0 -67
+12:52:44 idle0 1460.94 54163 156 15 0 -67
+12:52:49 idle0 1466.18 54163 155 15 0 -67
+12:52:55 idle0 1471.41 54163 155 15 0 -67
+12:53:00 idle0 1476.72 54163 155 15 0 -67
+12:53:05 idle0 1481.97 54163 155 15 0 -67
+12:53:10 idle0 1487.22 53724 155 15 0 -67
+12:53:16 idle0 1492.51 53724 155 15 0 -67
+12:53:21 idle0 1497.79 53724 155 15 0 -67
+12:53:26 idle0 1503.06 53724 154 15 0 -67
+12:53:32 idle0 1508.42 53724 154 15 0 -67
+12:53:37 idle0 1513.76 53724 154 15 0 -67
+12:53:42 idle0 1519.04 53285 154 15 0 -67
+12:53:47 idle0 1524.27 53285 153 15 0 -67
+12:53:53 idle0 1529.50 53285 154 15 0 -67
+12:53:58 idle0 1534.78 53285 154 15 0 -67
+12:54:03 idle0 1540.04 53285 153 15 0 -67
+12:54:08 idle0 1545.32 53285 153 15 0 -67
+12:54:14 idle0 1550.56 53285 153 15 0 -67
+12:54:19 idle0 1555.81 53285 153 15 0 -67
+12:54:24 idle0 1561.09 53285 153 15 0 -67
+12:54:29 idle0 1566.32 52847 153 15 0 -67
+12:54:35 idle0 1571.56 52847 154 15 0 -67
+12:54:40 idle0 1576.83 53285 153 15 0 -67
+12:54:45 between 1582.23 53724 154 15 0 -67
+12:54:51 cpu2 1587.59 53285 154 15 0 -67
+12:54:56 cpu2 1593.10 55917 159 15 0 -67
+12:55:02 cpu2 1598.60 56794 160 15 0 -67
+12:55:07 cpu2 1604.04 57671 163 15 0 -67
+12:55:12 cpu2 1609.45 58110 164 15 0 -67
+12:55:18 cpu2 1614.96 58987 165 15 0 -67
+12:55:23 cpu2 1620.52 59426 167 15 0 -67
+12:55:29 cpu2 1625.97 59864 170 15 0 -67
+12:55:34 cpu2 1631.42 60303 169 15 0 -67
+12:55:40 cpu2 1636.91 60303 169 15 0 -67
+12:55:45 cpu2 1642.42 60742 170 15 0 -67
+12:55:51 cpu2 1647.83 61180 171 15 0 -67
+12:55:56 cpu2 1653.57 61619 172 15 0 -67
+12:56:02 cpu2 1659.13 62057 173 15 0 -67
+12:56:07 cpu2 1664.57 62057 173 15 0 -67
+12:56:13 cpu2 1670.13 62496 175 15 0 -67
+12:56:18 cpu2 1675.59 62935 175 15 0 -67
+12:56:24 cpu2 1680.93 63373 176 15 0 -67
+12:56:29 cpu2 1686.42 63373 176 15 0 -67
+12:56:34 cpu2 1691.76 63373 176 15 0 -67
+12:56:40 cpu2 1697.13 63812 176 15 0 -67
+12:56:45 cpu2 1702.57 63812 177 15 0 -67
+12:56:51 cpu2 1707.99 63812 177 15 0 -67
+12:56:56 cpu2 1713.47 64250 178 15 0 -67
+12:57:02 cpu2 1718.95 64250 178 15 0 -67
+12:57:07 cpu2 1724.41 64689 178 15 0 -67
+12:57:12 cpu2 1729.83 64689 179 15 0 -67
+12:57:19 cpu2 1735.21 64689 179 15 0 -67
+12:57:24 cpu2 1740.58 64689 179 15 0 -67
+12:57:30 cpu2 1746.07 64689 179 15 0 -67
+12:57:35 cpu2 1751.56 65128 180 15 0 -67
+12:57:41 cpu2 1757.10 65128 180 15 0 -67
+12:57:46 cpu2 1762.61 65128 180 15 0 -67
+12:57:52 cpu2 1768.27 65128 180 15 0 -67
+12:57:57 cpu2 1773.80 65566 180 15 0 -67
+12:58:02 cpu2 1779.15 65566 180 15 0 -67
+12:58:08 cpu2 1784.58 65566 181 15 0 -67
+12:58:13 cpu2 1790.00 65566 181 15 0 -67
+12:58:19 cpu2 1795.46 66005 181 15 0 -67
+12:58:24 cpu2 1800.92 66005 181 15 0 -67
+12:58:30 cpu2 1806.27 66005 181 15 0 -67
+12:58:35 cpu2 1811.64 66005 181 15 0 -67
+12:58:40 cpu2 1817.09 66005 182 15 0 -67
+12:58:46 cpu2 1822.51 65566 182 15 0 -67
+12:58:51 cpu2 1828.09 66005 182 15 0 -67
+12:58:57 cpu2 1833.54 66005 182 15 0 -67
+12:59:02 cpu2 1838.93 66005 182 15 0 -67
+12:59:07 cpu2 1844.30 66005 182 15 0 -67
+12:59:13 cpu2 1849.76 66005 182 15 0 -67
+12:59:18 between 1855.31 64250 179 15 0 -67
+12:59:24 dl20 1860.96 64689 179 15 0 -67
+12:59:31 dl20 1867.29 64689 179 15 0 -67
+12:59:37 dl20 1873.63 64689 180 15 0 -67
+12:59:43 dl20 1879.54 65566 180 15 0 -67
+12:59:49 dl20 1885.50 65128 180 15 0 -67
+12:59:55 dl20 1891.60 65128 180 15 0 -67
+13:00:01 dl20 1898.15 65128 180 15 0 -67
+13:00:07 dl20 1903.90 65128 180 15 0 -67
+13:00:14 dl20 1910.20 65566 180 15 0 -67
+13:00:20 dl20 1916.55 65128 180 15 0 -67
+13:00:26 dl20 1923.11 65566 180 15 0 -67
+13:00:32 dl20 1929.11 65566 181 15 0 -67
+13:00:38 dl20 1934.99 65128 180 15 0 -67
+13:00:44 dl20 1940.87 65128 180 15 0 -67
+13:00:50 dl20 1947.04 65128 180 15 0 -67
+13:00:56 dl20 1952.77 65128 181 15 0 -67
+13:01:03 dl20 1959.40 65128 180 15 0 -67
+13:01:09 dl20 1965.82 65128 181 15 0 -67
+13:01:16 dl20 1972.46 65566 180 15 0 -67
+13:01:22 dl20 1978.90 65128 181 15 0 -67
+13:01:28 dl20 1985.08 65566 181 15 0 -67
+13:01:34 dl20 1991.33 65128 181 15 0 -67
+13:01:40 dl20 1996.97 65128 180 15 0 -67
+13:01:47 dl20 2002.81 65566 180 15 0 -67
+13:01:53 dl20 2009.35 65566 180 15 0 -67
+13:01:59 dl20 2015.34 65566 181 15 0 -67
+13:02:05 dl20 2021.63 65566 180 15 0 -67
+13:02:11 dl20 2027.89 65566 180 15 0 -67
+13:02:17 dl20 2033.90 65128 180 15 0 -67
+13:02:23 dl20 2040.05 65566 181 15 0 -67
+13:02:29 dl20 2046.10 65128 179 15 0 -67
+13:02:35 dl20 2052.47 65128 180 15 0 -67
+13:02:42 dl20 2058.19 65128 180 15 0 -67
+13:02:48 dl20 2064.12 65128 182 15 0 -67
+13:02:53 dl20 2070.07 66005 180 15 0 -67
+13:03:00 dl20 2075.97 65128 181 15 0 -67
+13:03:06 dl20 2082.31 65566 181 15 0 -67
+13:03:11 dl20 2088.17 65128 180 15 0 -67
+13:03:17 dl20 2093.88 65128 180 15 0 -67
+13:03:23 dl20 2100.05 66005 181 15 0 -67
+13:03:30 dl20 2106.51 65566 181 15 0 -67
+13:03:36 dl20 2113.25 65566 180 15 0 -67
+13:03:42 ul20 2118.85 63373 176 15 0 -67
+13:03:49 ul20 2124.67 73022 190 15 0 -67
+13:03:55 ul20 2130.77 73900 205 15 0 -67
+13:04:01 ul20 2137.26 78724 205 15 0 -67
+13:04:07 ul20 2143.31 73461 197 15 0 -67
+13:04:13 ul20 2149.26 81794 210 15 0 -67
+13:04:20 ul20 2155.86 80479 214 15 0 -67
+13:04:26 ul20 2162.32 80479 218 15 0 -67
+13:04:33 ul20 2168.90 84426 221 15 0 -67
+13:04:38 ul20 2175.15 83549 213 15 0 -67
+13:04:45 ul20 2181.14 84674 160 7 -1 -67
+13:04:51 ul20 2187.75 84674 165 7 -1 -67
+13:04:57 ul20 2193.44 80288 159 7 -1 -67
+13:05:03 ul20 2199.85 86867 169 7 -1 -67
+13:05:10 ul20 2206.41 88183 171 7 -1 -67
+13:05:16 ul20 2212.83 89060 169 7 -1 -67
+13:05:23 ul20 2219.30 89499 170 7 -1 -67
+13:05:30 ul20 2225.67 89499 168 7 -1 -67
+13:05:36 ul20 2232.11 89937 168 7 -1 -67
+13:05:42 ul20 2238.63 88183 177 7 -1 -67
+13:05:49 ul20 2245.14 90815 176 7 -1 -67
+13:05:57 ul20 2254.37 79850 150 7 -1 -67
+13:06:02 between 2259.60 76779 143 7 -1 -67
+13:06:09 ul15 2265.47 82481 157 7 -1 -67
+13:06:15 ul15 2271.57 79411 147 7 -1 -67
+13:06:21 ul15 2277.42 81604 145 7 -1 -67
+13:06:27 ul15 2283.12 79411 146 7 -1 -67
+13:06:33 ul15 2289.12 81604 153 7 -1 -67
+13:06:39 ul15 2295.30 81604 144 7 -1 -67
+13:06:44 ul15 2301.20 79411 144 7 -1 -67
+13:06:50 ul15 2307.10 79850 144 7 -1 -67
+13:06:56 ul15 2312.93 78972 150 7 -1 -67
+13:07:02 ul15 2319.09 80288 144 7 -1 -67
+13:07:08 ul15 2325.01 79850 145 7 -1 -67
+13:07:14 ul15 2330.89 78972 141 7 -1 -67
+13:07:20 ul15 2336.85 78095 141 7 -1 -67
+13:07:25 ul15 2342.25 75464 144 7 -1 -67
+13:07:32 ul15 2348.31 76341 142 7 -1 -67
+13:07:38 ul15 2354.55 78095 142 7 -1 -67
+13:07:43 ul15 2360.64 77657 139 7 -1 -67
+13:07:49 ul15 2366.51 77218 141 7 -1 -67
+13:07:55 ul15 2372.06 74586 137 7 -1 -67
+13:08:00 ul15 2377.79 78972 138 7 -1 -67
+13:08:06 ul15 2383.69 78972 140 7 -1 -67
+13:08:12 ul15 2389.57 75902 139 7 -1 -67
+13:08:19 ul15 2395.12 74148 136 7 -1 -67
+13:08:24 ul15 2400.76 78095 137 7 -1 -67
+13:08:30 ul15 2406.49 76779 142 7 -1 -67
+13:08:36 ul15 2412.69 75464 138 7 -1 -67
+13:08:42 ul15 2418.65 77218 138 7 -1 -67
+13:08:48 ul15 2424.51 76341 139 7 -1 -67
+13:08:54 ul15 2430.47 75902 138 7 -1 -67
+13:09:00 ul15 2436.32 78534 138 7 -1 -67
+13:09:06 ul15 2442.28 78095 140 7 -1 -67
+13:09:11 ul15 2448.26 77218 139 7 -1 -67
+13:09:17 ul15 2454.08 75902 138 7 -1 -67
+13:09:23 ul15 2459.68 78534 138 7 -1 -67
+13:09:29 ul15 2465.55 76341 139 7 -1 -67
+13:09:34 ul15 2471.29 78095 138 7 -1 -67
+13:09:40 ul15 2476.94 79411 139 7 -1 -67
+13:09:46 ul15 2482.73 76779 138 7 -1 -67
+13:09:51 ul15 2488.58 78534 138 7 -1 -67
+13:09:57 ul15 2494.33 75902 138 7 -1 -67
+13:10:03 ul15 2500.09 76779 138 7 -1 -67
+13:10:09 ul15 2505.85 78972 145 7 -1 -67
+13:10:14 ul15 2511.44 73271 135 7 -1 -67
+13:10:19 between 2516.67 70200 129 7 -1 -67
+13:10:25 ul10 2522.39 72832 130 7 -1 -67
+13:10:31 ul10 2528.38 72832 136 7 -1 -67
+13:10:38 ul10 2534.39 71955 136 7 -1 -67
+13:10:44 ul10 2540.57 71516 132 7 -1 -67
+13:10:50 ul10 2546.38 70639 132 7 -1 -67
+13:10:56 ul10 2552.24 72393 129 7 -1 -67
+13:11:02 ul10 2558.20 71955 129 7 -1 -67
+13:11:08 ul10 2564.19 71078 134 7 -1 -67
+13:11:13 ul10 2569.90 70200 129 7 -1 -67
+13:11:19 ul10 2575.86 70200 127 7 -1 -67
+13:11:25 ul10 2581.47 70200 131 7 -1 -67
+13:11:30 ul10 2587.32 69762 127 7 -1 -67
+13:11:36 ul10 2593.19 70639 127 7 -1 -67
+13:11:42 ul10 2599.05 69762 129 7 -1 -67
+13:11:48 ul10 2605.20 69762 130 7 -1 -67
+13:11:54 ul10 2611.18 69762 127 7 -1 -67
+13:12:00 ul10 2617.19 71078 127 7 -1 -67
+13:12:07 ul10 2623.13 70639 126 7 -1 -67
+13:12:13 ul10 2629.02 70200 128 7 -1 -67
+13:12:18 ul10 2634.73 69323 126 7 -1 -67
+13:12:24 ul10 2640.48 69762 128 7 -1 -67
+13:12:30 ul10 2646.66 69762 128 7 -1 -67
+13:12:36 ul10 2652.59 69323 128 7 -1 -67
+13:12:42 ul10 2658.91 70639 130 7 -1 -67
+13:12:48 ul10 2665.13 69762 126 7 -1 -67
+13:12:54 ul10 2671.22 69762 126 7 -1 -67
+13:13:00 ul10 2677.24 71078 127 7 -1 -67
+13:13:06 ul10 2683.25 69762 131 7 -1 -67
+13:13:13 ul10 2689.62 69762 125 7 -1 -67
+13:13:18 ul10 2695.57 70200 125 7 -1 -67
+13:13:25 ul10 2701.62 70200 128 7 -1 -67
+13:13:32 ul10 2707.87 69762 125 7 -1 -67
+13:13:38 ul10 2714.05 70639 125 7 -1 -67
+13:13:44 ul10 2720.23 68885 125 7 -1 -67
+13:13:49 ul10 2725.71 68446 126 7 -1 -67
+13:13:55 ul10 2731.67 68885 124 7 -1 -67
+13:14:01 ul10 2737.52 68885 129 7 -1 -67
+13:14:06 ul10 2743.27 68446 124 7 -1 -67
+13:14:12 ul10 2749.18 68885 124 7 -1 -67
+13:14:19 ul10 2755.24 71078 126 7 -1 -67
+13:14:24 ul10 2760.94 68446 123 7 -1 -67
+13:14:30 ul10 2766.89 70200 124 7 -1 -67
+13:14:36 ul10 2773.04 69323 124 7 -1 -67
+13:14:42 ul10 2779.33 68885 125 7 -1 -67
+13:14:48 ul10 2785.00 68446 125 7 -1 -67
+13:14:54 ul10 2791.05 68007 123 7 -1 -67
+13:15:00 ul10 2796.74 68885 128 7 -1 -67
+13:15:06 ul10 2802.97 69762 123 7 -1 -67
+13:15:11 between 2808.30 65814 118 7 -1 -67
+13:15:16 ul05 2813.67 66253 119 7 -1 -67
+13:15:23 ul05 2819.21 66253 119 7 -1 -67
+13:15:28 ul05 2824.77 66253 119 7 -1 -67
+13:15:34 ul05 2830.26 66253 119 7 -1 -67
+13:15:39 ul05 2835.74 66253 119 7 -1 -67
+13:15:45 ul05 2841.19 66253 118 7 -1 -67
+13:15:50 ul05 2846.65 66253 118 7 -1 -67
+13:15:55 ul05 2852.16 65814 118 7 -1 -67
+13:16:01 ul05 2857.75 65814 118 7 -1 -67
+13:16:07 ul05 2863.45 66692 118 7 -1 -67
+13:16:12 ul05 2869.07 65814 118 7 -1 -67
+13:16:18 ul05 2874.51 65814 117 7 -1 -67
+13:16:23 ul05 2879.90 65814 117 7 -1 -67
+13:16:28 ul05 2885.32 65376 117 7 -1 -67
+13:16:34 ul05 2890.71 65376 117 7 -1 -67
+13:16:39 ul05 2896.11 65376 117 7 -1 -67
+13:16:44 ul05 2901.49 65376 117 7 -1 -67
+13:16:50 ul05 2906.97 65376 118 7 -1 -67
+13:16:56 ul05 2913.01 65376 117 7 -1 -67
+13:17:02 ul05 2919.07 65376 118 7 -1 -67
+13:17:08 ul05 2925.13 65376 118 7 -1 -67
+13:17:14 ul05 2930.96 65376 116 7 -1 -67
+13:17:20 ul05 2936.43 64937 116 7 -1 -67
+13:17:25 ul05 2941.86 64937 116 7 -1 -67
+13:17:31 ul05 2947.41 64937 116 7 -1 -67
+13:17:36 ul05 2952.87 64937 116 7 -1 -67
+13:17:42 ul05 2958.37 64937 116 7 -1 -67
+13:17:47 ul05 2963.85 64937 116 7 -1 -67
+13:17:53 ul05 2969.30 64937 116 7 -1 -67
+13:17:58 ul05 2974.84 64937 116 7 -1 -67
+13:18:04 ul05 2980.58 65376 116 7 -1 -67
+13:18:09 ul05 2986.13 64937 116 7 -1 -67
+13:18:15 ul05 2991.67 64937 115 7 -1 -67
+13:18:20 ul05 2997.15 64937 115 7 -1 -67
+13:18:26 ul05 3002.65 64937 115 7 -1 -67
+13:18:31 ul05 3008.08 64937 115 7 -1 -67
+13:18:36 ul05 3013.59 64937 115 7 -1 -67
+13:18:42 ul05 3019.05 64499 115 7 -1 -67
+13:18:47 ul05 3024.56 64937 115 7 -1 -67
+13:18:53 ul05 3030.19 64499 115 7 -1 -67
+13:18:58 ul05 3035.68 64499 115 7 -1 -67
+13:19:05 ul05 3041.20 64937 115 7 -1 -67
+13:19:09 ul05 3046.68 64499 115 7 -1 -67
+13:19:16 ul05 3052.21 64937 115 7 -1 -67
+13:19:22 ul05 3057.88 64937 116 7 -1 -67
+13:19:27 between 3063.54 63183 112 7 -1 -67
+13:19:33 dl05 3069.06 63183 112 7 -1 -67
+13:19:39 dl05 3074.95 63621 113 7 -1 -67
+13:19:45 dl05 3081.51 63621 113 7 -1 -67
+13:19:51 dl05 3087.20 63621 113 7 -1 -67
+13:19:57 dl05 3093.53 63621 113 7 -1 -67
+13:20:03 dl05 3099.57 63621 113 7 -1 -67
+13:20:08 dl05 3105.46 63621 113 7 -1 -67
+13:20:15 dl05 3111.22 63621 113 7 -1 -67
+13:20:21 dl05 3117.73 63183 113 7 -1 -67
+13:20:28 dl05 3123.77 63621 113 7 -1 -67
+13:20:34 dl05 3130.10 63183 112 7 -1 -67
+13:20:40 dl05 3136.16 63621 113 7 -1 -67
+13:20:45 dl05 3141.97 63183 112 7 -1 -67
+13:20:51 dl05 3147.89 63183 112 7 -1 -67
+13:20:57 dl05 3154.01 63183 112 7 -1 -67
+13:21:03 dl05 3159.98 63183 113 7 -1 -67
+13:21:09 dl05 3166.12 63621 113 7 -1 -67
+13:21:15 dl05 3172.35 63183 113 7 -1 -67
+13:21:21 dl05 3178.30 63183 112 7 -1 -67
+13:21:27 dl05 3184.26 63183 112 7 -1 -67
+13:21:34 dl05 3190.88 63183 112 7 -1 -67
+13:21:40 dl05 3196.88 63183 112 7 -1 -67
+13:21:46 dl05 3202.56 63183 112 7 -1 -67
+13:21:52 dl05 3208.27 63183 112 7 -1 -67
+13:21:58 dl05 3214.45 63621 112 7 -1 -67
+13:22:04 dl05 3220.31 63621 112 7 -1 -67
+13:22:09 dl05 3226.01 63183 112 7 -1 -67
+13:22:16 dl05 3232.53 63183 112 7 -1 -67
+13:22:21 dl05 3238.27 63183 112 7 -1 -67
+13:22:27 dl05 3244.13 63621 113 7 -1 -67
+13:22:33 dl05 3249.89 63621 112 7 -1 -67
+13:22:39 dl05 3255.93 63621 112 7 -1 -67
+13:22:45 dl05 3262.09 63183 112 7 -1 -67
+13:22:52 dl05 3268.83 63183 112 7 -1 -67
+13:22:59 dl05 3274.91 63183 112 7 -1 -67
+13:23:04 dl05 3280.85 63183 112 7 -1 -67
+13:23:10 dl05 3286.81 63183 112 7 -1 -67
+13:23:17 dl05 3293.02 63183 112 7 -1 -67
+13:23:23 dl05 3299.67 63183 112 7 -1 -67
+13:23:29 dl05 3305.80 63183 112 7 -1 -67
+13:23:35 dl05 3311.45 63183 112 7 -1 -67
+13:23:41 dl05 3317.58 63183 112 7 -1 -67
+13:23:46 between 3323.03 61867 109 7 -1 -67
+13:23:51 idle1 3328.25 60990 107 7 -1 -67
+13:23:56 idle1 3333.49 60113 105 7 -1 -67
+13:24:02 idle1 3338.71 59674 105 7 -1 -67
+13:24:07 idle1 3344.01 59235 103 7 -1 -67
+13:24:12 idle1 3349.25 58797 102 7 -1 -67
+13:24:17 idle1 3354.50 58358 101 7 -1 -67
+13:24:23 idle1 3359.78 57920 101 7 -1 -67
+13:24:28 idle1 3365.07 57481 99 7 -1 -67
+13:24:33 idle1 3370.29 57042 99 7 -1 -67
+13:24:38 idle1 3375.52 56604 98 7 -1 -67
+13:24:44 idle1 3380.80 56604 98 7 -1 -67
+13:24:49 idle1 3386.07 56165 97 7 -1 -67
+13:24:54 idle1 3391.33 56165 96 7 -1 -67
+13:24:59 idle1 3396.56 55727 95 7 -1 -67
+13:25:05 idle1 3401.80 55288 95 7 -1 -67
+13:25:10 idle1 3407.08 54849 94 7 -1 -67
+13:25:15 idle1 3412.31 55288 94 7 -1 -67
+13:25:20 idle1 3417.53 54849 94 7 -1 -67
+13:25:25 idle1 3422.77 54849 93 7 -1 -67
+13:25:31 idle1 3428.04 54849 93 7 -1 -67
+13:25:36 idle1 3433.27 54411 92 7 -1 -67
+13:25:41 idle1 3438.52 54411 92 7 -1 -67
+13:25:46 idle1 3443.75 54411 92 7 -1 -67
+13:25:52 idle1 3449.07 53972 92 7 -1 -67
+13:25:57 idle1 3454.32 53972 91 7 -1 -67
+13:26:02 idle1 3459.56 53972 91 7 -1 -67
+13:26:07 idle1 3464.79 53534 91 7 -1 -67
+13:26:13 idle1 3470.09 53534 91 7 -1 -67
+13:26:18 idle1 3475.37 53534 90 7 -1 -67
+13:26:23 idle1 3480.73 53534 90 7 -1 -67
+13:26:29 idle1 3486.00 53534 90 7 -1 -67
+13:26:34 idle1 3491.28 53534 90 7 -1 -67
+13:26:39 idle1 3496.51 53095 89 7 -1 -67
+13:26:44 idle1 3501.74 53095 89 7 -1 -67
+13:26:49 idle1 3506.96 53095 89 7 -1 -67
+13:26:55 idle1 3512.26 53095 89 7 -1 -67
+13:27:00 idle1 3517.49 53095 89 7 -1 -67
+13:27:05 idle1 3522.72 53095 89 7 -1 -67
+13:27:11 idle1 3527.95 52656 89 7 -1 -67
+13:27:17 idle1 3533.25 52656 89 7 -1 -67
+13:27:22 idle1 3538.48 52656 89 7 -1 -67
+13:27:27 idle1 3543.70 52656 88 7 -1 -67
+13:27:32 idle1 3548.93 52656 88 7 -1 -67
+13:27:38 idle1 3554.19 53095 89 7 -1 -67
+13:27:43 idle1 3559.45 52656 88 7 -1 -67
+13:27:48 idle1 3564.68 52656 88 7 -1 -67
+13:27:53 idle1 3569.91 52656 88 7 -1 -67
+13:27:59 between 3575.18 52656 88 7 -1 -67
+13:28:05 udpfull20 3580.98 64499 111 7 -1 -67
+13:28:11 udpfull20 3587.26 67130 122 7 -1 -67
+13:28:17 udpfull20 3593.54 70200 128 7 -1 -67
+13:28:24 udpfull20 3600.11 72832 129 7 -1 -67
+13:28:30 udpfull20 3606.35 74586 137 7 -1 -67
+13:28:36 udpfull20 3612.49 75902 141 7 -1 -67
+13:28:42 udpfull20 3618.79 77218 147 7 -1 -67
+13:28:48 udpfull20 3625.00 78095 146 7 -1 -67
+13:28:54 udpfull20 3631.21 79411 149 7 -1 -67
+13:29:01 udpfull20 3637.51 81604 151 7 -1 -67
+13:29:08 udpfull20 3643.78 81604 158 7 -1 -67
+13:29:14 udpfull20 3650.39 85551 164 7 -1 -67
+13:29:21 udpfull20 3656.66 85113 163 7 -1 -67
+13:29:27 udpfull20 3662.84 86429 166 7 -1 -67
+13:29:33 udpfull20 3669.04 88183 164 7 -1 -67
+13:29:39 udpfull20 3675.17 88622 169 7 -1 -67
+13:29:45 udpfull20 3681.50 86867 171 7 -1 -67
+13:29:51 udpfull20 3687.84 89060 171 7 -1 -67
+13:29:58 udpfull20 3694.09 88622 163 7 -1 -67
+13:30:04 udpfull20 3700.47 90376 169 7 -1 -67
+13:30:12 udpfull20 3708.80 79411 149 7 -1 -67
+13:30:17 between 3714.04 76341 142 7 -1 -67
+13:30:23 udphalf20 3719.49 78534 149 7 -1 -67
+13:30:28 udphalf20 3725.15 79850 147 7 -1 -67
+13:30:34 udphalf20 3730.86 78534 150 7 -1 -67
+13:30:40 udphalf20 3736.57 78972 147 7 -1 -67
+13:30:46 udphalf20 3742.51 78095 146 7 -1 -67
+13:30:51 udphalf20 3748.17 78095 148 7 -1 -67
+13:30:57 udphalf20 3753.91 78534 145 7 -1 -67
+13:31:03 udphalf20 3759.60 79411 146 7 -1 -67
+13:31:08 udphalf20 3765.25 77657 146 7 -1 -67
+13:31:14 udphalf20 3770.97 77218 144 7 -1 -67
+13:31:20 udphalf20 3776.51 76779 144 7 -1 -67
+13:31:25 udphalf20 3782.22 77218 143 7 -1 -67
+13:31:31 udphalf20 3787.87 77657 147 7 -1 -67
+13:31:36 udphalf20 3793.55 78095 146 7 -1 -67
+13:31:42 udphalf20 3799.24 76779 143 7 -1 -67
+13:31:48 udphalf20 3804.90 77218 144 7 -1 -67
+13:31:53 udphalf20 3810.58 75902 141 7 -1 -67
+13:32:00 udphalf20 3816.71 77218 139 7 -1 -67
+13:32:05 udphalf20 3822.66 79850 142 7 -1 -67
+13:32:11 udphalf20 3828.38 77218 139 7 -1 -67
+13:32:17 udphalf20 3834.13 76779 141 7 -1 -67
+13:32:22 udphalf20 3839.79 75902 144 7 -1 -67
+13:32:28 udphalf20 3845.53 76341 145 7 -1 -67
+13:32:35 udphalf20 3851.18 77218 139 7 -1 -67
+13:32:40 udphalf20 3856.80 75902 142 7 -1 -67
+13:32:46 udphalf20 3862.52 75464 143 7 -1 -67
+13:32:52 udphalf20 3868.20 76341 140 7 -1 -67
+13:32:57 udphalf20 3873.88 75902 139 7 -1 -67
+13:33:03 udphalf20 3879.59 77218 138 7 -1 -67
+13:33:09 udphalf20 3885.39 75025 142 7 -1 -67
+13:33:14 udphalf20 3891.05 75464 139 7 -1 -67
+13:33:20 udphalf20 3896.81 75464 141 7 -1 -67
+13:33:26 udphalf20 3902.48 77218 145 7 -1 -67
+13:33:31 udphalf20 3908.12 75025 140 7 -1 -67
+13:33:37 udphalf20 3913.73 76341 140 7 -1 -67
+13:33:43 udphalf20 3919.44 75902 138 7 -1 -67
+13:33:48 udphalf20 3925.09 77657 140 7 -1 -67
+13:33:54 udphalf20 3930.83 75025 140 7 -1 -67
+13:34:00 udphalf20 3936.50 75464 141 7 -1 -67
+13:34:05 udphalf20 3942.17 77657 140 7 -1 -67
+13:34:11 udphalf20 3947.96 74586 140 7 -1 -67
+13:34:17 udphalf20 3953.88 75025 142 7 -1 -67
+13:34:23 udphalf20 3959.55 77218 140 7 -1 -67
+13:34:28 udphalf20 3965.53 75025 135 7 -1 -67
+13:34:34 between 3970.82 69762 128 7 -1 -67
+13:34:39 udpquarter20 3976.21 71078 129 7 -1 -67
+13:34:45 udpquarter20 3981.69 71078 129 7 -1 -67
+13:34:50 udpquarter20 3987.24 70200 128 7 -1 -67
+13:34:56 udpquarter20 3992.77 70200 129 7 -1 -67
+13:35:01 udpquarter20 3998.31 70200 129 7 -1 -67
+13:35:07 udpquarter20 4003.87 70639 127 7 -1 -67
+13:35:12 udpquarter20 4009.42 70639 128 7 -1 -67
+13:35:18 udpquarter20 4014.95 68885 124 7 -1 -67
+13:35:23 udpquarter20 4020.48 68885 126 7 -1 -67
+13:35:29 udpquarter20 4026.04 68446 124 7 -1 -67
+13:35:34 udpquarter20 4031.54 68885 123 7 -1 -67
+13:35:40 udpquarter20 4037.12 68446 122 7 -1 -67
+13:35:45 udpquarter20 4042.63 67569 122 7 -1 -67
+13:35:51 udpquarter20 4048.43 68007 122 7 -1 -67
+13:35:58 udpquarter20 4053.93 67569 123 7 -1 -67
+13:36:03 udpquarter20 4059.50 68446 122 7 -1 -67
+13:36:09 udpquarter20 4065.03 68446 122 7 -1 -67
+13:36:14 udpquarter20 4070.59 68885 125 7 -1 -67
+13:36:20 udpquarter20 4076.11 67130 121 7 -1 -67
+13:36:25 udpquarter20 4081.67 67130 121 7 -1 -67
+13:36:31 udpquarter20 4087.23 66692 120 7 -1 -67
+13:36:36 udpquarter20 4092.74 67130 119 7 -1 -67
+13:36:42 udpquarter20 4098.30 67130 121 7 -1 -67
+13:36:47 udpquarter20 4103.83 66692 123 7 -1 -67
+13:36:53 udpquarter20 4109.40 66692 120 7 -1 -67
+13:36:58 udpquarter20 4114.88 66253 118 7 -1 -67
+13:37:04 udpquarter20 4120.36 66253 119 7 -1 -67
+13:37:09 udpquarter20 4125.89 66692 128 7 -1 -67
+13:37:15 udpquarter20 4131.44 66253 119 7 -1 -67
+13:37:20 udpquarter20 4136.97 65814 118 7 -1 -67
+13:37:26 udpquarter20 4142.64 65814 121 7 -1 -67
+13:37:31 udpquarter20 4148.15 66692 118 7 -1 -67
+13:37:37 udpquarter20 4153.67 66692 122 7 -1 -67
+13:37:42 udpquarter20 4159.21 66253 118 7 -1 -67
+13:37:48 udpquarter20 4164.76 66253 123 7 -1 -67
+13:37:53 udpquarter20 4170.29 66253 118 7 -1 -67
+13:37:59 udpquarter20 4175.88 67130 119 7 -1 -67
+13:38:04 udpquarter20 4181.37 65814 119 7 -1 -67
+13:38:10 udpquarter20 4186.93 64937 118 7 -1 -67
+13:38:15 udpquarter20 4192.44 65376 117 7 -1 -67
+13:38:21 udpquarter20 4198.06 65814 118 7 -1 -67
+13:38:26 udpquarter20 4203.55 66253 117 7 -1 -67
+13:38:32 udpquarter20 4209.11 66692 117 7 -1 -67
+13:38:37 udpquarter20 4214.61 65814 120 7 -1 -67
+13:38:43 udpquarter20 4220.15 64937 115 7 -1 -67
+13:38:48 udpquarter20 4225.54 64060 114 7 -1 -67
+13:38:53 between 4230.78 62306 111 7 -1 -67
+13:38:59 udpquarter05 4236.17 62306 111 7 -1 -67
+13:39:05 udpquarter05 4241.81 62306 110 7 -1 -67
+13:39:10 udpquarter05 4247.35 61867 109 7 -1 -67
+13:39:16 udpquarter05 4252.89 61428 109 7 -1 -67
+13:39:21 udpquarter05 4258.44 60990 108 7 -1 -67
+13:39:27 udpquarter05 4263.94 60551 107 7 -1 -67
+13:39:32 udpquarter05 4269.46 60551 107 7 -1 -67
+13:39:38 udpquarter05 4274.95 60551 106 7 -1 -67
+13:39:43 udpquarter05 4280.50 60113 105 7 -1 -67
+13:39:49 udpquarter05 4286.00 59674 105 7 -1 -67
+13:39:54 udpquarter05 4291.53 59674 104 7 -1 -67
+13:40:01 udpquarter05 4297.02 59674 105 7 -1 -67
+13:40:06 udpquarter05 4302.59 59674 104 7 -1 -67
+13:40:12 udpquarter05 4308.08 58797 103 7 -1 -67
+13:40:17 udpquarter05 4313.63 58797 102 7 -1 -67
+13:40:23 udpquarter05 4319.14 58797 102 7 -1 -67
+13:40:28 udpquarter05 4324.67 58358 102 7 -1 -67
+13:40:34 udpquarter05 4330.17 58358 102 7 -1 -67
+13:40:39 udpquarter05 4335.85 58797 102 7 -1 -67
+13:40:45 udpquarter05 4341.40 58797 102 7 -1 -67
+13:40:50 udpquarter05 4346.87 58358 101 7 -1 -67
+13:40:56 udpquarter05 4352.40 58358 101 7 -1 -67
+13:41:01 udpquarter05 4357.91 58358 101 7 -1 -67
+13:41:07 udpquarter05 4363.49 58358 101 7 -1 -67
+13:41:12 udpquarter05 4368.97 57920 101 7 -1 -67
+13:41:18 udpquarter05 4374.50 57920 101 7 -1 -67
+13:41:23 udpquarter05 4379.97 57920 100 7 -1 -67
+13:41:29 udpquarter05 4385.46 57920 101 7 -1 -67
+13:41:34 udpquarter05 4390.97 57920 100 7 -1 -67
+13:41:40 udpquarter05 4396.53 57481 100 7 -1 -67
+13:41:45 udpquarter05 4402.06 57481 100 7 -1 -67
+13:41:51 udpquarter05 4407.60 57481 100 7 -1 -67
+13:41:56 udpquarter05 4413.09 57481 100 7 -1 -67
+13:42:02 udpquarter05 4418.58 57481 100 7 -1 -67
+13:42:07 udpquarter05 4424.08 57481 99 7 -1 -67
+13:42:13 udpquarter05 4429.70 57481 99 7 -1 -67
+13:42:18 udpquarter05 4435.28 57481 99 7 -1 -67
+13:42:24 udpquarter05 4440.77 57481 99 7 -1 -67
+13:42:29 udpquarter05 4446.26 57481 99 7 -1 -67
+13:42:35 udpquarter05 4451.79 57481 99 7 -1 -67
+13:42:40 udpquarter05 4457.25 57042 98 7 -1 -67
+13:42:46 udpquarter05 4462.75 57042 98 7 -1 -67
+13:42:51 udpquarter05 4468.27 57042 99 7 -1 -67
+13:42:57 udpquarter05 4473.75 57042 98 7 -1 -67
+13:43:02 udpquarter05 4479.39 57920 100 7 -1 -67
+13:43:07 between 4484.64 56604 97 7 -1 -67
+13:43:13 udpfull05 4490.45 57920 100 7 -1 -67
+13:43:19 udpfull05 4496.26 58797 103 7 -1 -67
+13:43:25 udpfull05 4502.29 59235 104 7 -1 -67
+13:43:32 udpfull05 4508.19 59674 104 7 -1 -67
+13:43:38 udpfull05 4514.15 60113 104 7 -1 -67
+13:43:44 udpfull05 4520.30 60113 105 7 -1 -67
+13:43:50 udpfull05 4526.58 60113 105 7 -1 -67
+13:43:57 udpfull05 4533.05 60551 106 7 -1 -67
+13:44:03 udpfull05 4539.23 60990 107 7 -1 -67
+13:44:09 udpfull05 4545.39 60990 107 7 -1 -67
+13:44:15 udpfull05 4551.66 61428 107 7 -1 -67
+13:44:21 udpfull05 4558.00 61428 108 7 -1 -67
+13:44:27 udpfull05 4564.25 61428 108 7 -1 -67
+13:44:34 udpfull05 4570.56 61428 108 7 -1 -67
+13:44:40 udpfull05 4577.19 61428 108 7 -1 -67
+13:44:47 udpfull05 4583.91 61867 109 7 -1 -67
+13:44:54 udpfull05 4590.50 61428 108 7 -1 -67
+13:45:01 udpfull05 4596.86 61867 109 7 -1 -67
+13:45:06 udpfull05 4602.89 62306 110 7 -1 -67
+13:45:12 udpfull05 4608.54 61867 109 7 -1 -67
+13:45:18 udpfull05 4614.29 62306 110 7 -1 -67
+13:45:24 udpfull05 4620.42 62306 110 7 -1 -67
+13:45:31 udpfull05 4627.26 62306 110 7 -1 -67
+13:45:37 udpfull05 4633.36 62306 110 7 -1 -67
+13:45:43 udpfull05 4639.60 62306 110 7 -1 -67
+13:45:49 udpfull05 4645.63 62306 110 7 -1 -67
+13:45:55 udpfull05 4651.61 62306 110 7 -1 -67
+13:46:01 udpfull05 4658.05 62306 110 7 -1 -67
+13:46:08 udpfull05 4664.65 62306 110 7 -1 -67
+13:46:14 udpfull05 4670.70 62306 110 7 -1 -67
+13:46:20 udpfull05 4676.85 62744 111 7 -1 -67
+13:46:26 udpfull05 4682.91 62744 110 7 -1 -67
+13:46:33 udpfull05 4689.17 62306 111 7 -1 -67
+13:46:39 udpfull05 4695.35 62306 110 7 -1 -67
+13:46:45 udpfull05 4701.48 62306 111 7 -1 -67
+13:46:51 udpfull05 4707.64 62306 110 7 -1 -67
+13:46:57 udpfull05 4713.73 62744 111 7 -1 -67
+13:47:03 udpfull05 4719.58 62744 111 7 -1 -67
+13:47:09 udpfull05 4725.62 62744 111 7 -1 -67
+13:47:15 udpfull05 4731.95 62744 111 7 -1 -67
+13:47:21 between 4737.73 61867 109 7 -1 -67
+13:47:26 cyclepsoff 4743.10 60551 106 7 -1 -67
+13:47:31 cyclepsoff 4748.35 60113 105 7 -1 -67
+13:47:38 cyclepsoff 4754.40 60113 106 7 -1 -67
+13:47:43 cyclepsoff 4760.01 60990 107 7 -1 -67
+13:47:48 cyclepsoff 4765.29 59674 104 7 -1 -67
+13:47:54 cyclepsoff 4770.97 60113 105 7 -1 -67
+13:47:59 cyclepsoff 4776.28 59674 104 7 -1 -67
+13:48:04 cyclepsoff 4781.56 58797 102 7 -1 -67
+13:48:10 cyclepsoff 4787.23 68007 110 7 -1 -67
+13:48:15 cyclepsoff 4792.51 58797 103 7 -1 -67
+13:48:21 cyclepsoff 4797.80 58358 101 7 -1 -67
+13:48:26 cyclepsoff 4803.07 60551 106 7 -1 -67
+13:48:31 cyclepsoff 4808.31 58797 102 7 -1 -67
+13:48:36 cyclepsoff 4813.55 57920 101 7 -1 -67
+13:48:41 cyclepsoff 4818.80 59674 104 7 -1 -67
+13:48:47 cyclepsoff 4824.12 58358 101 7 -1 -67
+13:48:53 cyclepsoff 4829.66 58797 103 7 -1 -67
+13:48:58 cyclepsoff 4835.80 59235 103 7 -1 -67
+13:49:04 cyclepsoff 4841.13 58358 101 7 -1 -67
+13:49:11 cyclepsoff 4847.03 59235 103 7 -1 -67
+13:49:16 cyclepsoff 4852.61 59235 103 7 -1 -67
+13:49:21 cyclepsoff 4857.84 58797 102 7 -1 -67
+13:49:27 cyclepsoff 4863.16 59674 105 7 -1 -67
+13:49:32 cyclepsoff 4868.50 58797 102 7 -1 -67
+13:49:38 cyclepsoff 4873.98 57920 103 7 -1 -67
+13:49:43 cyclepsoff 4879.96 59674 104 7 -1 -67
+13:49:49 cyclepsoff 4885.28 58358 102 7 -1 -67
+13:49:54 cyclepsoff 4890.93 59235 103 7 -1 -67
+13:50:00 cyclepsoff 4896.55 59235 103 7 -1 -67
+13:50:05 cyclepsoff 4901.81 57920 101 7 -1 -67
+13:50:11 cyclepsoff 4907.79 65376 109 7 -1 -67
+13:50:16 cyclepsoff 4913.20 57920 101 7 -1 -67
+13:50:22 cyclepsoff 4918.52 57481 100 7 -1 -67
+13:50:27 cyclepsoff 4923.89 59235 103 7 -1 -67
+13:50:32 cyclepsoff 4929.35 57920 101 7 -1 -67
+13:50:39 cyclepsoff 4935.33 58358 101 7 -1 -67
+13:50:44 cyclepsoff 4940.89 57920 100 7 -1 -67
+13:50:49 cyclepsoff 4946.30 57042 99 7 -1 -67
+13:50:55 cyclepsoff 4951.89 58358 101 7 -1 -67
+13:51:00 cyclepsoff 4957.44 57920 101 7 -1 -67
+13:51:06 cyclepsoff 4962.73 57042 99 7 -1 -67
+13:51:12 cyclepsoff 4968.67 65814 110 7 -1 -67
+13:51:17 cyclepsoff 4974.13 57481 99 7 -1 -67
+13:51:22 cyclepsoff 4979.38 57042 98 7 -1 -67
+13:51:27 cyclepsoff 4984.65 60551 105 7 -1 -67
+13:51:33 cyclepsoff 4989.92 58358 101 7 -1 -67
+13:51:38 between 4995.17 57481 99 7 -1 -67
+13:51:43 cyclepson 5000.45 55288 158 15 0 -67
+13:51:48 cyclepson 5005.71 54163 155 15 0 -67
+13:51:53 cyclepson 5010.96 58110 164 15 0 -67
+13:51:59 cyclepson 5016.27 54601 157 15 0 -67
+13:52:04 cyclepson 5021.52 53724 154 15 0 -67
+13:52:10 cyclepson 5027.04 56356 160 15 0 -67
+13:52:16 cyclepson 5032.32 53724 156 15 0 -67
+13:52:22 cyclepson 5037.97 54601 157 15 0 -67
+13:52:27 cyclepson 5043.55 55478 157 15 0 -67
+13:52:32 cyclepson 5048.80 53285 153 15 0 -67
+13:52:38 cyclepson 5054.39 55917 159 15 0 -67
+13:52:43 cyclepson 5060.43 54163 156 15 0 -67
+13:52:49 cyclepson 5065.73 53285 154 15 0 -67
+13:52:55 cyclepson 5071.65 66443 181 15 0 -67
+13:53:00 cyclepson 5077.07 53285 152 15 0 -67
+13:53:05 cyclepson 5082.31 52408 154 15 0 -67
+13:53:11 cyclepson 5087.70 54601 155 15 0 -67
+13:53:16 cyclepson 5092.94 52408 151 15 0 -67
+13:53:22 cyclepson 5098.99 55040 157 15 0 -67
+13:53:28 cyclepson 5105.17 54163 154 15 0 -67
+13:53:33 cyclepson 5110.47 51092 152 15 0 -67
+13:53:40 cyclepson 5116.43 62496 175 15 0 -67
+13:53:45 cyclepson 5122.19 53285 153 15 0 -67
+13:53:50 cyclepson 5127.50 52847 150 15 0 -67
+13:53:55 cyclepson 5132.75 55917 158 15 0 -67
+13:54:01 cyclepson 5138.01 53285 154 15 0 -67
+13:54:08 cyclepson 5144.33 55040 156 15 0 -67
+13:54:12 cyclepson 5149.71 54601 156 15 0 -67
+13:54:18 cyclepson 5154.97 52847 152 15 0 -67
+13:54:25 cyclepson 5160.91 61619 174 15 0 -67
+13:54:29 cyclepson 5166.91 52847 155 15 0 -67
+13:54:36 cyclepson 5172.16 52847 153 15 0 -67
+13:54:41 cyclepson 5177.43 56356 157 15 0 -67
+13:54:46 cyclepson 5182.66 51970 153 15 0 -67
+13:54:52 cyclepson 5188.47 54601 157 15 0 -67
+13:54:58 cyclepson 5194.49 54601 155 15 0 -67
+13:55:03 cyclepson 5199.73 52847 153 15 0 -67
+13:55:09 cyclepson 5205.65 63812 177 15 0 -67
+13:55:14 cyclepson 5211.37 53285 153 15 0 -67
+13:55:20 cyclepson 5216.67 51092 151 15 0 -67
+13:55:25 cyclepson 5222.07 58549 158 15 0 -67
+13:55:30 cyclepson 5227.34 51970 153 15 0 -67
+13:55:36 cyclepson 5233.09 53724 155 15 0 -67
+13:55:42 cyclepson 5238.67 53285 153 15 0 -67
+13:55:47 cyclepson 5243.96 53285 152 15 0 -67
+13:55:52 between 5249.31 52847 148 15 0 -67
+13:55:58 idlepson 5254.56 50654 148 15 0 -67
+13:56:03 idlepson 5259.79 50215 147 15 0 -67
+13:56:08 idlepson 5265.03 50215 145 15 0 -67
+13:56:13 idlepson 5270.29 49338 145 15 0 -67
+13:56:18 idlepson 5275.55 48899 144 15 0 -67
+13:56:24 idlepson 5280.83 48461 143 15 0 -67
+13:56:29 idlepson 5286.15 48461 141 15 0 -67
+13:56:34 idlepson 5291.43 47584 140 15 0 -67
+13:56:40 idlepson 5296.71 47584 140 15 0 -67
+13:56:45 idlepson 5301.96 47584 141 15 0 -67
+13:56:50 idlepson 5307.22 47145 139 15 0 -67
+13:56:55 idlepson 5312.48 46268 137 15 0 -67
+13:57:01 idlepson 5317.73 46268 139 15 0 -67
+13:57:06 idlepson 5322.97 46706 137 15 0 -67
+13:57:11 idlepson 5328.25 45829 136 15 0 -67
+13:57:16 idlepson 5333.49 45391 134 15 0 -67
+13:57:21 idlepson 5338.72 44952 135 15 0 -67
+13:57:27 idlepson 5344.02 45829 135 15 0 -67
+13:57:32 idlepson 5349.40 44952 135 15 0 -67
+13:57:37 idlepson 5354.69 45391 134 15 0 -67
+13:57:43 idlepson 5359.93 44952 134 15 0 -67
+13:57:48 idlepson 5365.16 44513 134 15 0 -67
+13:57:53 idlepson 5370.39 44513 134 15 0 -67
+13:57:58 idlepson 5375.63 44952 134 15 0 -67
+13:58:04 idlepson 5380.91 44075 132 15 0 -67
+13:58:09 idlepson 5386.14 43636 134 15 0 -67
+13:58:14 idlepson 5391.37 44075 133 15 0 -67
+13:58:19 idlepson 5396.62 44513 133 15 0 -67
+13:58:25 idlepson 5401.88 44075 131 15 0 -67
+13:58:30 idlepson 5407.13 43636 132 15 0 -67
+13:58:35 idlepson 5412.36 43198 133 15 0 -67
+13:58:40 idlepson 5417.68 44075 134 15 0 -67
+13:58:46 idlepson 5422.93 44513 132 15 0 -67
+13:58:51 idlepson 5428.20 44075 133 15 0 -67
+13:58:56 idlepson 5433.44 43636 131 15 0 -67
+13:59:01 idlepson 5438.69 44075 132 15 0 -67
+13:59:06 idlepson 5443.94 44075 131 15 0 -67
+13:59:12 idlepson 5449.22 42320 133 15 0 -67
+13:59:17 idlepson 5454.49 43636 131 15 0 -67
+13:59:22 idlepson 5459.75 44075 134 15 0 -67
+13:59:27 idlepson 5465.00 43198 132 15 0 -67
+13:59:34 idlepson 5470.30 43198 129 15 0 -67
+13:59:39 idlepson 5475.53 43198 131 15 0 -67
+13:59:44 idlepson 5480.77 44075 131 15 0 -67
+13:59:49 idlepson 5486.02 43198 130 15 0 -67
+13:59:55 idlepson 5491.29 43198 134 15 0 -67
+14:00:00 idlepson 5496.56 43636 130 15 0 -67
+14:00:05 idlepson 5501.88 44952 131 15 0 -67
+14:00:11 between 5507.35 42759 132 15 0 -67
+14:00:16 between 5512.90 45391 135 15 0 -67
+14:08:45 wlandown 6021.53 41443 127 15 0 -67
+14:08:50 wlandown 6026.79 42320 128 15 0 -67
+14:08:55 wlandown 6032.02 42759 130 15 0 -67
+14:09:00 wlandown 6037.28 43198 131 15 0 -67
+14:09:05 between 6042.52 44075 132 15 0 -67
+14:09:11 idle2 6047.80 44513 134 15 0 -67
+14:09:16 idle2 6053.04 44952 135 15 0 -67
+14:09:21 idle2 6058.28 45391 135 15 0 -67
+14:09:26 idle2 6063.52 45829 136 15 0 -67
+14:09:32 idle2 6068.76 45829 137 15 0 -67
+14:09:37 idle2 6074.04 46706 138 15 0 -67
+14:09:42 idle2 6079.27 46706 138 15 0 -67
+14:09:47 idle2 6084.51 47145 139 15 0 -67
+14:09:53 idle2 6089.92 47145 140 15 0 -67
+14:09:58 idle2 6095.19 47584 141 15 0 -67
+14:10:03 idle2 6100.45 48022 141 15 0 -67
+14:10:08 idle2 6105.68 48022 142 15 0 -67
+14:10:14 idle2 6110.94 48461 142 15 0 -67
+14:10:19 idle2 6116.19 48461 142 15 0 -67
+14:10:24 idle2 6121.45 48461 143 15 0 -67
+14:10:29 idle2 6126.69 48899 143 15 0 -67
+14:10:35 idle2 6131.92 48899 144 15 0 -67
+14:10:40 idle2 6137.17 48899 144 15 0 -67
+14:10:45 idle2 6142.43 49338 144 15 0 -67
+14:10:50 idle2 6147.66 49338 145 15 0 -67
+14:10:56 idle2 6152.90 49777 145 15 0 -67
+14:11:01 idle2 6158.17 49777 145 15 0 -67
+14:11:06 idle2 6163.41 49777 145 15 0 -67
+14:11:11 idle2 6168.65 50215 146 15 0 -67
+14:11:16 idle2 6173.88 49777 146 15 0 -67
+14:11:22 idle2 6179.17 49777 146 15 0 -67
+14:11:27 idle2 6184.40 50215 146 15 0 -67
+14:11:32 idle2 6189.63 49777 146 15 0 -67
+14:11:37 idle2 6194.86 50215 146 15 0 -67
+14:11:43 idle2 6200.11 50215 146 15 0 -67
+14:11:48 idle2 6205.34 50215 146 15 0 -67
+14:11:53 idle2 6210.58 50215 146 15 0 -67
+14:11:58 idle2 6215.81 50654 147 15 0 -67
+14:12:04 idle2 6221.04 50654 147 15 0 -67
+14:12:09 idle2 6226.31 50215 147 15 0 -67
+14:12:14 idle2 6231.54 50654 147 15 0 -67
+14:12:19 idle2 6236.77 50654 147 15 0 -67
+14:12:24 idle2 6242.01 50654 147 15 0 -67
+14:12:30 idle2 6247.29 50654 147 15 0 -67
+14:12:36 idle2 6252.51 50654 147 15 0 -67
+14:12:41 idle2 6257.76 50654 147 15 0 -67
+14:12:46 idle2 6262.99 50654 148 15 0 -67
+14:12:52 idle2 6268.28 50654 148 15 0 -67
+14:12:57 idle2 6273.54 50654 148 15 0 -67
+14:13:02 idle2 6278.79 51092 148 15 0 -67
+14:13:07 idle2 6284.02 51092 148 15 0 -67
+14:13:13 between 6289.27 51092 149 15 0 -67
+
+=== 3. wlan0 down (logged on the board): uptime s, millidegrees, code, DAC, offset, correction ===
+5523.36 42759 130 15 0 -67
+5528.58 42320 128 15 0 -67
+5533.80 41882 128 15 0 -67
+5539.02 41443 127 15 0 -67
+5544.25 41443 126 15 0 -67
+5549.47 41005 125 15 0 -67
+5554.71 40566 125 15 0 -67
+5559.93 40566 124 15 0 -67
+5565.17 40127 124 15 0 -67
+5570.45 40127 123 15 0 -67
+5575.67 40127 123 15 0 -67
+5580.90 39689 122 15 0 -67
+5586.12 39689 123 15 0 -67
+5591.34 39689 122 15 0 -67
+5596.61 39250 122 15 0 -67
+5601.83 39689 122 15 0 -67
+5607.05 39250 121 15 0 -67
+5612.28 38812 121 15 0 -67
+5617.59 39250 122 15 0 -67
+5622.93 38812 121 15 0 -67
+5628.16 38812 120 15 0 -67
+5633.42 38812 120 15 0 -67
+5638.65 38373 120 15 0 -67
+5643.88 38373 119 15 0 -67
+5649.10 38373 119 15 0 -67
+5654.33 38373 119 15 0 -67
+5659.59 38373 119 15 0 -67
+5664.82 37934 119 15 0 -67
+5670.04 37934 119 15 0 -67
+5675.26 37934 118 15 0 -67
+5680.49 37934 118 15 0 -67
+5685.74 37934 119 15 0 -67
+5690.97 37934 118 15 0 -67
+5696.21 37934 118 15 0 -67
+5701.44 37934 118 15 0 -67
+5706.66 37496 118 15 0 -67
+5711.88 37496 118 15 0 -67
+5717.12 37934 118 15 0 -67
+5722.36 37496 118 15 0 -67
+5727.59 37934 118 15 0 -67
+5732.91 37934 118 15 0 -67
+5738.25 37934 118 15 0 -67
+5743.47 37496 117 15 0 -67
+5748.78 37496 118 15 0 -67
+5754.10 37496 118 15 0 -67
+5759.38 37496 118 15 0 -67
+5764.60 37496 117 15 0 -67
+5769.83 37496 117 15 0 -67
+5775.06 37496 117 15 0 -67
+5780.29 37496 117 15 0 -67
+5785.55 37496 117 15 0 -67
+5790.78 37496 117 15 0 -67
+5796.00 37496 117 15 0 -67
+5801.23 37057 117 15 0 -67
+5806.45 37057 117 15 0 -67
+5811.67 37057 117 15 0 -67
+5816.90 37496 117 15 0 -67
+5822.13 37496 117 15 0 -67
+5827.35 37496 117 15 0 -67
+5832.57 37496 117 15 0 -67
+5837.80 37496 117 15 0 -67
+5843.03 37057 116 15 0 -67
+5848.26 37496 117 15 0 -67
+5853.49 37496 117 15 0 -67
+5858.77 37496 117 15 0 -67
+5864.02 37057 117 15 0 -67
+5869.25 37057 116 15 0 -67
+5874.49 37057 116 15 0 -67
+5879.80 37057 116 15 0 -67
+5885.22 37057 117 15 0 -67
+5890.45 37057 116 15 0 -67
+5895.66 37057 117 15 0 -67
+5900.88 37057 116 15 0 -67
+5906.12 37057 116 15 0 -67
+5911.34 37057 116 15 0 -67
+5916.57 37057 117 15 0 -67
+5921.79 37057 117 15 0 -67
+5927.02 37057 117 15 0 -67
+5932.25 37057 117 15 0 -67
+5937.46 37057 116 15 0 -67
+5942.68 37057 116 15 0 -67
+5947.90 37057 116 15 0 -67
+5953.13 37057 117 15 0 -67
+5958.42 37057 117 15 0 -67
+5963.66 37057 116 15 0 -67
+5968.89 37057 116 15 0 -67
+5974.11 36619 116 15 0 -67
+5979.34 37057 116 15 0 -67
+5984.64 37057 116 15 0 -67
+5989.88 37057 116 15 0 -67

@@ -1,0 +1,567 @@
+Thermal guard tests, ESP32-S31-Zero N32R32, bare board, 2026-12-13. Kernels #58 and #59.
+Addresses and the network name are replaced.
+
+=== 1. passive trip lowered to 70 C, hysteresis 4 C, polled every 1 s (#58): TCP upload 360 s, then 150 s idle ===
+seconds, millidegrees, cooling state, transmit power limit as iw prints it, raw (code, DAC, offset, correction, range changes)
+0 62057 state 0 20.00 dBm raw 192 15 0 -67 0
+4 73022 state 0 20.00 dBm raw 182 15 0 -67 0
+7 66882 state 1 15.00 dBm raw 184 15 0 -67 0
+11 66882 state 2 15.00 dBm raw 181 15 0 -67 0
+14 67321 state 1 15.00 dBm raw 182 15 0 -67 0
+17 67321 state 1 15.00 dBm raw 183 15 0 -67 0
+20 66882 state 1 15.00 dBm raw 190 15 0 -67 0
+23 67321 state 1 15.00 dBm raw 190 15 0 -67 0
+27 69075 state 1 15.00 dBm raw 184 15 0 -67 0
+31 67321 state 1 15.00 dBm raw 189 15 0 -67 0
+34 67759 state 1 15.00 dBm raw 185 15 0 -67 0
+37 67759 state 1 15.00 dBm raw 193 15 0 -67 0
+40 67321 state 2 8.00 dBm raw 186 15 0 -67 0
+43 68198 state 2 15.00 dBm raw 187 15 0 -67 0
+47 68636 state 1 15.00 dBm raw 186 15 0 -67 0
+50 68198 state 2 8.00 dBm raw 188 15 0 -67 0
+54 70391 state 2 8.00 dBm raw 187 15 0 -67 0
+57 68198 state 1 15.00 dBm raw 186 15 0 -67 0
+60 68636 state 1 15.00 dBm raw 189 15 0 -67 0
+64 69075 state 2 15.00 dBm raw 187 15 0 -67 0
+67 69952 state 1 15.00 dBm raw 187 15 0 -67 0
+71 69514 state 1 15.00 dBm raw 195 15 0 -67 0
+74 69075 state 1 15.00 dBm raw 192 15 0 -67 0
+78 69075 state 2 15.00 dBm raw 188 15 0 -67 0
+81 69952 state 1 15.00 dBm raw 188 15 0 -67 0
+84 69514 state 1 15.00 dBm raw 189 15 0 -67 0
+87 69952 state 1 15.00 dBm raw 189 15 0 -67 0
+90 69952 state 1 15.00 dBm raw 189 15 0 -67 0
+93 69514 state 1 15.00 dBm raw 194 15 0 -67 0
+97 69952 state 1 15.00 dBm raw 192 15 0 -67 0
+100 69514 state 1 15.00 dBm raw 195 15 0 -67 0
+104 69514 state 2 15.00 dBm raw 189 15 0 -67 0
+107 69952 state 1 15.00 dBm raw 189 15 0 -67 0
+110 69514 state 1 15.00 dBm raw 198 15 0 -67 0
+113 71268 state 2 8.00 dBm raw 189 15 0 -67 0
+117 74338 state 1 15.00 dBm raw 189 15 0 -67 0
+120 69952 state 1 15.00 dBm raw 191 15 0 -67 0
+123 69075 state 1 8.00 dBm raw 193 15 0 -67 0
+127 69514 state 3 5.00 dBm raw 189 15 0 -67 0
+130 70391 state 2 5.00 dBm raw 188 15 0 -67 0
+134 68636 state 2 15.00 dBm raw 190 15 0 -67 0
+137 69514 state 1 15.00 dBm raw 188 15 0 -67 0
+140 69514 state 1 15.00 dBm raw 198 15 0 -67 0
+143 69952 state 1 15.00 dBm raw 189 15 0 -67 0
+146 69514 state 1 15.00 dBm raw 192 15 0 -67 0
+149 72145 state 1 15.00 dBm raw 189 15 0 -67 0
+153 69952 state 2 8.00 dBm raw 190 15 0 -67 0
+156 69514 state 1 15.00 dBm raw 192 15 0 -67 0
+160 69514 state 2 15.00 dBm raw 189 15 0 -67 0
+163 69952 state 1 15.00 dBm raw 192 15 0 -67 0
+166 69952 state 1 15.00 dBm raw 193 15 0 -67 0
+169 73022 state 1 15.00 dBm raw 190 15 0 -67 0
+173 70391 state 1 15.00 dBm raw 190 15 0 -67 0
+176 69514 state 1 15.00 dBm raw 193 15 0 -67 0
+179 69952 state 1 15.00 dBm raw 190 15 0 -67 0
+183 70391 state 2 8.00 dBm raw 190 15 0 -67 0
+186 69075 state 3 8.00 dBm raw 194 15 0 -67 0
+189 69514 state 3 5.00 dBm raw 189 15 0 -67 0
+192 69952 state 2 8.00 dBm raw 189 15 0 -67 0
+195 69514 state 1 15.00 dBm raw 189 15 0 -67 0
+199 69952 state 1 15.00 dBm raw 194 15 0 -67 0
+202 69952 state 2 15.00 dBm raw 190 15 0 -67 0
+206 70829 state 1 15.00 dBm raw 190 15 0 -67 0
+209 70829 state 2 8.00 dBm raw 191 15 0 -67 0
+212 69952 state 2 15.00 dBm raw 193 15 0 -67 0
+215 70829 state 1 15.00 dBm raw 191 15 0 -67 0
+218 70391 state 1 15.00 dBm raw 199 15 0 -67 0
+221 72145 state 2 8.00 dBm raw 191 15 0 -67 0
+225 70829 state 1 15.00 dBm raw 191 15 0 -67 0
+228 70829 state 1 15.00 dBm raw 196 15 0 -67 0
+231 70391 state 2 8.00 dBm raw 192 15 0 -67 0
+234 70829 state 2 8.00 dBm raw 191 15 0 -67 0
+237 70829 state 1 15.00 dBm raw 200 15 0 -67 0
+240 70391 state 1 15.00 dBm raw 200 15 0 -67 0
+243 70829 state 1 15.00 dBm raw 194 15 0 -67 0
+247 72145 state 2 8.00 dBm raw 192 15 0 -67 0
+250 70391 state 2 15.00 dBm raw 194 15 0 -67 0
+254 70391 state 1 15.00 dBm raw 193 15 0 -67 0
+257 71268 state 1 15.00 dBm raw 194 15 0 -67 0
+261 70391 state 1 15.00 dBm raw 196 15 0 -67 0
+264 75215 state 1 15.00 dBm raw 192 15 0 -67 0
+268 71268 state 1 15.00 dBm raw 192 15 0 -67 0
+271 70391 state 1 8.00 dBm raw 194 15 0 -67 0
+274 74338 state 1 15.00 dBm raw 192 15 0 -67 0
+278 70829 state 2 8.00 dBm raw 192 15 0 -67 0
+281 71268 state 2 8.00 dBm raw 192 15 0 -67 0
+284 70391 state 1 15.00 dBm raw 194 15 0 -67 0
+287 74777 state 2 8.00 dBm raw 192 15 0 -67 0
+291 71707 state 1 15.00 dBm raw 192 15 0 -67 0
+293 70829 state 1 15.00 dBm raw 197 15 0 -67 0
+297 71268 state 2 8.00 dBm raw 192 15 0 -67 0
+300 71707 state 2 8.00 dBm raw 193 15 0 -67 0
+303 71707 state 2 8.00 dBm raw 195 15 0 -67 0
+306 74338 state 2 8.00 dBm raw 194 15 0 -67 0
+310 71707 state 2 8.00 dBm raw 194 15 0 -67 0
+313 71707 state 2 8.00 dBm raw 193 15 0 -67 0
+316 72145 state 2 8.00 dBm raw 195 15 0 -67 0
+320 74777 state 1 8.00 dBm raw 194 15 0 -67 0
+323 72584 state 2 8.00 dBm raw 193 15 0 -67 0
+326 72145 state 2 8.00 dBm raw 194 15 0 -67 0
+330 72145 state 2 8.00 dBm raw 194 15 0 -67 0
+332 71268 state 1 15.00 dBm raw 197 15 0 -67 0
+336 75654 state 1 15.00 dBm raw 195 15 0 -67 0
+339 72145 state 1 15.00 dBm raw 194 15 0 -67 0
+342 71707 state 1 15.00 dBm raw 199 15 0 -67 0
+346 71707 state 1 15.00 dBm raw 196 15 0 -67 0
+349 71707 state 1 15.00 dBm raw 202 15 0 -67 0
+352 72584 state 2 8.00 dBm raw 194 15 0 -67 0
+356 71268 state 1 15.00 dBm raw 199 15 0 -67 0
+359 73022 state 2 8.00 dBm raw 194 15 0 -67 0
+362 71268 state 1 15.00 dBm raw 200 15 0 -67 0
+load stopped
+367 69514 state 1 15.00 dBm raw 190 15 0 -67 0
+369 68636 state 1 15.00 dBm raw 188 15 0 -67 0
+372 67759 state 1 15.00 dBm raw 187 15 0 -67 0
+374 67321 state 1 15.00 dBm raw 185 15 0 -67 0
+377 66443 state 1 15.00 dBm raw 184 15 0 -67 0
+379 66005 state 1 15.00 dBm raw 183 15 0 -67 0
+382 65566 state 0 20.00 dBm raw 182 15 0 -67 0
+384 65128 state 0 20.00 dBm raw 181 15 0 -67 0
+387 64689 state 0 20.00 dBm raw 180 15 0 -67 0
+389 64250 state 0 20.00 dBm raw 178 15 0 -67 0
+392 63812 state 0 20.00 dBm raw 178 15 0 -67 0
+395 63812 state 0 20.00 dBm raw 177 15 0 -67 0
+397 63373 state 0 20.00 dBm raw 177 15 0 -67 0
+400 62935 state 0 20.00 dBm raw 176 15 0 -67 0
+402 62935 state 0 20.00 dBm raw 175 15 0 -67 0
+405 62496 state 0 20.00 dBm raw 174 15 0 -67 0
+407 62057 state 0 20.00 dBm raw 174 15 0 -67 0
+410 62057 state 0 20.00 dBm raw 173 15 0 -67 0
+412 61619 state 0 20.00 dBm raw 173 15 0 -67 0
+415 61619 state 0 20.00 dBm raw 172 15 0 -67 0
+417 61180 state 0 20.00 dBm raw 171 15 0 -67 0
+420 60742 state 0 20.00 dBm raw 171 15 0 -67 0
+422 60742 state 0 20.00 dBm raw 170 15 0 -67 0
+425 60742 state 0 20.00 dBm raw 170 15 0 -67 0
+428 60303 state 0 20.00 dBm raw 169 15 0 -67 0
+430 60303 state 0 20.00 dBm raw 169 15 0 -67 0
+433 59864 state 0 20.00 dBm raw 169 15 0 -67 0
+435 59864 state 0 20.00 dBm raw 168 15 0 -67 0
+438 59426 state 0 20.00 dBm raw 168 15 0 -67 0
+440 59426 state 0 20.00 dBm raw 167 15 0 -67 0
+443 58987 state 0 20.00 dBm raw 167 15 0 -67 0
+445 58987 state 0 20.00 dBm raw 166 15 0 -67 0
+448 58987 state 0 20.00 dBm raw 166 15 0 -67 0
+450 58549 state 0 20.00 dBm raw 166 15 0 -67 0
+453 58549 state 0 20.00 dBm raw 165 15 0 -67 0
+455 58549 state 0 20.00 dBm raw 165 15 0 -67 0
+458 58110 state 0 20.00 dBm raw 165 15 0 -67 0
+460 58110 state 0 20.00 dBm raw 165 15 0 -67 0
+463 58110 state 0 20.00 dBm raw 164 15 0 -67 0
+465 58110 state 0 20.00 dBm raw 164 15 0 -67 0
+468 57671 state 0 20.00 dBm raw 164 15 0 -67 0
+470 57671 state 0 20.00 dBm raw 164 15 0 -67 0
+473 57671 state 0 20.00 dBm raw 163 15 0 -67 0
+475 57233 state 0 20.00 dBm raw 163 15 0 -67 0
+478 57233 state 0 20.00 dBm raw 163 15 0 -67 0
+481 57671 state 0 20.00 dBm raw 163 15 0 -67 0
+483 57233 state 0 20.00 dBm raw 162 15 0 -67 0
+486 57233 state 0 20.00 dBm raw 163 15 0 -67 0
+488 57233 state 0 20.00 dBm raw 162 15 0 -67 0
+491 57233 state 0 20.00 dBm raw 162 15 0 -67 0
+493 56794 state 0 20.00 dBm raw 162 15 0 -67 0
+496 56794 state 0 20.00 dBm raw 162 15 0 -67 0
+498 56794 state 0 20.00 dBm raw 161 15 0 -67 0
+501 56794 state 0 20.00 dBm raw 161 15 0 -67 0
+503 56356 state 0 20.00 dBm raw 161 15 0 -67 0
+506 56356 state 0 20.00 dBm raw 161 15 0 -67 0
+508 56356 state 0 20.00 dBm raw 160 15 0 -67 0
+511 56356 state 0 20.00 dBm raw 160 15 0 -67 0
+transfers: 247
+330
+[    8.564587] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+=== 2. critical trip lowered to 62 C (#58): two busy loops; USB console with host time ===
+14:31:30.502 [   21.094621] guardlog 20.66 58549 carrier 1 
+14:31:32.861 [   23.434544] guardlog 23.20 59426 carrier 1 
+14:31:35.270 [   25.890355] guardlog 25.54 59426 carrier 1 
+14:31:37.781 [   28.381893] guardlog 28.03 59864 carrier 1 
+14:31:40.140 [   30.726913] guardlog 30.49 59864 carrier 1 
+14:31:42.448 [   33.065599] guardlog 32.83 60303 carrier 1 
+14:31:44.806 [   35.410751] guardlog 35.18 60303 carrier 1 
+14:31:47.164 [   37.763456] guardlog 37.52 60742 carrier 1 
+14:31:49.522 [   40.099725] guardlog 39.87 60742 carrier 1 
+14:31:51.980 [   42.566069] guardlog 42.21 60742 carrier 1 
+14:31:54.339 [   44.914060] guardlog 44.68 61180 carrier 1 
+14:31:56.798 [   47.409795] guardlog 47.06 61180 carrier 1 
+14:31:59.258 [   49.867325] guardlog 49.59 61619 carrier 1 
+14:32:01.868 [   52.449500] guardlog 51.99 61619 carrier 1 
+14:32:04.377 [   54.966624] guardlog 54.60 61619 carrier 1 
+14:32:06.738 [   57.349566] guardlog 57.12 62057 carrier 1 
+14:32:07.290 [   57.894221] s31radio: wifi: I (57830) wifi:
+14:32:07.290 [   57.897219] s31radio: wifi: state: run -> init (0x0)
+14:32:07.290 [   57.899684] s31radio: wifi: I (57835) wifi:
+14:32:07.290 [   57.902224] s31radio: wifi: teardown, set twt_inactive_time_secs:6, sp_count:0
+14:32:07.290 [   57.906634] s31radio: wifi: I (57842) wifi:
+14:32:07.340 [   57.910664] s31radio: wifi: pm stop, total sleep time: 0 us / 49313929 us
+14:32:07.340 [   57.918165] s31radio: wifi: I (57854) wifi:
+14:32:07.340 [   57.922156] s31radio: wifi: <ba-del>idx:0, tid:0
+14:32:07.340 [   57.926779] s31radio: wifi: I (57862) wifi:
+14:32:07.340 [   57.930344] s31radio: wifi: <ba-del>idx:2, tid:2
+14:32:07.340 [   57.935076] s31radio: wifi: I (57871) wifi:
+14:32:07.340 [   57.939109] s31radio: wifi: <ba-del>idx:1, tid:6
+14:32:07.340 [   57.949196] s31radio: event WIFI_EVENT id 5, 41 bytes, first word 00000000
+14:32:07.340 [   57.958223] s31radio: glue: esp_wifi_disconnect 0 (0x0)
+14:32:07.390 [   57.961661] s31radio: cfg80211: disconnected: reason 8 (ASSOC_LEAVE), signal -16 dBm, reported to cfg80211 as reason 3, locally generated
+14:32:07.390 [   57.970998] s31radio: event WIFI_EVENT id 3, 0 bytes, first word 00000000
+14:32:07.390 [   57.975321] s31radio: wifi: E (57911) wifi:
+14:32:07.390 [   57.979036] s31radio: wifi: nan is null
+14:32:07.390 [   57.998453] s31radio: wifi: I (57934) wifi:
+14:32:07.390 [   58.001047] s31radio: wifi: flush txq
+14:32:07.390 [   58.002465] s31radio: wifi: I (57938) wifi:
+14:32:07.390 [   58.004789] s31radio: wifi: stop sw txq
+14:32:07.390 [   58.006251] s31radio: wifi: I (57942) wifi:
+14:32:07.390 [   58.010536] s31radio: wifi: lmac stop hw txq
+14:32:07.440 [   58.014507] s31radio: set_isr num 1 fn 0x00000000
+14:32:07.440 [   58.020992] s31radio: glue: esp_wifi_stop 0 (0x0)
+14:32:07.440 [   58.023405] s31radio: wifi: stop returned 0 (0x0)
+14:32:07.440 [   58.028659] s31radio: wifi: WIFI_EVENT_STA_STOP received
+14:32:07.440 [   58.038702] s31radio: cfg80211: critical temperature: wlan0 closed until the next boot
+14:32:07.440 [   58.042468] thermal thermal_zone0: chip-thermal: critical temperature reached
+14:32:07.440 [   58.048791] reboot: HARDWARE PROTECTION shutdown (Temperature too high)
+14:32:08.092 umount: sysfs busy - remounted read-only
+14:32:08.193 umount: devtmpfs busy - remounted read-only
+14:32:08.193 The system is going down NOW!
+14:32:08.243 Sent SIGTERM to all processes
+14:32:09.247 Sent SIGKILL to all processes
+14:32:09.247 Requesting system poweroff
+14:32:10.300 [   60.872957] reboot: Power down
+14:32:10.300 [   60.874697] sbi_srst_reset: type=0x0 reason=0x0 failed
+
+=== 3. real trips, 80 C / 105 C, polled every 2 s (#59): TCP upload 480 s, then 150 s idle ===
+0 49338 state 0 20.00 dBm raw 158 15 0 -67 0
+3 60303 state 0 20.00 dBm raw 153 15 0 -67 0
+7 55478 state 0 20.00 dBm raw 155 15 0 -67 0
+10 57233 state 0 20.00 dBm raw 158 15 0 -67 0
+14 58110 state 0 20.00 dBm raw 161 15 0 -67 0
+17 65128 state 0 20.00 dBm raw 164 15 0 -67 0
+20 59864 state 0 20.00 dBm raw 174 15 0 -67 0
+23 60742 state 0 20.00 dBm raw 168 15 0 -67 0
+26 62057 state 0 20.00 dBm raw 170 15 0 -67 0
+30 62496 state 0 20.00 dBm raw 180 15 0 -67 0
+33 63812 state 0 20.00 dBm raw 178 15 0 -67 0
+36 64250 state 0 20.00 dBm raw 178 15 0 -67 0
+39 64250 state 0 20.00 dBm raw 182 15 0 -67 0
+43 73022 state 0 20.00 dBm raw 181 15 0 -67 0
+47 66882 state 0 20.00 dBm raw 187 15 0 -67 0
+51 74777 state 0 20.00 dBm raw 184 15 0 -67 0
+54 69514 state 0 20.00 dBm raw 185 15 0 -67 0
+58 69514 state 0 20.00 dBm raw 187 15 0 -67 0
+61 69952 state 0 20.00 dBm raw 188 15 0 -67 0
+64 70391 state 0 20.00 dBm raw 189 15 0 -67 0
+67 71268 state 0 20.00 dBm raw 190 15 0 -67 0
+70 71268 state 0 20.00 dBm raw 191 15 0 -67 0
+74 72145 state 0 20.00 dBm raw 193 15 0 -67 0
+77 72584 state 0 20.00 dBm raw 194 15 0 -67 0
+80 72584 state 0 20.00 dBm raw 202 15 0 -67 0
+83 73022 state 0 20.00 dBm raw 195 15 0 -67 0
+86 75654 state 0 20.00 dBm raw 197 15 0 -67 0
+90 74777 state 0 20.00 dBm raw 198 15 0 -67 0
+93 74777 state 0 20.00 dBm raw 198 15 0 -67 0
+96 75215 state 0 20.00 dBm raw 212 15 0 -67 0
+100 74777 state 0 20.00 dBm raw 200 15 0 -67 0
+103 76093 state 0 20.00 dBm raw 201 15 0 -67 0
+106 76093 state 0 20.00 dBm raw 201 15 0 -67 0
+109 76531 state 0 20.00 dBm raw 202 15 0 -67 0
+112 76093 state 0 20.00 dBm raw 209 15 0 -67 0
+116 76531 state 0 20.00 dBm raw 203 15 0 -67 0
+119 76093 state 0 20.00 dBm raw 204 15 0 -67 0
+122 77408 state 0 20.00 dBm raw 204 15 0 -67 0
+125 76531 state 1 15.00 dBm raw 204 15 0 -67 0
+128 77408 state 1 15.00 dBm raw 203 15 0 -67 0
+132 74777 state 2 8.00 dBm raw 203 15 0 -67 0
+135 75654 state 0 20.00 dBm raw 207 15 0 -67 0
+138 80479 state 1 15.00 dBm raw 204 15 0 -67 0
+142 75215 state 1 15.00 dBm raw 201 15 0 -67 0
+145 81794 state 0 20.00 dBm raw 204 15 0 -67 0
+148 83549 state 0 20.00 dBm raw 205 15 0 -67 0
+152 78724 state 0 20.00 dBm raw 205 15 0 -67 0
+155 77847 state 0 20.00 dBm raw 206 15 0 -67 0
+158 76970 state 1 15.00 dBm raw 205 15 0 -67 0
+161 76531 state 2 8.00 dBm raw 203 15 0 -67 0
+165 75215 state 1 15.00 dBm raw 202 15 0 -67 0
+168 77847 state 0 20.00 dBm raw 204 15 0 -67 0
+172 78286 state 0 20.00 dBm raw 205 15 0 -67 0
+175 78286 state 0 20.00 dBm raw 205 15 0 -67 0
+178 76970 state 1 15.00 dBm raw 211 15 0 -67 0
+182 79601 state 1 15.00 dBm raw 204 15 0 -67 0
+185 75215 state 2 8.00 dBm raw 203 15 0 -67 0
+189 81794 state 0 20.00 dBm raw 205 15 0 -67 0
+192 76531 state 1 15.00 dBm raw 204 15 0 -67 0
+195 77408 state 1 15.00 dBm raw 203 15 0 -67 0
+199 75215 state 2 15.00 dBm raw 206 15 0 -67 0
+202 74338 state 2 8.00 dBm raw 201 15 0 -67 0
+206 75215 state 2 8.00 dBm raw 200 15 0 -67 0
+209 76531 state 0 20.00 dBm raw 203 15 0 -67 0
+212 76531 state 0 20.00 dBm raw 213 15 0 -67 0
+216 76531 state 0 20.00 dBm raw 221 15 0 -67 0
+219 76531 state 0 20.00 dBm raw 213 15 0 -67 0
+223 77408 state 1 15.00 dBm raw 205 15 0 -67 0
+226 75654 state 1 15.00 dBm raw 206 15 0 -67 0
+229 75215 state 2 8.00 dBm raw 202 15 0 -67 0
+233 79601 state 0 20.00 dBm raw 205 15 0 -67 0
+236 79163 state 0 20.00 dBm raw 205 15 0 -67 0
+240 77847 state 0 20.00 dBm raw 205 15 0 -67 0
+243 78286 state 0 20.00 dBm raw 207 15 0 -67 0
+246 77408 state 1 15.00 dBm raw 206 15 0 -67 0
+249 77847 state 1 15.00 dBm raw 204 15 0 -67 0
+253 75215 state 2 15.00 dBm raw 208 15 0 -67 0
+256 75215 state 2 8.00 dBm raw 202 15 0 -67 0
+259 74777 state 2 8.00 dBm raw 203 15 0 -67 0
+263 75215 state 1 20.00 dBm raw 201 15 0 -67 0
+266 77408 state 0 20.00 dBm raw 204 15 0 -67 0
+270 77408 state 0 20.00 dBm raw 205 15 0 -67 0
+273 77408 state 0 20.00 dBm raw 205 15 0 -67 0
+276 78286 state 0 20.00 dBm raw 206 15 0 -67 0
+279 77408 state 1 15.00 dBm raw 207 15 0 -67 0
+283 76531 state 1 15.00 dBm raw 204 15 0 -67 0
+286 76093 state 2 15.00 dBm raw 204 15 0 -67 0
+290 74777 state 2 8.00 dBm raw 202 15 0 -67 0
+293 77408 state 1 15.00 dBm raw 202 15 0 -67 0
+296 74777 state 1 15.00 dBm raw 202 15 0 -67 0
+300 74338 state 2 8.00 dBm raw 206 15 0 -67 0
+303 76970 state 0 20.00 dBm raw 204 15 0 -67 0
+306 77847 state 0 20.00 dBm raw 204 15 0 -67 0
+310 77847 state 0 20.00 dBm raw 205 15 0 -67 0
+313 76093 state 1 15.00 dBm raw 211 15 0 -67 0
+316 76093 state 2 8.00 dBm raw 204 15 0 -67 0
+320 76093 state 1 15.00 dBm raw 202 15 0 -67 0
+323 74777 state 2 8.00 dBm raw 203 15 0 -67 0
+326 78724 state 0 20.00 dBm raw 207 15 0 -67 0
+330 76970 state 1 15.00 dBm raw 204 15 0 -67 0
+333 75654 state 1 15.00 dBm raw 211 15 0 -67 0
+337 75215 state 2 8.00 dBm raw 202 15 0 -67 0
+340 78724 state 0 20.00 dBm raw 205 15 0 -67 0
+343 76970 state 1 15.00 dBm raw 205 15 0 -67 0
+346 75654 state 1 15.00 dBm raw 208 15 0 -67 0
+350 75654 state 1 15.00 dBm raw 203 15 0 -67 0
+352 76531 state 1 15.00 dBm raw 204 15 0 -67 0
+356 74338 state 2 20.00 dBm raw 215 15 0 -67 0
+360 80479 state 0 20.00 dBm raw 205 15 0 -67 0
+364 78286 state 0 20.00 dBm raw 205 15 0 -67 0
+367 76970 state 1 15.00 dBm raw 208 15 0 -67 0
+370 75654 state 1 15.00 dBm raw 212 15 0 -67 0
+374 75215 state 1 15.00 dBm raw 207 15 0 -67 0
+377 78724 state 2 8.00 dBm raw 202 15 0 -67 0
+380 74777 state 1 15.00 dBm raw 208 15 0 -67 0
+384 81356 state 0 20.00 dBm raw 202 15 0 -67 0
+387 77408 state 0 20.00 dBm raw 204 15 0 -67 0
+390 75215 state 1 15.00 dBm raw 206 15 0 -67 0
+394 74777 state 2 8.00 dBm raw 201 15 0 -67 0
+397 78286 state 0 20.00 dBm raw 204 15 0 -67 0
+401 77408 state 0 20.00 dBm raw 208 15 0 -67 0
+404 77847 state 0 20.00 dBm raw 206 15 0 -67 0
+407 78286 state 0 20.00 dBm raw 215 15 0 -67 0
+410 77847 state 1 15.00 dBm raw 208 15 0 -67 0
+414 76970 state 1 15.00 dBm raw 205 15 0 -67 0
+417 75654 state 2 8.00 dBm raw 206 15 0 -67 0
+420 75654 state 1 15.00 dBm raw 202 15 0 -67 0
+423 75654 state 2 8.00 dBm raw 202 15 0 -67 0
+427 79601 state 0 20.00 dBm raw 204 15 0 -67 0
+430 78724 state 0 20.00 dBm raw 206 15 0 -67 0
+434 78724 state 0 20.00 dBm raw 207 15 0 -67 0
+437 79163 state 0 20.00 dBm raw 207 15 0 -67 0
+440 78286 state 1 15.00 dBm raw 207 15 0 -67 0
+443 76531 state 1 15.00 dBm raw 208 15 0 -67 0
+447 76531 state 1 15.00 dBm raw 204 15 0 -67 0
+450 78724 state 1 15.00 dBm raw 204 15 0 -67 0
+453 75215 state 2 15.00 dBm raw 202 15 0 -67 0
+456 75215 state 2 8.00 dBm raw 202 15 0 -67 0
+460 83110 state 0 20.00 dBm raw 205 15 0 -67 0
+463 78724 state 0 20.00 dBm raw 206 15 0 -67 0
+466 78286 state 0 20.00 dBm raw 207 15 0 -67 0
+469 76531 state 1 15.00 dBm raw 206 15 0 -67 0
+473 76970 state 2 8.00 dBm raw 203 15 0 -67 0
+476 75654 state 2 8.00 dBm raw 204 15 0 -67 0
+479 76093 state 0 20.00 dBm raw 212 15 0 -67 0
+483 81356 state 1 15.00 dBm raw 205 15 0 -67 0
+load stopped
+487 73900 state 0 20.00 dBm raw 200 15 0 -67 0
+490 72584 state 0 20.00 dBm raw 198 15 0 -67 0
+493 71707 state 0 20.00 dBm raw 196 15 0 -67 0
+495 71268 state 0 20.00 dBm raw 194 15 0 -67 0
+498 70391 state 0 20.00 dBm raw 193 15 0 -67 0
+500 70391 state 0 20.00 dBm raw 192 15 0 -67 0
+503 69075 state 0 20.00 dBm raw 190 15 0 -67 0
+505 69075 state 0 20.00 dBm raw 189 15 0 -67 0
+508 68198 state 0 20.00 dBm raw 188 15 0 -67 0
+510 68198 state 0 20.00 dBm raw 187 15 0 -67 0
+513 67759 state 0 20.00 dBm raw 186 15 0 -67 0
+515 67321 state 0 20.00 dBm raw 186 15 0 -67 0
+518 66882 state 0 20.00 dBm raw 185 15 0 -67 0
+520 66882 state 0 20.00 dBm raw 184 15 0 -67 0
+523 66005 state 0 20.00 dBm raw 183 15 0 -67 0
+526 65566 state 0 20.00 dBm raw 182 15 0 -67 0
+528 65566 state 0 20.00 dBm raw 181 15 0 -67 0
+531 65128 state 0 20.00 dBm raw 180 15 0 -67 0
+533 64689 state 0 20.00 dBm raw 179 15 0 -67 0
+536 64689 state 0 20.00 dBm raw 179 15 0 -67 0
+538 64250 state 0 20.00 dBm raw 178 15 0 -67 0
+541 63812 state 0 20.00 dBm raw 178 15 0 -67 0
+543 63812 state 0 20.00 dBm raw 177 15 0 -67 0
+546 63373 state 0 20.00 dBm raw 177 15 0 -67 0
+548 63373 state 0 20.00 dBm raw 176 15 0 -67 0
+551 62935 state 0 20.00 dBm raw 175 15 0 -67 0
+553 62496 state 0 20.00 dBm raw 175 15 0 -67 0
+556 62496 state 0 20.00 dBm raw 174 15 0 -67 0
+558 62496 state 0 20.00 dBm raw 174 15 0 -67 0
+561 62057 state 0 20.00 dBm raw 174 15 0 -67 0
+563 61619 state 0 20.00 dBm raw 173 15 0 -67 0
+566 61619 state 0 20.00 dBm raw 173 15 0 -67 0
+568 61619 state 0 20.00 dBm raw 173 15 0 -67 0
+571 61619 state 0 20.00 dBm raw 172 15 0 -67 0
+573 61180 state 0 20.00 dBm raw 172 15 0 -67 0
+576 61180 state 0 20.00 dBm raw 171 15 0 -67 0
+579 60742 state 0 20.00 dBm raw 171 15 0 -67 0
+581 60742 state 0 20.00 dBm raw 171 15 0 -67 0
+584 60742 state 0 20.00 dBm raw 171 15 0 -67 0
+586 60303 state 0 20.00 dBm raw 170 15 0 -67 0
+589 60303 state 0 20.00 dBm raw 170 15 0 -67 0
+591 60303 state 0 20.00 dBm raw 169 15 0 -67 0
+594 60303 state 0 20.00 dBm raw 169 15 0 -67 0
+596 59864 state 0 20.00 dBm raw 169 15 0 -67 0
+599 59864 state 0 20.00 dBm raw 169 15 0 -67 0
+601 59864 state 0 20.00 dBm raw 168 15 0 -67 0
+604 59426 state 0 20.00 dBm raw 168 15 0 -67 0
+606 59426 state 0 20.00 dBm raw 167 15 0 -67 0
+609 58987 state 0 20.00 dBm raw 167 15 0 -67 0
+611 58987 state 0 20.00 dBm raw 167 15 0 -67 0
+614 58987 state 0 20.00 dBm raw 167 15 0 -67 0
+616 58987 state 0 20.00 dBm raw 166 15 0 -67 0
+619 58549 state 0 20.00 dBm raw 166 15 0 -67 0
+621 58549 state 0 20.00 dBm raw 165 15 0 -67 0
+624 58110 state 0 20.00 dBm raw 165 15 0 -67 0
+626 58110 state 0 20.00 dBm raw 164 15 0 -67 0
+629 58110 state 0 20.00 dBm raw 165 15 0 -67 0
+631 57671 state 0 20.00 dBm raw 164 15 0 -67 0
+transfers: 331
+1
+[  671.541997] s31radio: cfg80211: stat: thermal: cooling device registered, state 0 (set 80 times), transmit power limit asked 0 now 80 (0.25 dBm)
+
+=== 4. sensor ranges against each other (#58), echo <offset> > /sys/class/hwmon/hwmon0/raw ===
+idle, joined:
+auto: 55478 raw 158 15 0 -67 0
+auto: 55917 raw 159 15 0 -67 0
+auto: 55917 raw 159 15 0 -67 0
+auto: 55917 raw 159 15 0 -67 0
+offset -1: 55727 raw 94 7 -1 -67 0 fixed
+offset -1: 55727 raw 95 7 -1 -67 0 fixed
+offset -1: 55727 raw 95 7 -1 -67 0 fixed
+offset -1: 55727 raw 95 7 -1 -67 0 fixed
+offset -2: 55917 raw 159 15 0 -67 0 fixed
+offset -2: 56356 raw 160 15 0 -67 0 fixed
+offset -2: 55917 raw 159 15 0 -67 0 fixed
+offset -2: 55917 raw 160 15 0 -67 0 fixed
+offset 0: 56356 raw 159 15 0 -67 0 fixed
+offset 0: 56356 raw 160 15 0 -67 0 fixed
+offset 0: 56356 raw 160 15 0 -67 0 fixed
+offset 0: 56356 raw 160 15 0 -67 0 fixed
+offset 1: 56985 raw 225 11 1 -67 0 fixed
+offset 1: 56985 raw 224 11 1 -67 0 fixed
+offset 1: 56985 raw 225 11 1 -67 0 fixed
+offset 1: 56985 raw 225 11 1 -67 0 fixed
+auto-after-1: 56985 raw 225 11 1 -67 0
+auto-after-1: 56985 raw 225 11 1 -67 0
+auto2: 56546 raw 224 11 1 -67 0
+auto2: 56985 raw 224 11 1 -67 0
+(echo 3 > raw: write error: Invalid argument)
+
+two busy loops for 160 s:
+auto: 63812 raw 178 15 0 -67 0
+auto: 64250 raw 178 15 0 -67 0
+auto: 64250 raw 178 15 0 -67 0
+offset -2: 63870 raw 50 5 -2 -67 0 fixed
+offset -2: 63870 raw 50 5 -2 -67 0 fixed
+offset -2: 63870 raw 50 5 -2 -67 0 fixed
+offset -2 later: 63870 raw 50 5 -2 -67 0 fixed
+offset -2 later: 63870 raw 50 5 -2 -67 0 fixed
+offset -2 later: 63870 raw 50 5 -2 -67 0 fixed
+offset -1: 63621 raw 113 7 -1 -67 0 fixed
+offset -1: 63621 raw 113 7 -1 -67 0 fixed
+offset -1: 63621 raw 113 7 -1 -67 0 fixed
+offset 0: 63812 raw 177 15 0 -67 0 fixed
+offset 0: 64250 raw 178 15 0 -67 0 fixed
+offset 0: 63812 raw 177 15 0 -67 0 fixed
+auto: 63812 raw 177 15 0 -67 0
+auto: 63812 raw 178 15 0 -67 0
+auto: 63812 raw 177 15 0 -67 0
+
+=== 5. thermal zone as registered (#59) ===
+chip-thermal: trip_point_0 passive 80000 hyst 5000, trip_point_1 critical 105000; policy step_wise; cooling_device0 s31-wifi-txpower max_state 4
+
+=== 6. regression (#59) ===
+== 6.18.0 #59 SMP Sun Dec 13 14:33:36 MST 2026
+== 20 scans
+scans with results: 20 of 20, 16 to 31 BSS
+== reconnect after iw dev wlan0 disconnect
+carrier and address back after 10 s (limit 60)
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 23.011/30.592/36.897 ms
+== wpa selftest
+sh: write error: Resource busy
+== bluetooth
+hci0 up: ok
+lescan passive extended 10 s: 364 reports in 364 events (36 per second), 42 advertisers (16 public, 26 random), rssi -96 to -42 dBm, 0 reports in the second after disable
+lescan signal: median of the reports -72 dBm; advertisers by their strongest report: median -72 dBm, 10 of 42 below -85 dBm
+== 300 x /bin/true
+300 runs, 0 failed, 15.3 s
+== thermal
+chip-thermal 58110 80000 105000 s31-wifi-txpower 0 
+163 15 0 -67 0
+	txpower 20.00 dBm
+Power save: off
+== dmesg lines matching Oops|BUG:|WARNING:|stall
+[    8.576542] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+[  671.525781] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+[  748.299783] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 4, sent 4, keys installed 4, handshakes completed 2
+(end of matching lines)
+regress: done
+carrier 1
+write exit 0
+s31radio: wpa: selftest: 44 checks, 0 failed, PMK derivation 491 ms
+address back after 0 s
+fin
+[  816.232851] s31radio: selftest: ok  : handshake: message 3/4 with one MIC bit flipped is dropped, nothing sent or installed
+[  816.244091] s31radio: selftest: ok  : handshake: message 3/4 made with another passphrase is dropped, nothing sent or installed
+[  816.309977] s31radio: selftest: ok  : handshake: no key installed before 4/4 is on the air
+[  816.318310] s31radio: selftest: ok  : handshake: two keys installed after the transmit callback
+[  816.354189] s31radio: selftest: ok  : handshake: replayed message 3/4 is dropped, no key reinstalled
+[  816.414160] s31radio: selftest: ok  : group rekey: one more key installed
+
+=== 7. 20 dBm against 5 dBm, alternated, five TCP uploads of 1,062,374 bytes per step (board-side rate) ===
+--- #59, boot of 14:35, at 14:56
+#59 uptime 1331 s, limit found 20.00 dBm, cooling 0
+round 1 limit 2000 (20.00 dBm): 5071 kbit/s, 62496 mC, cooling 0, bursts 1330 frames 3813 retries 2824
+round 1 limit 500 (5.00 dBm): 8382 kbit/s, 60742 mC, cooling 0, bursts 514 frames 3694 retries 173
+round 2 limit 2000 (20.00 dBm): 5208 kbit/s, 66443 mC, cooling 0, bursts 1389 frames 3844 retries 3516
+round 2 limit 500 (5.00 dBm): 8585 kbit/s, 64250 mC, cooling 0, bursts 485 frames 3698 retries 229
+round 3 limit 2000 (20.00 dBm): 5636 kbit/s, 69075 mC, cooling 0, bursts 1216 frames 3823 retries 2689
+round 3 limit 500 (5.00 dBm): 8448 kbit/s, 66443 mC, cooling 0, bursts 561 frames 3713 retries 552
+round 4 limit 2000 (20.00 dBm): 4813 kbit/s, 71268 mC, cooling 0, bursts 1484 frames 3870 retries 3504
+round 4 limit 500 (5.00 dBm): 8655 kbit/s, 68636 mC, cooling 0, bursts 518 frames 3701 retries 297
+--- #56 (known-good-56), boot of 15:00
+#56 uptime 19 s, limit found 20.00 dBm, cooling 
+round 1 limit asis (20.00 dBm): 3059 kbit/s, 62057 mC, cooling , bursts 2484 frames 4178 retries 2918
+#56 uptime 35 s, limit found 20.00 dBm, cooling 
+round 1 limit 2000 (20.00 dBm): 2666 kbit/s, 67759 mC, cooling , bursts 2875 frames 4268 retries 2818
+round 1 limit 500 (5.00 dBm): 8316 kbit/s, 65128 mC, cooling , bursts 529 frames 3704 retries 382
+round 2 limit 2000 (20.00 dBm): 2555 kbit/s, 71268 mC, cooling , bursts 3051 frames 4339 retries 3375
+round 2 limit 500 (5.00 dBm): 8204 kbit/s, 68636 mC, cooling , bursts 564 frames 3699 retries 348
+round 3 limit 2000 (20.00 dBm): 2494 kbit/s, 74338 mC, cooling , bursts 3239 frames 4398 retries 3445
+round 3 limit 500 (5.00 dBm): 8064 kbit/s, 71268 mC, cooling , bursts 570 frames 3703 retries 391
+--- #59, boot of 15:03
+#59 uptime 24 s, limit found 20.00 dBm, cooling 0
+round 1 limit asis (20.00 dBm): 1875 kbit/s, 66882 mC, cooling 0, bursts 4415 frames 4939 retries 5212
+#59 uptime 48 s, limit found 20.00 dBm, cooling 0
+round 1 limit 2000 (20.00 dBm): 1808 kbit/s, 73461 mC, cooling 0, bursts 4878 frames 5002 retries 5491
+round 1 limit 500 (5.00 dBm): 7988 kbit/s, 70829 mC, cooling 0, bursts 639 frames 3721 retries 711
+round 2 limit 2000 (15.00 dBm): 4314 kbit/s, 72584 mC, cooling 1, bursts 1808 frames 4032 retries 2844
+round 2 limit 500 (5.00 dBm): 8690 kbit/s, 70829 mC, cooling 0, bursts 543 frames 3707 retries 589
+round 3 limit 2000 (20.00 dBm): 3381 kbit/s, 75215 mC, cooling 0, bursts 2346 frames 4244 retries 3494
+round 3 limit 500 (5.00 dBm): 7958 kbit/s, 72145 mC, cooling 0, bursts 599 frames 3703 retries 379

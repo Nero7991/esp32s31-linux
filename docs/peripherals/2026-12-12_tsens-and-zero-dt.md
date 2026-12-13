@@ -352,3 +352,26 @@ Not connected.
 - A driver for the LED.
 - The same device tree for the hello-python and non-XIP images (they still use the
   CoreBoard-1 tree and its fragment).
+
+## CORRECTION 2026-12-13
+
+Found while measuring heat under Wi-Fi traffic
+(`docs/thermal/2026-12-13_heat-under-wifi-traffic.md`). The claims above are left as written;
+these are withdrawn or settled:
+
+- **Withdrawn: "the PHY ... keeps its own idea of the range" and "changing it underneath would
+  shift the PHY's temperature by 28 C per step".** The ROM code (`phy_tsens_temp_read_local`)
+  reads the range register before every conversion, and `phy_tsens_dac_cal` moves the range
+  when the result is outside the one in use. The driver may move the range too. Since kernel
+  `#58` it does, by the same rule (commit `d1a78c028`).
+- **Settled: "whether the PHY's ROM code ever does [move the range] was not observed" and
+  "what it does above 80 C".** It does: under a continuous upload the register went from 15
+  to 7 at a reading of 84.4 C, and readings in the two ranges agree. With Wi-Fi power save on
+  the register went back to 15.
+- **Settled: the idle code measured by hand (159) against the driver's (139 to 142).** It is
+  the state of the radio: code 116 with `wlan0` down, 129 to 134 joined with power save on,
+  147 to 154 joined with power save off, in one boot. Not a sensor error.
+- **Changed: the `raw` attribute** prints a fifth field, the number of range changes made by
+  the driver, and takes an offset (-2 to 2) or `auto` for comparing ranges.
+- **Changed: "No thermal zone".** There is one since `#59`.
+

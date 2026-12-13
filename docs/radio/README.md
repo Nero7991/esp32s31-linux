@@ -187,6 +187,30 @@ Record: `docs/debugging/2026-12-12_wifi-throughput.md`.
   700 > /proc/s31prof`, run the load, `echo 0`, `cat /proc/s31prof`), and
   `tools/bench/s31prof-report.py <samples> <System.map>` makes the table.
 
+## Transmit power and the thermal guard (2026-12-13)
+
+Record: `docs/thermal/2026-12-13_heat-under-wifi-traffic.md`.
+
+- The default limit is 20 dBm (the library's). `iw dev wlan0 set txpower limit <mBm>` sets
+  it; the library knows the steps 2, 5, 7, 8.5, 11, 13, 14, 15, 16.5, 18 and 20 dBm and
+  rounds down (1000 gives 8.5 dBm, shown as 8). Not kept over a reboot.
+- Since kernel `#59` the driver is a thermal cooling device, `s31-wifi-txpower`
+  (`/sys/class/thermal/cooling_device0`): states 0 to 4 cap the limit at 20 (no cap), 15,
+  8.5, 5 and 2 dBm. The passive trip of the chip's thermal zone (80 C on the ESP32-S31-Zero)
+  drives it; a limit set with `iw` stays in force below the cap. While the guard works,
+  `iw dev wlan0 info` shows the capped value and changes every few seconds.
+  `echo "wifi stat" > /proc/s31radio` prints the state and the number of changes.
+- At the critical trip (105 C) `wlan0` is closed and stays closed until the next boot
+  (opening it returns "Resource busy"), then the system powers off.
+- One metre from the access point a TCP upload carries 8.0 to 8.8 Mbit/s at 5 dBm every
+  time and anything from 1.8 to 8 at 20 dBm (it changes between boots and within one), and
+  heats the chip past 90 C at 20 dBm without the guard. Whether that is this spot or this
+  board is open. Compare transmit settings by alternating them, never across sessions.
+- `tools/soak/signal-baseline.sh <host:port>` prints signal, scan, transmit statistics and
+  Bluetooth reception in one block, for comparing antenna situations.
+- `echo "wpa selftest" > /proc/s31radio` is refused with "Resource busy" while joined; run
+  it right after `iw dev wlan0 disconnect`.
+
 ## Working with power save (power stage 2, 2026-12-12)
 
 Result and numbers: `docs/power/2026-12-12_idle-stage1-2-result.md`.

@@ -1,0 +1,162 @@
+Signal baseline before a heat sink was fitted, ESP32-S31-Zero N32R32, kernel #59, 2026-12-13.
+Output of tools/soak/signal-baseline.sh, three runs. Networks are numbered; the list that maps
+the numbers to addresses is not in the repository. Run 1 was made with a first version of the
+script that failed to print the per-network lines (the counts are valid).
+
+=== run 1 ===
+signal baseline: 6.18.0 #59, transmit power limit 20.00 dBm, power save off
+-- 1a. signal of the associated access point, idle, 1 per second for 60 s, dBm [time 14:49 + 0 s, 55.5 C]
+min -20 median -17 max -16 (n 60)
+-- 1b. the same during a download [time 14:49 + 75 s, 54.6 C]
+min -20 median -17 max -16 (n 60)
+-- 2. 10 scans: per network the scans it appeared in and its signal, dBm [time 14:49 + 174 s, 57.7 C]
+networks seen: 31, in every scan: 20
+-- 3. transmit side at 20.00 dBm [time 14:49 + 225 s, 57.2 C]
+UDP, 1400 bytes every 5 ms for 20 s: tx: 2144 datagrams of 1400 bytes in 20.01 s, 1200 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+txstat (0): enable 4566 complete 4566 success 3423, edca retries 2561, collisions 0, timeouts 0, failures 4566, no memory 0, error a0 0
+txstat: acks 1269, block acks 2026 (frames acknowledged in them 2154, widest 5), round trip us min 30 max 23630 total 10102030 (mean 2212)
+TCP upload, 3 of 3 transfers of 1062374 bytes: 6799 kbit/s
+txstat (0): enable 532 complete 532 success 2258, edca retries 694, collisions 0, timeouts 0, failures 532, no memory 0, error a0 0
+txstat: acks 43, block acks 429 (frames acknowledged in them 2215, widest 6), round trip us min 361 max 15374 total 2446946 (mean 4599)
+signal after: -17 dBm
+-- 3. transmit side at 5.00 dBm [time 14:49 + 251 s, 62.1 C]
+UDP, 1400 bytes every 5 ms for 20 s: tx: 2384 datagrams of 1400 bytes in 20.12 s, 1327 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+txstat (0): enable 2540 complete 2541 success 2479, edca retries 171, collisions 0, timeouts 0, failures 2541, no memory 0, error a0 0
+txstat: acks 84, block acks 2373 (frames acknowledged in them 2395, widest 6), round trip us min 26 max 1122970260 total 1128565126 (mean 444142)
+TCP upload, 3 of 3 transfers of 1062374 bytes: 8792 kbit/s
+txstat (0): enable 292 complete 292 success 2220, edca retries 132, collisions 0, timeouts 0, failures 292, no memory 0, error a0 0
+txstat: acks 5, block acks 279 (frames acknowledged in them 2215, widest 22), round trip us min 552 max 40205 total 970133 (mean 3322)
+signal after: -17 dBm
+-- 4. Bluetooth LE passive scan 1 of 3, 30 s [time 14:49 + 277 s, 61.2 C]
+lescan passive extended 30 s: 1078 reports in 1078 events (36 per second), 48 advertisers (17 public, 31 random), rssi -95 to -42 dBm
+lescan signal: median of the reports -72 dBm; advertisers by their strongest report: median -72 dBm, 8 of 48 below -85 dBm
+-- 4. Bluetooth LE passive scan 2 of 3, 30 s [time 14:49 + 309 s, 59.0 C]
+lescan passive extended 30 s: 1073 reports in 1073 events (36 per second), 46 advertisers (17 public, 29 random), rssi -95 to -41 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -71 dBm, 8 of 46 below -85 dBm
+-- 4. Bluetooth LE passive scan 3 of 3, 30 s [time 14:49 + 340 s, 57.7 C]
+lescan passive extended 30 s: 1060 reports in 1060 events (35 per second), 48 advertisers (17 public, 31 random), rssi -97 to -42 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -72 dBm, 8 of 48 below -85 dBm
+-- end; transmit power limit back at 20.00 dBm [time 14:49 + 372 s, 56.8 C]
+
+=== run 2 ===
+signal baseline: 6.18.0 #59, transmit power limit 20.00 dBm, power save off
+-- 1a. signal of the associated access point, idle, 1 per second for 60 s, dBm [time 15:07 + 1 s, 61.2 C]
+min -20 median -17 max -16 (n 60)
+-- 1b. the same during a download [time 15:07 + 76 s, 56.4 C]
+min -20 median -17 max -16 (n 60)
+-- 2. 10 scans: per network the scans it appeared in and its signal, dBm [time 15:07 + 175 s, 58.1 C]
+net01 ch  7 seen 10/10 min -59 median -59 max -58
+net02 ch  1 seen 10/10 min -51 median -51 max -47
+net03 ch  2 seen 10/10 min -44 median -43 max -43
+net04 ch 11 seen 10/10 min -78 median -76 max -73
+net05 ch  2 seen 10/10 min -45 median -44 max -44
+net06 ch  3 seen  8/10 min -89 median -87 max -87
+net07 ch 10 seen  7/10 min -85 median -85 max -84
+net08 ch 10 seen  7/10 min -86 median -86 max -86
+net09 ch 11 seen  7/10 min -84 median -84 max -83
+net10 ch  7 seen 10/10 min -59 median -57 max -55
+net11 ch 11 seen 10/10 min -79 median -77 max -74
+net12 ch  1 seen 10/10 min -88 median -86 max -86
+net13 ch  8 seen 10/10 min -86 median -85 max -84
+net14 ch  8 seen 10/10 min -87 median -85 max -84
+net15 ch  6 seen 10/10 min -18 median -17 max -16 (associated)
+net16 ch  2 seen 10/10 min -49 median -48 max -48
+net17 ch  1 seen  7/10 min -85 median -85 max -85
+net18 ch  1 seen 10/10 min -81 median -76 max -71
+net19 ch  9 seen  7/10 min -89 median -89 max -89
+net20 ch  9 seen  1/10 min -82 median -82 max -82
+net21 ch  1 seen 10/10 min -51 median -51 max -47
+net22 ch  1 seen 10/10 min -51 median -51 max -47
+net23 ch  6 seen  9/10 min -89 median -87 max -86
+net24 ch 11 seen  9/10 min -86 median -85 max -84
+net25 ch  9 seen  8/10 min -84 median -83 max -80
+net26 ch  7 seen 10/10 min -61 median -61 max -59
+networks seen: 26, in every scan: 16
+-- 3. transmit side at 20.00 dBm [time 15:07 + 226 s, 56.8 C]
+UDP, 1400 bytes every 5 ms for 20 s: tx: 2240 datagrams of 1400 bytes in 20.04 s, 1252 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+txstat (0): enable 3553 complete 3554 success 2984, edca retries 1675, collisions 0, timeouts 0, failures 3554, no memory 0, error a0 0
+txstat: acks 733, block acks 2071 (frames acknowledged in them 2251, widest 4), round trip us min 28 max 476335697 total 486097105 (mean 136774)
+TCP upload, 3 of 3 transfers of 1062374 bytes: 2020 kbit/s
+txstat (0): enable 2480 complete 2480 success 2887, edca retries 2809, collisions 0, timeouts 0, failures 2480, no memory 0, error a0 0
+txstat: acks 666, block acks 1067 (frames acknowledged in them 2221, widest 6), round trip us min 421 max 37726 total 10881235 (mean 4387)
+signal after: -17 dBm
+-- 3. transmit side at 5.00 dBm [time 15:07 + 261 s, 66.9 C]
+UDP, 1400 bytes every 5 ms for 20 s: tx: 2368 datagrams of 1400 bytes in 20.04 s, 1323 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+txstat (0): enable 2668 complete 2668 success 2540, edca retries 331, collisions 0, timeouts 0, failures 2668, no memory 0, error a0 0
+txstat: acks 162, block acks 2344 (frames acknowledged in them 2378, widest 4), round trip us min 25 max 16626 total 5716400 (mean 2142)
+TCP upload, 3 of 3 transfers of 1062374 bytes: 8360 kbit/s
+txstat (0): enable 319 complete 319 success 2221, edca retries 254, collisions 0, timeouts 0, failures 319, no memory 0, error a0 0
+txstat: acks 5, block acks 305 (frames acknowledged in them 2216, widest 23), round trip us min 417 max 13417 total 972250 (mean 3047)
+signal after: -20 dBm
+-- 4. Bluetooth LE passive scan 1 of 3, 30 s [time 15:07 + 287 s, 63.8 C]
+lescan passive extended 30 s: 1035 reports in 1035 events (34 per second), 48 advertisers (17 public, 31 random), rssi -97 to -42 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -72 dBm, 7 of 48 below -85 dBm
+-- 4. Bluetooth LE passive scan 2 of 3, 30 s [time 15:07 + 318 s, 60.3 C]
+lescan passive extended 30 s: 1103 reports in 1103 events (37 per second), 46 advertisers (16 public, 30 random), rssi -95 to -42 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -72 dBm, 9 of 46 below -85 dBm
+-- 4. Bluetooth LE passive scan 3 of 3, 30 s [time 15:07 + 350 s, 59.0 C]
+lescan passive extended 30 s: 1097 reports in 1097 events (37 per second), 50 advertisers (17 public, 33 random), rssi -95 to -42 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -72 dBm, 10 of 50 below -85 dBm
+-- end; transmit power limit back at 20.00 dBm [time 15:07 + 382 s, 58.1 C]
+
+=== run 3 ===
+signal baseline: 6.18.0 #59, transmit power limit 20.00 dBm, power save off
+-- 1a. signal of the associated access point, idle, 1 per second for 60 s, dBm [time 15:14 + 1 s, 58.5 C]
+min -20 median -17 max -16 (n 60)
+-- 1b. the same during a download [time 15:14 + 76 s, 55.5 C]
+min -20 median -17 max -16 (n 60)
+-- 2. 10 scans: per network the scans it appeared in and its signal, dBm [time 15:14 + 177 s, 58.5 C]
+net01 ch  7 seen 10/10 min -60 median -59 max -58
+net02 ch  1 seen 10/10 min -52 median -49 max -48
+net03 ch  2 seen 10/10 min -44 median -43 max -43
+net04 ch 11 seen  9/10 min -80 median -77 max -74
+net05 ch  2 seen 10/10 min -45 median -44 max -43
+net06 ch  3 seen  1/10 min -89 median -89 max -89
+net07 ch 10 seen 10/10 min -85 median -84 max -83
+net08 ch 10 seen  7/10 min -86 median -84 max -84
+net09 ch 11 seen  9/10 min -86 median -85 max -83
+net10 ch  7 seen 10/10 min -59 median -57 max -55
+net11 ch 11 seen 10/10 min -79 median -77 max -74
+net12 ch  1 seen  4/10 min -90 median -90 max -86
+net13 ch  8 seen 10/10 min -88 median -86 max -85
+net14 ch  8 seen 10/10 min -88 median -86 max -83
+net15 ch  6 seen 10/10 min -20 median -18 max -17 (associated)
+net16 ch  2 seen 10/10 min -48 median -48 max -48
+net18 ch  1 seen 10/10 min -78 median -76 max -74
+net19 ch  9 seen  6/10 min -88 median -84 max -83
+net20 ch  9 seen  5/10 min -86 median -83 max -83
+net21 ch  1 seen 10/10 min -52 median -49 max -48
+net22 ch  1 seen 10/10 min -52 median -51 max -47
+net23 ch  6 seen  8/10 min -89 median -88 max -87
+net24 ch 11 seen 10/10 min -84 median -84 max -82
+net25 ch  9 seen 10/10 min -83 median -83 max -81
+net26 ch  7 seen 10/10 min -61 median -61 max -59
+net27 ch  2 seen  1/10 min -87 median -87 max -87
+net28 ch  9 seen  1/10 min -87 median -87 max -87
+networks seen: 27, in every scan: 17
+-- 3. transmit side at 20.00 dBm [time 15:14 + 227 s, 57.7 C]
+UDP, 1400 bytes every 5 ms for 20 s: tx: 2240 datagrams of 1400 bytes in 20.06 s, 1251 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+txstat (0): enable 3552 complete 3552 success 3012, edca retries 1871, collisions 0, timeouts 0, failures 3552, no memory 0, error a0 0
+txstat: acks 762, block acks 2006 (frames acknowledged in them 2250, widest 4), round trip us min 31 max 24634 total 10102439 (mean 2844)
+TCP upload, 3 of 3 transfers of 1062374 bytes: 1853 kbit/s
+txstat (0): enable 2810 complete 2810 success 3034, edca retries 3442, collisions 0, timeouts 0, failures 2810, no memory 0, error a0 0
+txstat: acks 816, block acks 1072 (frames acknowledged in them 2218, widest 7), round trip us min 36 max 16158 total 12055933 (mean 4290)
+signal after: -18 dBm
+-- 3. transmit side at 5.00 dBm [time 15:14 + 263 s, 68.2 C]
+UDP, 1400 bytes every 5 ms for 20 s: tx: 2384 datagrams of 1400 bytes in 20.07 s, 1331 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+txstat (0): enable 2791 complete 2791 success 2610, edca retries 441, collisions 0, timeouts 0, failures 2791, no memory 0, error a0 0
+txstat: acks 216, block acks 2357 (frames acknowledged in them 2394, widest 4), round trip us min 23 max 53517 total 5826270 (mean 2087)
+TCP upload, 3 of 3 transfers of 1062374 bytes: 8762 kbit/s
+txstat (0): enable 354 complete 354 success 2225, edca retries 352, collisions 0, timeouts 0, failures 354, no memory 0, error a0 0
+txstat: acks 9, block acks 331 (frames acknowledged in them 2216, widest 23), round trip us min 362 max 12309 total 1006801 (mean 2844)
+signal after: -17 dBm
+-- 4. Bluetooth LE passive scan 1 of 3, 30 s [time 15:14 + 289 s, 64.7 C]
+lescan passive extended 30 s: 1063 reports in 1063 events (35 per second), 46 advertisers (17 public, 29 random), rssi -96 to -42 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -72 dBm, 8 of 46 below -85 dBm
+-- 4. Bluetooth LE passive scan 2 of 3, 30 s [time 15:14 + 321 s, 60.7 C]
+lescan passive extended 30 s: 1082 reports in 1082 events (36 per second), 49 advertisers (18 public, 31 random), rssi -95 to -42 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -72 dBm, 9 of 49 below -85 dBm
+-- 4. Bluetooth LE passive scan 3 of 3, 30 s [time 15:14 + 352 s, 59.0 C]
+lescan passive extended 30 s: 1116 reports in 1116 events (37 per second), 50 advertisers (16 public, 34 random), rssi -95 to -41 dBm
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -71 dBm, 7 of 50 below -85 dBm
+-- end; transmit power limit back at 20.00 dBm [time 15:14 + 384 s, 57.7 C]
