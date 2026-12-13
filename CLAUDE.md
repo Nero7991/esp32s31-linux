@@ -24,15 +24,40 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   That tree hangs an R16 board. Flash: still only the first 16 MB are mapped.
   Record: `docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md`.
 - **The radio image exists in two variants** that differ only in the kernel slot
-  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#36`) and
+  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#47`) and
   non-XIP (`src/out-radio-nonxip`, `fit_kernel.itb`: U-Boot copies the kernel to PSRAM, no
   boot loader change). **The non-XIP radio kernel is not usable**: it boots and then hangs
   under fork/exec, tied to the radio's identity windows in the page tables, not root-caused
   (`docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`). Switch with
   `BR_OUT=out-radio tools/radio-payload/flash-radio.sh <port> kernel-only` (or
   `BR_OUT=out-radio-nonxip`). Build of the second output: see the result record.
-  `src/known-good-36/` holds the images on the board, `src/known-good-30/` the ones before
-  the power work, `src/known-good-28/` the 16 MB tree; each has a `RESTORE.txt`.
+  `src/known-good-47/` holds the images on the board (after the throughput work),
+  `src/known-good-36/` the ones before it, `src/known-good-30/` the ones before the power
+  work, `src/known-good-28/` the 16 MB tree; each has a `RESTORE.txt`.
+- **Wi-Fi throughput** (2026-12-12, kernel build `#47`, `radio-wip` at `0da6e0239`): TCP
+  8.8 Mbit/s down and 4.7 up where it was 1.7 and 1.3; 11.0 and 6.8 with
+  `iw dev wlan0 set txpower limit 500`. The board was CPU-bound (every frame alone through
+  code several times the 32 KB instruction cache, fetched from flash), not link-bound.
+  Changes: NAPI with GRO, transmit calls off the radio CPU and in batches, the library's
+  RAM-resident code (`.s31iram`, 62 KB) in internal SRAM at `0x2f040000`, a wait for
+  transmit buffers. Close to the access point (-15 dBm) the default 20 dBm costs retries;
+  cause not determined, default unchanged. Record:
+  `docs/debugging/2026-12-12_wifi-throughput.md`.
+  - **The kernel and the device tree now belong together**: the DMA pool in SRAM is 64 KiB
+    (was 128), the other half holds the radio code. With an older device tree the radio
+    refuses to start. Flash with `flash-radio.sh <port>` (all three slots), not
+    `kernel-only`, when crossing that change in either direction.
+  - `iw dev wlan0 link` works (signal, counts, no bitrate: the library has no call for it).
+    `echo "wifi txstat on|get" > /proc/s31radio` prints the library's transmit statistics
+    (retries, time in the hardware), `wifi dump 1` its buffer statistics. `cfg rxcpu N`,
+    `cfg datacpu N`, `cfg txbatch N`, `cfg tsqshift N` are switches for measurements.
+  - Tools: `tools/wifi/s31udp.c` with `scripts/udp-peer.py` (UDP flood both ways),
+    `tools/bench/s31cpu.c` (CPU per thread around a command), and the profiler of kernel
+    branch `esp32s31-zero/debug-radio-prof` with `tools/bench/s31prof-report.py`.
+  - **Not explained:** once in the final soak the Bluetooth controller task spun in the
+    library during a BLE scan over an upload (RCU stall on CPU 1, reset needed); not seen
+    again in the scans and soak cycles after it. And the first boot of an intermediate
+    kernel (`#38`) hung once. Both are in the record under "What failed".
 - **Wi-Fi at boot** (2026-12-12): the owner stored a network (`out/wifi/wifi.conf`,
   gitignored, never print it); the root filesystem carries it and `s31wifi` joins it about
   11 s after boot, runs DHCP, writes `/run/s31wifi.status` and rejoins after a disconnect.
@@ -159,11 +184,12 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Next steps
 
-- Radio: throughput is about 2 Mbit/s and the 128 KiB radio heap runs out under traffic
-  (`docs/radio/soak-wifi-2026-12-12.md`); find the cause. Timer resolution is ruled out
-  (`CONFIG_HIGH_RES_TIMERS` changes nothing). Also long-run stability, reconnect after loss, an open
-  network, PMF and WPA3-mixed networks; `iw dev wlan0 link` station info (get_station is
-  not implemented, prints -95). Joining real networks still needs the owner's approval.
+- Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by
+  retries (`docs/debugging/2026-12-12_wifi-throughput.md`, "Open"): measure ESP-IDF's iperf
+  on the same spot, test at a few metres, find out why 20 dBm costs retries. Find the
+  Bluetooth controller stall of the final soak. Also long-run stability, reconnect after
+  loss, an open network, PMF and WPA3-mixed networks. Joining real networks still needs
+  the owner's approval.
   Open items of stages 2 and 3 in `docs/radio/README.md`.
 - Bluetooth stage 6c: task deletion in the kernel OS layer so that closing hci0 can really
   disable the controller (`docs/radio/bt-port-study.md`, section 9). Then 6d (static data in
@@ -185,6 +211,12 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   non-XIP defconfig needs an unpublished kernel driver.
 
 ## Open questions
+
+- Bluetooth controller task stuck in a wait on a baseband register (`0x2010d01c`) during a
+  BLE scan under Wi-Fi traffic, once (`docs/debugging/2026-12-12_wifi-throughput.md`, "What
+  failed"). Trigger not known; an exhausted radio heap at that moment is a suspect only.
+- Whether the retries at 20 dBm transmit power near the access point come from the access
+  point's receiver or from the board's transmitter (PHY calibration under Linux).
 
 - BLE reception drops by 8 to 37 % when the other CPU does memory-heavy work (a scan through
   hci0 reports 110 to 125 packets per second, the raw scan with an idle shell 132 to 154).

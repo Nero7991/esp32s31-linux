@@ -1,0 +1,503 @@
+Wi-Fi throughput investigation, 2026-12-12. Waveshare ESP32-S31-Zero N32R32, XIP radio kernel.
+Record: docs/debugging/2026-12-12_wifi-throughput.md. Addresses, names and MACs removed.
+Rates printed by bench.sh are kbit/s on the board's clock around wget (2 MB down, 531 kB up).
+
+==================== kernel #37 (= #36 plus the debug profiler): UDP upload, profile ====================
+tx: 1392 datagrams of 1400 bytes in 8.14 s, 1916 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+s31cpu: 8.85 s
+s31cpu: cpu0 user 1.0% sys 30.4% idle 58.1% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.0% sys 94.0% idle 2.9% irq 0.0% softirq 0.2%
+s31cpu: thread kworker/0:1-events_ pid 8     user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 2.8%
+s31cpu: thread ksoftirqd/1      pid 19    user 0.0% sys 1.2%
+s31cpu: thread kworker/1:1-pm   pid 30    user 0.0% sys 0.5%
+s31cpu: thread s31r/timer       pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 25.5%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 1.2%
+s31cpu: thread s31r/wifi        pid 52    user 0.0% sys 71.5%
+s31cpu: thread dropbear         pid 142   user 0.0% sys 0.1%
+s31cpu: thread s31cpu           pid 145   user 0.8% sys 6.3%
+s31cpu: thread sleep            pid 150   user 0.1% sys 0.8%
+s31cpu: irq 11 esp32s31-systimer     cpu0 1454/s cpu1 1386/s
+s31cpu: irq 32 s31radio              cpu0 0/s cpu1 9/s
+s31cpu: irq 34 s31radio              cpu0 0/s cpu1 279/s
+s31cpu: irq IPI0 interrupts          cpu0 2/s cpu1 0/s
+s31cpu: irq IPI1 interrupts          cpu0 28/s cpu1 5/s
+s31cpu: softirq TIMER                cpu0 15/s cpu1 6/s
+s31cpu: softirq NET_TX               cpu0 0/s cpu1 9/s
+s31cpu: softirq NET_RX               cpu0 0/s cpu1 3/s
+s31cpu: softirq SCHED                cpu0 27/s cpu1 23/s
+s31cpu: softirq RCU                  cpu0 15/s cpu1 21/s
+[   62.452204] s31radio: stat: sram pool 131072 bytes, used 70240, peak 130144, allocs 3751, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+[   62.452822] s31radio: stat: handlers: longest 553 us, interrupted user mode 8 times (0 with FS on), left FS dirty 0 times
+[   62.452909] s31radio: stat: handlers: 2566 calls, 446065 us in all
+[   62.453062] s31radio: stat: os calls since the profile started: malloc 1431 free 1431 sem_take 0 sem_take_wait 0 sem_give 0 mutex_lock 7131 queue_send 4806 queue_recv 4806 queue_recv_wait 2180 evg 0 task_delay 0 task_delay_atomic 0 timer_arm 1043 timer_disarm 2450 time_us 1192 crit 10393 in_isr 0 ints_onoff 0 log 0
+[   62.454996] s31radio: cfg80211: stat: tx queued 1724, sent 1724, errors 0 (last 0x0), no-memory retries 0, queue stops 81, purged 0, in queue 0, txforce 0
+[   62.455141] s31radio: cfg80211: stat: rx frames 951 (deferred 0, injected 0), not connected 0, bad length 0, no memory 0, in queue 0
+cpu1: 13453 samples
+  by thread:
+     55.9 %  pid 52 [s31r/wifi]
+     32.0 %  pid 36 [s31r/data]
+      7.3 %  pid 0 
+      1.6 %  pid 145 
+      1.4 %  pid 19 [ksoftirqd/1]
+      0.9 %  pid 12 [rcu_sched]
+      0.5 %  pid 30 [kworker/1:1-pm]
+      0.2 %  pid 143 ps
+      0.1 %  pid 33 [s31r/timer]
+      0.1 %  pid 142 /usr/sbin/dropbear -F -s
+      0.0 %  pid 146 
+  by function:
+     24.8 %  finish_task_switch.isra.0
+      8.1 %  _raw_spin_unlock_irqrestore
+      6.4 %  default_idle_call
+      1.7 %  s31k_crit_exit
+      1.7 %  ieee80211_encap_esfbuf
+      1.5 %  hal_mac_get_txq_complete
+      1.2 %  ppResortTxAMPDU
+      0.9 %  ieee80211_output_process
+      0.9 %  ppTask
+      0.8 %  __schedule
+      0.8 %  s31c_data_loop
+      0.7 %  [2f800000]
+      0.7 %  lmacProcessTxComplete
+      0.7 %  mac_tx_set_plcp0
+      0.6 %  get_random_u32
+      0.6 %  hal_mac_tx_set_ppdu
+      0.6 %  s31k_mutex_lock
+      0.6 %  mac_tx_set_hesig
+      0.6 %  ppCalTxHEAMPDULength
+      0.6 %  lmacTxFrame
+      0.6 %  hal_mac_tx_clr_mplen
+      0.6 %  pm_tx_data_process
+      0.6 %  _find_next_zero_bit
+      0.5 %  ppProcTxSecFrame
+      0.5 %  ppCheckTxHEAMPDUlength
+      0.5 %  gen_pool_alloc_algo_owner
+      0.5 %  ppTxPkt
+      0.5 %  __netif_schedule
+      0.5 %  s31k_queue_recv
+      0.5 %  ieee80211_set_tx_desc
+      0.5 %  s31k_sched_in
+      0.4 %  ieee80211_output_do
+      0.4 %  ieee80211_search_node
+      0.4 %  ieee80211_classify
+      0.4 %  esf_buf_alloc_dynamic
+      0.4 %  s31k_queue_send
+      0.4 %  ppMapTxQueue
+      0.4 %  s31k_atomic
+      0.4 %  lmacProcessTxSuccess
+      0.4 %  esf_buf_recycle
+      0.4 %  pm_is_twt_start
+      0.4 %  int_disable_w
+      0.3 %  rcUpdateTxDoneAmpdu2
+      0.3 %  ppSelectNextQueue
+      0.3 %  __cond_resched
+
+==================== kernel #38 (NAPI receive, transmit thread on CPU 0, no SRAM code): UDP upload ====================
+tx: 1568 datagrams of 1400 bytes in 8.01 s, 2192 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+s31cpu: 8.81 s
+s31cpu: cpu0 user 1.4% sys 92.0% idle 2.2% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.1% sys 77.9% idle 4.2% irq 0.0% softirq 0.0%
+s31cpu: thread kworker/0:1-events_ pid 8     user 0.0% sys 0.2%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.2%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 2.4%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 1.4%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.3%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 32.9%
+s31cpu: thread napi/wlan%d-0    pid 37    user 0.0% sys 2.2%
+s31cpu: thread s31wifi          pid 45    user 0.1% sys 0.8%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 71.7%
+s31cpu: thread dropbear         pid 470   user 0.1% sys 0.1%
+s31cpu: thread s31cpu           pid 473   user 0.5% sys 5.6%
+s31cpu: thread sleep            pid 476   user 0.1% sys 0.9%
+s31cpu: irq 11 esp32s31-systimer     cpu0 1295/s cpu1 1218/s
+s31cpu: irq 32 s31radio              cpu0 0/s cpu1 8/s
+s31cpu: irq 34 s31radio              cpu0 0/s cpu1 224/s
+s31cpu: irq IPI0 interrupts          cpu0 22/s cpu1 16/s
+s31cpu: irq IPI1 interrupts          cpu0 5/s cpu1 39/s
+s31cpu: softirq TIMER                cpu0 26/s cpu1 7/s
+s31cpu: softirq NET_TX               cpu0 1/s cpu1 0/s
+s31cpu: softirq SCHED                cpu0 47/s cpu1 105/s
+s31cpu: softirq RCU                  cpu0 13/s cpu1 10/s
+[  227.836162] s31radio: stat: sram pool 131072 bytes, used 70352, peak 130960, allocs 57565, misses 189; kmalloc overflow 172 allocs, 0 bytes live
+[  227.837895] s31radio: stat: handlers: longest 582 us, interrupted user mode 22 times (0 with FS on), left FS dirty 0 times
+[  227.837989] s31radio: stat: handlers: 2094 calls, 371241 us in all
+[  227.838179] s31radio: stat: os calls since the profile started: malloc 1760 free 1760 sem_take 0 sem_take_wait 0 sem_give 0 mutex_lock 8073 queue_send 3410 queue_recv 3410 queue_recv_wait 822 evg 0 task_delay 0 task_delay_atomic 0 timer_arm 913 timer_disarm 2181 time_us 1427 crit 9126 in_isr 0 ints_onoff 0 log 0
+[  227.839190] s31radio: cfg80211: stat: tx queued 13964, sent 13961, errors 3 (last 0x101), no-memory retries 178, queue stops 45, purged 0, in queue 0, txforce 0
+[  227.839289] s31radio: cfg80211: stat: rx frames 35776 (polls 9552, injected 0), not connected 0, bad length 0, no memory 0, queue full 0, in queue 0
+cpu1: 12133 samples
+  by thread:
+     68.4 %  pid 53 [s31r/wifi]
+     21.2 %  pid 0 
+      6.2 %  pid 474 
+      1.4 %  pid 12 [rcu_sched]
+      1.0 %  pid 18 [migration/1]
+      0.9 %  pid 473 
+      0.4 %  pid 470 /usr/sbin/dropbear -F -s
+      0.3 %  pid 33 [kworker/1:2-mm_]
+      0.1 %  pid 34 [s31r/timer]
+      0.0 %  pid 471 ps
+  by function:
+     17.2 %  finish_task_switch.isra.0
+     11.4 %  default_idle_call
+      3.9 %  _raw_spin_unlock_irqrestore
+      2.5 %  s31k_crit_exit
+      1.8 %  ieee80211_encap_esfbuf
+      1.6 %  ppResortTxAMPDU
+      1.5 %  ieee80211_output_process
+      1.3 %  hal_mac_get_txq_complete
+      1.1 %  ppTask
+      0.9 %  __napi_schedule
+      0.9 %  ppCalTxHEAMPDULength
+      0.8 %  mac_tx_set_hesig
+      0.8 %  lmacProcessTxComplete
+      0.8 %  ieee80211_classify
+      0.8 %  ieee80211_set_tx_desc
+      0.8 %  mac_tx_set_plcp0
+      0.7 %  ppMapTxQueue
+      0.7 %  hal_mac_tx_set_ppdu
+      0.7 %  get_random_u32
+      0.7 %  s31k_queue_recv
+      0.7 %  ppProcTxDone
+      0.6 %  s31k_mutex_lock
+      0.6 %  __schedule
+      0.6 %  hal_mac_tx_clr_mplen
+      0.6 %  ppProcTxSecFrame
+      0.6 %  ppCheckTxHEAMPDUlength
+      0.6 %  pm_tx_data_process
+      0.6 %  pm_check_state
+      0.5 %  lmacTxFrame
+      0.5 %  active_load_balance_cpu_stop
+
+==================== kernel #38: TCP download, profile (NAPI thread on the radio CPU) ====================
+s31cpu: 7.22 s
+s31cpu: cpu0 user 3.2% sys 54.0% idle 30.2% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.3% sys 89.0% idle 3.5% irq 0.0% softirq 0.6%
+s31cpu: thread kworker/0:1-events pid 8     user 0.0% sys 0.3%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 3.2%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.3%
+s31cpu: thread ksoftirqd/1      pid 19    user 0.0% sys 0.1%
+s31cpu: thread kworker/1:2-mm_perc pid 33    user 0.0% sys 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.6%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 11.5%
+s31cpu: thread napi/wlan%d-0    pid 37    user 0.0% sys 25.2%
+s31cpu: thread s31wifi          pid 45    user 0.0% sys 1.7%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 58.6%
+s31cpu: thread s31cpu           pid 821   user 0.4% sys 5.4%
+s31cpu: thread sleep            pid 826   user 0.0% sys 1.2%
+s31cpu: irq 11 esp32s31-systimer     cpu0 2063/s cpu1 2026/s
+s31cpu: irq 32 s31radio              cpu0 0/s cpu1 9/s
+s31cpu: irq 34 s31radio              cpu0 0/s cpu1 492/s
+s31cpu: irq IPI0 interrupts          cpu0 14/s cpu1 7/s
+s31cpu: irq IPI1 interrupts          cpu0 35/s cpu1 12/s
+s31cpu: softirq TIMER                cpu0 27/s cpu1 20/s
+s31cpu: softirq SCHED                cpu0 35/s cpu1 45/s
+s31cpu: softirq HRTIMER              cpu0 1/s cpu1 1/s
+s31cpu: softirq RCU                  cpu0 13/s cpu1 11/s
+[  401.643397] s31radio: stat: sram pool 131072 bytes, used 70352, peak 130960, allocs 119333, misses 739; kmalloc overflow 699 allocs, 0 bytes live
+[  401.644009] s31radio: stat: handlers: longest 582 us, interrupted user mode 39 times (0 with FS on), left FS dirty 0 times
+[  401.644095] s31radio: stat: handlers: 3636 calls, 287876 us in all
+[  401.644268] s31radio: stat: os calls since the profile started: malloc 3706 free 3706 sem_take 0 sem_take_wait 0 sem_give 0 mutex_lock 8335 queue_send 1738 queue_recv 1738 queue_recv_wait 341 evg 0 task_delay 0 task_delay_atomic 0 timer_arm 287 timer_disarm 831 time_us 7102 crit 17086 in_isr 0 ints_onoff 0 log 0
+[  401.647072] s31radio: cfg80211: stat: tx queued 27445, sent 27430, errors 14 (last 0x101), no-memory retries 700, queue stops 45, purged 0, in queue 1, txforce 0
+[  401.647195] s31radio: cfg80211: stat: rx frames 76574 (polls 18796, injected 0), not connected 0, bad length 0, no memory 0, queue full 0, in queue 0
+cpu1: 16360 samples
+  by thread:
+     56.4 %  pid 53 [s31r/wifi]
+     25.5 %  pid 37 [napi/wlan%d-0]
+     12.1 %  pid 0 
+      1.8 %  pid 823 
+      1.5 %  pid 12 [rcu_sched]
+      1.5 %  pid 821 
+      0.4 %  pid 34 [s31r/timer]
+      0.2 %  pid 33 [kworker/1:2-mm_]
+      0.2 %  pid 819 ps
+      0.1 %  pid 18 [migration/1]
+      0.1 %  pid 818 /usr/sbin/dropbear -F -s
+      0.1 %  pid 19 [ksoftirqd/1]
+  by function:
+      9.6 %  default_idle_call
+      6.9 %  s31k_crit_exit
+      6.5 %  finish_task_switch.isra.0
+      4.3 %  memcpy
+      4.2 %  _raw_spin_unlock_irqrestore
+      3.1 %  do_csum_common
+      1.5 %  sta_input
+      1.4 %  wDev_IndicateFrame
+      1.3 %  ieee80211_ampdu_reorder
+      1.0 %  memset
+      0.8 %  _find_next_zero_bit
+      0.8 %  [2f800000]
+      0.8 %  esf_buf_alloc_dynamic
+      0.8 %  __napi_schedule
+
+==================== kernel #41 (plus radio code in SRAM): TCP upload, profile ====================
+s31cpu: 9.66 s
+s31cpu: cpu0 user 2.3% sys 87.6% idle 4.6% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.5% sys 79.3% idle 5.9% irq 0.0% softirq 0.4%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 23.5%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 2.8%
+s31cpu: thread migration/1      pid 18    user 0.0% sys 0.1%
+s31cpu: thread ksoftirqd/1      pid 19    user 0.0% sys 0.2%
+s31cpu: thread kworker/1:1-mm_perc pid 27    user 0.0% sys 0.2%
+s31cpu: thread kworker/0:2-pm   pid 33    user 0.0% sys 0.4%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.2%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 49.6%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 25.8%
+s31cpu: thread s31wifi          pid 47    user 0.1% sys 0.7%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 44.7%
+s31cpu: thread s31cpu           pid 235   user 0.2% sys 4.8%
+s31cpu: thread sleep            pid 240   user 0.1% sys 0.9%
+s31cpu: irq 11 esp32s31-systimer     cpu0 1236/s cpu1 1481/s
+s31cpu: irq 32 s31radio              cpu0 0/s cpu1 8/s
+s31cpu: irq 34 s31radio              cpu0 0/s cpu1 269/s
+s31cpu: irq IPI0 interrupts          cpu0 1/s cpu1 20/s
+s31cpu: irq IPI1 interrupts          cpu0 12/s cpu1 31/s
+s31cpu: softirq TIMER                cpu0 24/s cpu1 15/s
+s31cpu: softirq TASKLET              cpu0 139/s cpu1 0/s
+s31cpu: softirq SCHED                cpu0 21/s cpu1 76/s
+s31cpu: softirq RCU                  cpu0 14/s cpu1 6/s
+[  105.639017] s31radio: stat: sram pool 131072 bytes, used 71232, peak 129536, allocs 37981, misses 216; kmalloc overflow 213 allocs, 0 bytes live
+[  105.640064] s31radio: stat: handlers: longest 577 us, interrupted user mode 18 times (0 with FS on), left FS dirty 0 times
+[  105.640148] s31radio: stat: handlers: 2709 calls, 477018 us in all
+[  105.640299] s31radio: stat: os calls since the profile started: malloc 2281 free 2279 sem_take 0 sem_take_wait 0 sem_give 0 mutex_lock 8845 queue_send 4658 queue_recv 4656 queue_recv_wait 1147 evg 0 task_delay 0 task_delay_atomic 0 timer_arm 930 timer_disarm 2238 time_us 2596 crit 13171 in_isr 0 ints_onoff 0 log 0
+[  105.641226] s31radio: cfg80211: stat: tx queued 6614, sent 6598, errors 16 (last 0x101), no-memory retries 1020, queue stops 89, purged 0, in queue 0, txforce 0
+[  105.642361] s31radio: cfg80211: stat: rx frames 25862 (polls 3645, injected 0), not connected 0, bad length 0, no memory 0, queue full 20, in queue 0
+cpu0: 14397 samples
+  by thread:
+     50.5 %  pid 36 [s31r/data]
+     11.3 %  pid 0 
+     10.6 %  pid 11 [ksoftirqd/0]
+      9.6 %  pid 235 
+      9.3 %  pid 238 
+      1.9 %  pid 239 
+      1.6 %  pid 47 {s31wifi} /bin/sh /usr/b
+      1.5 %  pid 236 
+      1.3 %  pid 240 sleep 5
+      1.2 %  pid 237 
+      0.5 %  pid 33 [kworker/0:2-pm]
+      0.3 %  pid 12 [rcu_sched]
+  by function:
+     25.4 %  tcp_wfree
+     19.1 %  finish_task_switch.isra.0
+      9.7 %  default_idle_call
+      4.3 %  _raw_spin_unlock_irqrestore
+      3.1 %  [user]
+      2.8 %  fallback_scalar_usercopy_sum_enabled
+      1.6 %  memset
+      0.9 %  __schedule
+      0.8 %  __s31iram_end
+      0.8 %  s31k_crit_exit
+      0.7 %  _find_next_zero_bit
+      0.7 %  gen_pool_alloc_algo_owner
+      0.5 %  ieee80211_search_node
+      0.4 %  skb_release_data
+      0.4 %  _find_next_bit
+      0.4 %  __cond_resched
+      0.4 %  s31c_data_loop
+      0.4 %  memcpy
+      0.4 %  s31k_malloc
+      0.4 %  is_wapi_alloc_tx_buf
+      0.4 %  __raw_spin_unlock_irq
+      0.4 %  get_page_from_freelist
+      0.3 %  __refcount_sub_and_test.constprop.0
+      0.3 %  sched_submit_work
+      0.3 %  sched_update_worker
+cpu1: 16384 samples
+  by thread:
+     42.2 %  pid 53 [s31r/wifi]
+     33.8 %  pid 37 [napi/wlan0-0]
+     16.1 %  pid 0 
+      4.7 %  pid 235 
+      2.2 %  pid 12 [rcu_sched]
+      0.3 %  pid 27 [kworker/1:1-mm_]
+      0.2 %  pid 19 [ksoftirqd/1]
+      0.2 %  pid 238 
+      0.2 %  pid 233 ps
+      0.2 %  pid 34 [s31r/timer]
+  by function:
+     17.1 %  finish_task_switch.isra.0
+     11.0 %  default_idle_call
+      6.6 %  _raw_spin_unlock_irqrestore
+      2.9 %  s31k_crit_exit
+      2.7 %  __napi_schedule
+      1.5 %  tcp_ack
+      0.9 %  tcp_v4_rcv
+      0.9 %  memset
+      0.9 %  get_random_u32
+      0.8 %  ieee80211_classify
+      0.6 %  tcp_write_xmit
+
+==================== kernel #42 (plus transmit batching): TCP upload, profile ====================
+s31cpu: 10.39 s
+s31cpu: cpu0 user 2.3% sys 19.8% idle 34.9% irq 0.0% softirq 9.3%
+s31cpu: cpu1 user 0.0% sys 63.9% idle 13.4% irq 0.0% softirq 0.5%
+s31cpu: thread kworker/0:0-events pid 6     user 0.0% sys 0.3%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 0.6%
+s31cpu: thread rcu_sched        pid 12    user 0.0% sys 2.4%
+s31cpu: thread kworker/1:1-pm   pid 30    user 0.0% sys 0.5%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.2%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 25.5%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 21.8%
+s31cpu: thread s31wifi          pid 46    user 0.0% sys 1.0%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 39.2%
+s31cpu: thread s31cpu           pid 397   user 0.5% sys 3.3%
+s31cpu: thread sleep            pid 402   user 0.1% sys 0.5%
+s31cpu: irq 11 esp32s31-systimer     cpu0 1480/s cpu1 1450/s
+s31cpu: irq 32 s31radio              cpu0 0/s cpu1 6/s
+s31cpu: irq 34 s31radio              cpu0 0/s cpu1 340/s
+s31cpu: irq IPI0 interrupts          cpu0 1/s cpu1 9/s
+s31cpu: irq IPI1 interrupts          cpu0 75/s cpu1 22/s
+s31cpu: softirq TIMER                cpu0 85/s cpu1 72/s
+s31cpu: softirq TASKLET              cpu0 17/s cpu1 0/s
+s31cpu: softirq SCHED                cpu0 68/s cpu1 122/s
+s31cpu: softirq RCU                  cpu0 15/s cpu1 10/s
+[  148.238949] s31radio: stat: sram pool 131072 bytes, used 70352, peak 130784, allocs 32047, misses 1738; kmalloc overflow 1693 allocs, 0 bytes live
+[  148.239527] s31radio: stat: handlers: longest 533 us, interrupted user mode 4 times (0 with FS on), left FS dirty 0 times
+[  148.239581] s31radio: stat: handlers: 3631 calls, 597690 us in all
+[  148.239707] s31radio: stat: os calls since the profile started: malloc 2503 free 2499 sem_take 0 sem_take_wait 0 sem_give 0 mutex_lock 10437 queue_send 4581 queue_recv 4581 queue_recv_wait 1588 evg 0 task_delay 0 task_delay_atomic 0 timer_arm 897 timer_disarm 2200 time_us 3020 crit 14267 in_isr 0 ints_onoff 0 log 0
+[  148.240404] s31radio: cfg80211: stat: tx queued 14332, sent 14332 (8971 in batches), errors 0 (last 0x0), waits for a buffer 5735, queue stops 20, purged 0, in queue 0, txforce 0, batch 8, tsq shift 5
+[  148.240628] s31radio: cfg80211: stat: rx frames 14076 (polls 7839, injected 0), not connected 0, bad length 0, no memory 0, queue full 0, in queue 0
+
+==================== kernel #47 (final, 0da6e0239): measurement set ====================
+#47 SMP Sat Dec 12 20:12:35 MST 2026
+== transmit power limit: txpower 20.00 dBm, signal signal: -15 dBm
+round-trip min/avg/max = 12.645/23.694/45.454 ms
+down kbit/s: 8602 7111 8648 9696 9937 | up kbit/s: 4884 5311 3971 4828 4249
+-- CPU during a 4 MB download
+s31cpu: 3.47 s
+s31cpu: cpu0 user 4.0% sys 79.9% idle 9.5% irq 0.0% softirq 0.3%
+s31cpu: cpu1 user 0.6% sys 78.4% idle 10.7% irq 0.0% softirq 0.0%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.3%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 12.4%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 32.9%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 66.0%
+-- CPU during a 2.1 MB upload
+s31cpu: 3.05 s
+s31cpu: cpu0 user 4.9% sys 63.0% idle 8.2% irq 0.0% softirq 12.8%
+s31cpu: cpu1 user 0.3% sys 48.9% idle 20.7% irq 0.0% softirq 0.0%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 4.3%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.3%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 30.9%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 22.0%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 39.4%
+-- UDP upload, 1400 byte datagrams, 8 s
+tx: 2368 datagrams of 1400 bytes in 8.04 s, 3297 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+s31cpu: cpu0 user 2.6% sys 96.1% idle 1.0% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.0% sys 40.1% idle 13.4% irq 0.0% softirq 0.0%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 31.5%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.2%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 50.6%
+txstat (0): enable 2049 complete 2049 success 2781, edca retries 1619, collisions 0, timeouts 0, failures 2049, no memory 0, error a0 0
+txstat: acks 406, block acks 1201 (frames acknowledged in them 2375, widest 6), round trip us min 50 max 9914 total 5737861 (mean 2800)
+== transmit power limit: txpower 5.00 dBm, signal signal: -16 dBm
+round-trip min/avg/max = 10.774/13.514/22.881 ms
+down kbit/s: 12307 11428 10191 11267 9876 | up kbit/s: 6342 6745 6854 6966 6854
+-- CPU during a 4 MB download
+s31cpu: 2.85 s
+s31cpu: cpu0 user 5.3% sys 88.1% idle 3.5% irq 0.0% softirq 0.4%
+s31cpu: cpu1 user 0.0% sys 46.7% idle 24.9% irq 0.0% softirq 0.0%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.4%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 11.2%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 31.9%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 55.5%
+-- CPU during a 2.1 MB upload
+s31cpu: 2.27 s
+s31cpu: cpu0 user 5.7% sys 75.2% idle 1.3% irq 0.0% softirq 15.8%
+s31cpu: cpu1 user 0.0% sys 29.9% idle 42.2% irq 0.0% softirq 0.0%
+s31cpu: thread ksoftirqd/0      pid 11    user 0.0% sys 4.8%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 32.1%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 18.0%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 33.4%
+-- UDP upload, 1400 byte datagrams, 8 s
+tx: 2416 datagrams of 1400 bytes in 8.05 s, 3362 kbit/s offered to the stack, ENOBUFS 0, other errors 0
+s31cpu: cpu0 user 2.4% sys 96.4% idle 1.2% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.0% sys 37.6% idle 13.9% irq 0.0% softirq 0.0%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.1%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 31.5%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 0.3%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 50.9%
+txstat (0): enable 1713 complete 1713 success 2516, edca retries 261, collisions 0, timeouts 0, failures 1713, no memory 0, error a0 0
+txstat: acks 93, block acks 1526 (frames acknowledged in them 2423, widest 10), round trip us min 46 max 9183 total 3598250 (mean 2100)
+stat: sram pool 131072 bytes, used 70240, peak 130960, allocs 44918, misses 190; kmalloc overflow 174 allocs, 0 bytes live
+stat: handlers: 34811 calls, 3854330 us in all
+cfg80211: stat: tx queued 14078, sent 14078 (10143 in batches), errors 0 (last 0x0), waits for a buffer 400, queue stops 232, purged 0, in queue 0, txforce 0, batch 8, tsq shift 5
+cfg80211: stat: rx frames 21739 (polls 3924, injected 0), not connected 0, bad length 0, no memory 0, queue full 0, in queue 0
+
+==================== kernel #47: UDP download, 30 and 12 Mbit/s offered ====================
+tx 21102 datagrams of 1400 bytes in 8.00 s, 29542 kbit/s sent
+rx: 9648 datagrams, 13507200 bytes in 8.01 s, 13486 kbit/s, sequence span 9649 (lost 1, 0.0 %), out of order 0
+s31cpu: cpu0 user 3.0% sys 80.9% idle 11.1% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.4% sys 81.4% idle 11.6% irq 0.0% softirq 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.5%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 0.4%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 40.0%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 87.5%
+rx: 8439 datagrams, 11814600 bytes in 8.00 s, 11820 kbit/s, sequence span 8439 (lost 0, 0.0 %), out of order 0
+s31cpu: cpu0 user 2.5% sys 74.4% idle 14.7% irq 0.0% softirq 0.0%
+s31cpu: cpu1 user 0.2% sys 71.2% idle 17.3% irq 0.0% softirq 0.1%
+s31cpu: thread s31r/timer       pid 34    user 0.0% sys 0.2%
+s31cpu: thread s31r/data        pid 36    user 0.0% sys 0.1%
+s31cpu: thread napi/wlan0-0     pid 37    user 0.0% sys 32.1%
+s31cpu: thread s31r/wifi        pid 53    user 0.0% sys 63.5%
+
+==================== kernel #47: regression ====================
+(see the record)
+
+==================== kernel #47: soak, 4 cycles with BLE scans: stopped in cycle 2 (Bluetooth controller stall, see the record) ====================
+(no cycle line was printed after cycle 1; console after the stall:)
+[  351.264823] s31radio: internal SRAM exhausted (1702 bytes asked)
+[  351.377797] s31radio: internal SRAM exhausted (1702 bytes asked)
+[  353.926855] Bluetooth: hci0: command tx timeout
+[  372.946090] rcu: INFO: rcu_sched self-detected stall on CPU
+[  372.946668] rcu: 	1-....: (5250 ticks this GP) idle=3924/1/0x40000000 softirq=6047/6047 fqs=2619
+[  372.946866] rcu: 	(t=5251 jiffies g=18009 q=306 ncpus=2)
+[  372.947044] CPU: 1 UID: 0 PID: 46 Comm: s31r/btdm Not tainted 6.18.0 #47 NONE 
+[  372.947140] epc : 0xc02e6fdc
+[  372.947210] epc : c02e6fdc ra : c02e6fd2 sp : c0e67ef0
+[  435.962066] rcu: INFO: rcu_sched self-detected stall on CPU
+[  435.962601] rcu: 	1-....: (21004 ticks this GP) idle=3924/1/0x40000000 softirq=6047/6047 fqs=10476
+[  435.962795] rcu: 	(t=21005 jiffies g=18009 q=1263 ncpus=2)
+
+==================== kernel #47 after a reset: soak, 8 cycles with BLE scans ====================
+cycle 1 ping 10/10 avg/max 20.079/30.731 down rc=0 8743kbit/s up rc=0 3243kbit/s carrier 1 free 21780kB
+cycle 2 ping 10/10 avg/max 31.868/59.547 down rc=0 6130kbit/s up rc=0 1914kbit/s carrier 1 free 23016kB ble 1145 reports 71 advertisers
+cycle 3 ping 10/10 avg/max 17.705/26.277 down rc=0 7843kbit/s up rc=0 3195kbit/s carrier 1 free 21940kB
+cycle 4 ping 10/10 avg/max 36.649/71.907 down rc=0 6504kbit/s up rc=0 1847kbit/s carrier 1 free 22760kB ble 1152 reports 69 advertisers
+cycle 5 ping 10/10 avg/max 17.946/31.338 down rc=0 8602kbit/s up rc=0 3346kbit/s carrier 1 free 23236kB
+cycle 6 ping 10/10 avg/max 23.979/53.639 down rc=0 6037kbit/s up rc=0 1673kbit/s carrier 1 free 22148kB ble 1160 reports 72 advertisers
+cycle 7 ping 10/10 avg/max 16.042/24.008 down rc=0 7843kbit/s up rc=0 3219kbit/s carrier 1 free 22668kB
+cycle 8 ping 10/10 avg/max 31.704/67.917 down rc=0 5653kbit/s up rc=0 1653kbit/s carrier 1 free 22508kB ble 1158 reports 75 advertisers
+soak done
+[  193.632159] s31radio: internal SRAM exhausted (184 bytes asked)
+[  225.366050] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key fra
+exit 0
+
+==================== kernel #47: soak, 16 cycles with BLE scans ====================
+cycle 1 ping 10/10 avg/max 18.115/33.614 down rc=0 7920kbit/s up rc=0 3454kbit/s carrier 1 free 22412kB
+cycle 2 ping 10/10 avg/max 31.960/65.711 down rc=0 6130kbit/s up rc=0 1755kbit/s carrier 1 free 22052kB ble 1180 reports 69 advertisers
+cycle 3 ping 10/10 avg/max 16.720/24.678 down rc=0 8839kbit/s up rc=0 3663kbit/s carrier 1 free 22588kB
+cycle 4 ping 10/10 avg/max 31.283/72.293 down rc=0 5460kbit/s up rc=0 1800kbit/s carrier 1 free 22272kB ble 1171 reports 67 advertisers
+cycle 5 ping 10/10 avg/max 14.880/25.316 down rc=0 7766kbit/s up rc=0 3243kbit/s carrier 1 free 22480kB
+cycle 6 ping 10/10 avg/max 26.443/53.510 down rc=0 6504kbit/s up rc=0 1816kbit/s carrier 1 free 22376kB ble 1187 reports 67 advertisers
+cycle 7 ping 10/10 avg/max 16.991/26.928 down rc=0 8839kbit/s up rc=0 2910kbit/s carrier 1 free 22892kB
+cycle 8 ping 10/10 avg/max 27.620/68.452 down rc=0 6015kbit/s up rc=0 1831kbit/s carrier 1 free 22584kB ble 1101 reports 64 advertisers
+cycle 9 ping 10/10 avg/max 15.685/27.967 down rc=0 8121kbit/s up rc=0 3195kbit/s carrier 1 free 22740kB
+cycle 10 ping 10/10 avg/max 30.959/65.093 down rc=0 6477kbit/s up rc=0 1855kbit/s carrier 1 free 22496kB ble 1119 reports 64 advertisers
+cycle 11 ping 10/10 avg/max 17.618/28.838 down rc=0 8333kbit/s up rc=0 2832kbit/s carrier 1 free 22492kB
+cycle 12 ping 10/10 avg/max 25.821/52.753 down rc=0 5947kbit/s up rc=0 1967kbit/s carrier 1 free 22676kB ble 1204 reports 69 advertisers
+cycle 13 ping 10/10 avg/max 16.067/21.814 down rc=0 7960kbit/s up rc=0 2971kbit/s carrier 1 free 23032kB
+cycle 14 ping 10/10 avg/max 37.223/60.467 down rc=0 5714kbit/s up rc=0 1615kbit/s carrier 1 free 22608kB ble 1150 reports 67 advertisers
+cycle 15 ping 10/10 avg/max 14.367/24.828 down rc=0 8556kbit/s up rc=0 2951kbit/s carrier 1 free 22432kB
+cycle 16 ping 10/10 avg/max 24.081/60.256 down rc=0 5818kbit/s up rc=0 1872kbit/s carrier 1 free 22832kB ble 1118 reports 63 advertisers
+soak done
+[  737.275774] s31radio: internal SRAM exhausted (1702 bytes asked)
+[  737.279791] s31radio: internal SRAM exhausted (1702 bytes asked)
+[  737.288224] s31radio: internal SRAM exhausted (1702 bytes asked)
+[  737.291931] s31radio: internal SRAM exhausted (1702 bytes asked)
+[  737.299930] s31radio: internal SRAM exhausted (1702 bytes asked)
+stat: sram pool 131072 bytes, used 70464, peak 131024, allocs 160456, misses 5882; kmalloc overflow 3184 allocs, 0 bytes live
+cfg80211: stat: tx queued 33371, sent 33371 (27186 in batches), errors 0 (last 0x0), waits for a buffer 19106, queue stops 336, purged 0, in queue 0, txforce 0, batch 8, tsq shift 5
+exit 0

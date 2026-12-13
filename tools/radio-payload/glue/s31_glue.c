@@ -43,6 +43,8 @@
 #include "esp_err.h"
 #include "esp_wifi.h"
 #include "esp_private/wifi.h"
+#include "esp_wifi_he.h"
+#include "esp_private/esp_wifi_he_private.h"
 #include "esp_private/wifi_os_adapter.h"
 #include "esp_private/esp_modem_clock.h"
 #include "esp_private/periph_ctrl.h"
@@ -1225,6 +1227,84 @@ int s31w_ap_info(struct s31w_rec *out)
 	out->phy = rec.phy_11b | rec.phy_11g << 1 | rec.phy_11n << 2 |
 		   rec.phy_11ax << 3 | rec.wps << 4;
 	return ESP_OK;
+}
+
+/* Signal strength of the access point's frames as the library averages it, dBm. */
+int s31w_rssi(int *rssi)
+{
+	return esp_wifi_sta_get_rssi(rssi);
+}
+
+/*
+ * Probes for throughput work (docs/debugging/2026-12-12_wifi-throughput.md).
+ * s31w_statis_dump: the library prints its own counters through the log
+ * (modules: WIFI_STATIS_BUFFER 1, RXTX 2, HW 4, DIAG 8, PS 16).
+ * s31w_txstat: the library's transmit statistics for best effort traffic.
+ * op 1 starts them (and clears), op 0 stops, op 2 reads into out[0..15]:
+ * enable, complete, success, EDCA retries, collisions, timeouts, ACKs, block
+ * ACKs, sum of the bits set in the block ACK bitmaps, round trip min, max and
+ * total (microseconds from handing a frame to the hardware to its completion),
+ * no memory, failures counted, error a0, widest block ACK bitmap.
+ */
+/*
+ * Transmit power limit in units of 0.25 dBm (8 to 84), as
+ * esp_wifi_set_max_tx_power takes it; 0 only reads. *now gets the limit in
+ * force afterwards. Only ever used to lower the power for a measurement.
+ */
+int s31w_txpower(int quarter_dbm, int *now)
+{
+	int8_t p = 0;
+	int r = ESP_OK;
+
+	if (quarter_dbm)
+		r = esp_wifi_set_max_tx_power((int8_t)quarter_dbm);
+	esp_wifi_get_max_tx_power(&p);
+	*now = p;
+	return r;
+}
+
+int s31w_statis_dump(uint32_t modules)
+{
+	return esp_wifi_statis_dump(modules);
+}
+
+int s31w_txstat(int op, uint32_t *out)
+{
+	static esp_test_tx_statistics_t st;
+	/* One entry per failure state: the library fills TEST_TX_FAIL_MAX of them. */
+	static esp_test_tx_fail_statistics_t fail[TEST_TX_FAIL_MAX];
+	int r;
+
+	if (op == 1) {
+		r = esp_wifi_enable_tx_statistics(ESP_WIFI_ACI_BE, true);
+		if (r == ESP_OK)
+			r = esp_wifi_clr_tx_statistics(ESP_WIFI_ACI_BE);
+		return r;
+	}
+	if (op == 0)
+		return esp_wifi_enable_tx_statistics(ESP_WIFI_ACI_BE, false);
+	memset(&st, 0, sizeof(st));
+	memset(fail, 0, sizeof(fail));
+	r = esp_wifi_get_tx_statistics(ESP_WIFI_ACI_BE, &st, fail);
+	out[0] = st.tx_enable;
+	out[1] = st.tx_complete;
+	out[2] = st.tx_succ;
+	out[3] = st.retry_edca;
+	out[4] = st.collision;
+	out[5] = st.timeout;
+	out[6] = st.rx_ack;
+	out[7] = st.rx_ba;
+	out[8] = st.rx_tot_bitmap;
+	out[9] = st.tx_min_rtt;
+	out[10] = st.tx_max_rtt;
+	out[11] = st.tx_tot_rtt;
+	out[12] = st.tx_no_mem;
+	out[13] = 0;
+	for (int i = 0; i < TEST_TX_FAIL_MAX; i++)
+		out[13] += fail[i].count;
+	out[14] = st.tx_error_a0;
+	out[15] = st.rx_max_bitmap;
+	return r;
 }
 
 /*

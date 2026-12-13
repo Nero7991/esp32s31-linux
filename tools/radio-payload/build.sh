@@ -216,10 +216,10 @@ if [ -s "$WORK/unresolved.txt" ]; then
 	exit 1
 fi
 
-# 4. Nothing may be left outside the four sections the kernel link expects.
+# 4. Nothing may be left outside the five sections the kernel link expects.
 bad="$("${CROSS}readelf" -SW "$WORK/linked.o" |
 	awk '$2 ~ /^\./ || $3 ~ /^\./ {n = ($2 ~ /^\./) ? $2 : $3; print n}' |
-	grep -v -E '^\.(text|rodata|data|bss|rela\.(text|rodata|data)|symtab|strtab|shstrtab|riscv\.attributes)$' || true)"
+	grep -v -E '^\.(text|s31iram|rodata|data|bss|rela\.(text|s31iram|rodata|data)|symtab|strtab|shstrtab|riscv\.attributes)$' || true)"
 if [ -n "$bad" ]; then
 	echo "unexpected sections in the payload:" >&2
 	echo "$bad" >&2

@@ -1,6 +1,6 @@
 /*
  * Coalesce the input sections of the Espressif archives so the kernel's
- * vmlinux.lds only sees .text, .rodata, .data and .bss. With an XIP kernel
+ * vmlinux.lds only sees .text, .s31iram, .rodata, .data and .bss. With an XIP kernel
  * anything left as an orphan section could end up with the wrong load address.
  * The start/end symbols let the driver snapshot and restore the payload's
  * writable state to run the PHY init again from scratch.
@@ -9,14 +9,21 @@ SECTIONS
 {
 	/*
 	 * .wifi*iram and .coexiram are the functions ESP-IDF keeps in internal
-	 * RAM (hot paths, and code that must run with the flash cache off). Here
-	 * they execute in place from flash like the rest of the kernel text.
+	 * RAM: the transmit and receive paths and the interrupt handlers. The
+	 * kernel's linker script gives .s31iram an address in internal SRAM and
+	 * the driver copies it there at boot. Executed in place they miss the
+	 * 32 KB instruction cache on nearly every packet and refill it from
+	 * flash (docs/debugging/2026-12-12_wifi-throughput.md). The section must
+	 * fit the SRAM window (S31_IRAM_SIZE in asm/esp32s31_radio_map.h).
 	 */
-	.text : {
-		*(.text .text.* .iram1 .iram1.*)
+	.s31iram : {
 		*(.wifi0iram .wifi0iram.* .wifirxiram .wifirxiram.*)
 		*(.wifiextrairam .wifiextrairam.* .wifislpiram .wifislpiram.*)
-		*(.wifislprxiram .wifislprxiram.* .coexiram .coexiram.*)
+		*(.wifislprxiram .wifislprxiram.* .wifiorslpiram .wifiorslpiram.*)
+		*(.coexiram .coexiram.*)
+	}
+	.text : {
+		*(.text .text.* .iram1 .iram1.*)
 		/* The Bluetooth controller's RAM-resident code, same treatment. */
 		*(.iram_adv_fast_tx .iram_adv_fast_tx.* .iram_adv_fast_tx_sleep_adv .iram_adv_fast_tx_sleep_adv.*)
 		*(.iram_btslp .iram_btslp.* .iram_high_perf .iram_high_perf.*)

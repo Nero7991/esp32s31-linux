@@ -17,8 +17,15 @@ filesystem (pushing files over the USB console is unreliable, see `scripts/push-
   `read <phys> <size> [reps]` times a sequential read, `sum <phys> <size>` prints one hash per
   page (to compare a non-XIP kernel's text in memory with the Image file).
 
-The radio image builds all of them into `/usr/bin` (`board/radio/post-build.sh`).
+- `s31cpu.c`: `s31cpu <command>` runs a command and prints the CPU share per CPU and per
+  thread and the interrupt rates meanwhile (tick samples; `s31cpu -s <seconds>` just
+  watches). Not in the root filesystem; copy it to `/tmp`.
+- `s31prof-report.py`: turns a `/proc/s31prof` dump (kernel branch
+  `esp32s31-zero/debug-radio-prof`) into a per-function table with `System.map`.
+
+The radio image builds the first five into `/usr/bin` (`board/radio/post-build.sh`).
 `scripts/boot-time.py <port> [runs]` measures reset to shell prompt.
 
 Results: `docs/debugging/2026-12-11_userspace-slow-xip-icache.md`,
-`docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md`.
+`docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md`,
+`docs/debugging/2026-12-12_wifi-throughput.md`.

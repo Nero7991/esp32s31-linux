@@ -66,6 +66,11 @@ question. Until it is settled, publish source and fetch scripts only.
    result section at the end of `stage5-prep-wpa2.md`.
    First soak (16 minutes of traffic with BLE scans, no drop, no leak, but about 2 Mbit/s
    and the radio heap running out): `soak-wifi-2026-12-12.md`.
+   **Throughput (2026-12-12, kernel `#47`): TCP 8.8 Mbit/s down and 4.7 up, 11.0 and 6.8
+   with the transmit power limited to 5 dBm, from 1.7 and 1.3.** The board was CPU-bound;
+   see "Working with the data path" below and
+   `docs/debugging/2026-12-12_wifi-throughput.md`. Not explained: one Bluetooth controller
+   stall during a BLE scan under traffic.
 6. Bluetooth controller with HCI. Study: `bt-port-study.md` (libraries, what they need,
    HCI interface and its mapping to `hci_dev`, coexistence with Wi-Fi, plan 6a to 6f).
    **6a done 2026-12-12: ESP-IDF's BLE controller is linked into the payload next to Wi-Fi,
@@ -125,6 +130,42 @@ reproduce ESP-IDF's PMU and modem clock setup before the PHY can be expected to 
 of the differences matter is not determined.
 
 Still to record for stage 0: PHY/analog (regi2c) state if a later stage needs it.
+
+## Working with the data path (throughput work, 2026-12-12)
+
+Record: `docs/debugging/2026-12-12_wifi-throughput.md`.
+
+- Receive: the library's callback copies a frame into an skb and queues it; a threaded
+  NAPI instance (`napi/wlan0-0`) passes the frames to the stack with GRO. Transmit:
+  `s31r/data` hands up to eight queued frames to the library and frees them together.
+  Both threads run on the CPU that is not the radio CPU.
+- The sections the Wi-Fi libraries mark for RAM (`.wifi0iram`, `.wifirxiram`,
+  `.wifiextrairam`, `.wifislpiram`, `.wifislprxiram`, `.wifiorslpiram`, `.coexiram`) are
+  one section of the payload, `.s31iram`, linked at `0x2f040000` in internal SRAM
+  (`S31_IRAM_BASE`, 64 KiB, 62008 bytes used) and copied there by the driver at boot
+  (`iram: ... bytes of radio code in internal SRAM` in `dmesg`). The DMA pool in
+  `esp32s31.dtsi` shrank to 64 KiB for it: **kernel and device tree must be flashed
+  together**, the radio refuses to start on a device tree that still hands the range out.
+  If a library update makes the section larger than the window the kernel link fails with
+  a message.
+- `iw dev wlan0 link` and `station dump`: signal and counts. No bitrate.
+- `iw dev wlan0 set txpower limit <mBm>` (200 to 2000), `set txpower auto` (20 dBm). Close
+  to the access point 500 gave 40 to 45 % more upload than the default.
+- `/proc/s31radio`: `wifi txstat on`, `wifi txstat get`, `wifi txstat off` (the library's
+  transmit statistics for best effort traffic: retries, block ACKs, time in the hardware;
+  `get` needs `on` first), `wifi dump N` (the library prints its own counters: 1 buffers, 2
+  rx/tx, 4 hardware, 8 diagnostics, 16 power save), `cfg rxcpu N`, `cfg datacpu N`,
+  `cfg txbatch N` (1 to 32), `cfg tsqshift N` (0 leaves TCP's default). `wifi stat` prints
+  the waits for a transmit buffer, the frames sent in batches and the time spent in the
+  radio interrupt handlers.
+- Measuring: `scripts/soak-server.py <addr> <port>` and `scripts/udp-peer.py rx <addr>
+  <port>` on the host; on the board `s31udp tx <addr> <port> <seconds> [size]`, `s31udp rx
+  <port> <seconds>` with `udp-peer.py tx <board> <port> <seconds> [size] [Mbit/s]`, and
+  `s31cpu <command>` for the CPU share of every thread. They are not in the root
+  filesystem; build them static and copy them to `/tmp` (build lines in the sources).
+- Profiling: kernel branch `esp32s31-zero/debug-radio-prof` adds `/proc/s31prof` (`echo
+  700 > /proc/s31prof`, run the load, `echo 0`, `cat /proc/s31prof`), and
+  `tools/bench/s31prof-report.py <samples> <System.map>` makes the table.
 
 ## Working with power save (power stage 2, 2026-12-12)
 
