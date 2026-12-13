@@ -32,6 +32,8 @@ s31b_enable
 s31b_disable
 s31b_status
 s31b_hci_send
+s31b_lp_stat
+s31b_lp_ctl
 s31r_payload_data_start
 s31r_payload_data_end
 s31r_payload_bss_start

@@ -1,0 +1,273 @@
+Captures for docs/debugging/2026-12-13_bt-controller-stall.md and
+docs/debugging/2026-12-13_wifi-group-rekey-disconnect.md. Waveshare ESP32-S31-Zero, 2026-12-13.
+Host times are the workstation's (UTC-7); bracketed times are the board's uptime.
+Addresses, the network name and the host name are replaced; Bluetooth scans print no addresses.
+The Bluetooth MAC register blocks of the JTAG capture are left out (they may hold device addresses).
+
+==== 1. The stall on kernel #47, soak cycle 16: console (host time, text) ====
+06:18:27.024 cycle 14 t 35694 ping 10/10 avg/max 37.768/68.772 down rc=0 4776kbit/s up rc=0 1931kbit/s carrier 1 free 22680 slab 1852 temp 59426 ble 955 reports 60 advertisers sram 70672/131024 miss 8857 kmo 4643 tx 45916 err 0 wait 23436 stop 390 rx 362098 i124 36362 i127 212 disc 0
+06:18:41.217 cycle 15 t 35718 ping 10/10 avg/max 16.539/25.111 down rc=0 8648kbit/s up rc=0 2871kbit/s carrier 1 free 22908 slab 1844 temp 58987 sram 70672/131024 miss 8905 kmo 4688 tx 46535 err 0 wait 23617 stop 399 rx 363692 i124 36362 i127 212 disc 0
+06:18:54.806 [host] send b'\n'
+06:18:54.806 [host] send b'dmesg | tail -n 60\n'
+06:18:54.807 [host] send b'(echo "r 2010d000 40" > /proc/s31radio; echo "bt stat" > /proc/s31radio) & sleep 3; dmesg | tail -n 110\n'
+06:18:55.006 [35692.824484] s31radio: internal SRAM exhausted (1702 bytes asked)
+06:18:55.006 [35705.689051] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 12, sent 12, keys installed 12, handshakes completed 11
+06:18:55.006 [35717.822509] s31radio: internal SRAM exhausted (1702 bytes asked)
+06:18:55.006 [35717.939787] s31radio: internal SRAM exhausted (1702 bytes asked)
+06:18:55.056 [35719.873965] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 12, sent 12, keys installed 12, handshakes completed 11
+06:18:55.056 [35722.599772] Bluetooth: hci0: command tx timeout
+06:18:58.341 [35664.728905] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 12, sent 12, keys installed 12, handshakes completed 11
+06:18:58.351 [35678.001927] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 12, sent 12, keys installed 12, handshakes completed 11
+06:19:00.809 [host] send b'cat /proc/interrupts; head -5 /proc/meminfo; grep Slab /proc/meminfo; cat /sys/class/hwmon/hwmon0/temp1_input /proc/loadavg /proc/uptime; tail -n 3 /tmp/sk.log; ps | grep -v "\\]$" | tail -n 15\n'
+06:19:01.211 cycle 13 t 35677 ping 10/10 avg/max 17.491/25.939 down rc=0 9142kbit/s up rc=0 3147kbit/s carrier 1 free 22456 slab 1832 temp 58987 sram 70672/131024 miss 8621 kmo 4564 tx 45225 err 0 wait 23160 stop 390 rx 360388 i124 35132 i127 212 disc 0
+06:21:10.952 cycle 16 t 35779 ping 10/0 avg/max  down rc=1 794kbit/s up rc=1 210kbit/s carrier 1 free 20812 slab 2248 temp 56356 ble  ble-failed sram 92400/131024 miss 8905 kmo 4688 tx  err  wait  stop  rx  i124 36362 i127 213 disc 
+06:21:54.228 [host] send b'(echo "r 2010d000 40" > /proc/s31radio; echo "wifi stat" > /proc/s31radio; dmesg | tail -n 150) &\n'
+06:21:55.310 [35888.422220] s31radio: wifi: state: run -> init (0x7c0)
+06:21:55.310 [35888.450177] s31radio: cfg80211: disconnected: reason 7 (802.11 reason code), signal -15 dBm, reported to cfg80211 as reason 7, from the access point
+06:21:55.334 [35900.067742] s31radio: cfg80211: connected after 4965 ms: channel 6, association id 26, 1 frames heard, bss from the search, security WPA, port authorized
+06:21:55.334 [35900.068380] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 14, sent 14, keys installed 14, handshakes completed 12
+06:21:55.384 [35913.830452] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 2 (refused by the join lock 0), EAPOL-Key frames received 14, sent 14, keys installed 14, handshakes completed 12
+06:21:56.438 cycle 17 t 35913 ping 10/0 avg/max  down rc=0 708kbit/s up rc=0 2322kbit/s carrier 1 free 22196 slab 1924 temp 57233 sram 73392/131024 miss 9092 kmo 4765 tx 47160 err 38 wait 35205 stop 401 rx 365219 i124 38314 i127 214 disc 0
+06:22:11.529 cycle 18 t 35929 ping 10/10 avg/max 38.285/67.161 down rc=0 6808kbit/s up rc=0 2284kbit/s carrier 1 free 22964 slab 1912 temp 57671 ble  ble-failed sram 73392/131024 miss 9165 kmo 4812 tx 47697 err 38 wait 35437 stop 404 rx 366792 i124 39003 i127 214 disc 0
+
+==== 2. The same stall: JTAG, first halt at 06:18:54 (scripts/jtag-capture.sh, named by scripts/symstack.py) ====
+#### halt 1
+== esp32s31.hp.cpu0
+pc 0xc0410524 arch_cpu_idle+0x8
+mepc 0xc002e4b4 __sbi_ecall+0x6
+sepc 0xc0411310 default_idle_call+0x1e
+ra 0xc0411308 default_idle_call+0x16
+-- stack at 0xc0801ed0 (physical 0x50001ed0)
+   [c0801edc] c0412c60 schedule_idle+0xe
+   [c0801eec] c00562a6 cpu_startup_entry+0x20
+   [c0801f0c] c04113ce kernel_init+0x0
+   [c0801f1c] c0001918 start_kernel+0x4d2
+   [c0801f5c] c0000220 _start_kernel+0xc8
+== esp32s31.hp.cpu1
+pc 0xc02e6fdc r_sym_bt_aOsjkDNQyOII2OseK6av+0x254
+mepc 0xc002e4b4 __sbi_ecall+0x6
+sepc 0xc02e6fd6 r_sym_bt_aOsjkDNQyOII2OseK6av+0x24e
+ra 0xc02e6fd2 r_sym_bt_aOsjkDNQyOII2OseK6av+0x24a
+-- stack at 0xc0d2bef0 (physical 0x5052bef0)
+   [c0d2bef8] c02e6d0e r_sym_bt_NWi3dF5sWH7BJHkO8AlH+0xe8
+   [c0d2bf1c] c02e713a r_sym_bt_Ceh2khbCcopEBybBO6Z5+0x40
+   [c0d2bf2c] c02d3922 r_sym_ble_aQLjUHo25zeoHGKf9dby+0xfe
+   [c0d2bf4c] c02cc5da r_sym_ble_aAg5PASU4pZoEWJE6dZF+0x1be
+   [c0d2bf60] c024874a modem_clock_ble_i154_bb_configure+0x0
+   [c0d2bf8c] c02e3cec r_sym_bt_ipys3y0FAhOnDKgZpLzq+0x78
+   [c0d2bfac] c02458ca s31k_task_main+0x0
+   [c0d2bfbc] c02e3e04 r_sym_bt_WRgdkTd76ePzQmEbtO7i+0x5c
+   [c0d2bfcc] c02f01d0 r_sym_bt_UcYENg1R6iLtJMFYwNLq+0x7a
+   [c0d2bfdc] c024608e s31k_task_body+0xe
+   [c0d2bfec] c0247cf2 s31r_call_on_stack+0x16
+   [c0d2bffc] c02458ec s31k_task_main+0x22
+   [c0d2c060] c041adc0 _etext+0x4afe
+   [c0d2c130] c041c178 _etext+0x5eb6
+   [c0d2c178] c041c8c8 _etext+0x6606
+   [c0d2c230] c041adc0 _etext+0x4afe
+   [c0858a64] c02f42ae s31c_sta_rx+0x0
+   [c0858a68] c02f32d6 s31c_sta_event+0x0
+   [c0858a6c] c02f3464 s31c_scan_frame+0x0
+
+---- registers of both harts and the modem register blocks, first halt ----
+#### halt 1
+== esp32s31.hp.cpu0
+pc (/32): 0xc0410524
+priv (/8): 0x01
+mstatus (/32): 0x000000a0
+mepc (/32): 0xc002e4b4
+mcause (/32): 0x08000009
+mtval (/32): 0x00000000
+mie (/32): 0x00000000
+mip (/32): 0x00000000
+sstatus (/32): 0x00000020
+sepc (/32): 0xc0411310
+scause (/32): 0x88000011
+stval (/32): 0x00000000
+satp (/32): 0xb94507de
+ra (/32): 0xc0411308
+sp (/32): 0xc0801ed0
+gp (/32): 0xc0857800
+tp (/32): 0xc0806740
+t0 (/32): 0x90000000
+t1 (/32): 0xc005faa4
+t2 (/32): 0x942b5d7c
+fp (/32): 0xc0858034
+s1 (/32): 0x00000000
+a0 (/32): 0x004aa68c
+a1 (/32): 0x00000000
+a2 (/32): 0xc088c4f0
+a3 (/32): 0x00000000
+a4 (/32): 0x01f4d000
+a5 (/32): 0xc27d94f0
+a6 (/32): 0x00000000
+a7 (/32): 0xffffffff
+s2 (/32): 0xc0858000
+s3 (/32): 0x00001710
+s4 (/32): 0xc27f1a80
+s5 (/32): 0x2f05743c
+s6 (/32): 0xc0416300
+s7 (/32): 0x00000000
+s8 (/32): 0xc0850014
+s9 (/32): 0x00000000
+s10 (/32): 0x00000000
+s11 (/32): 0x2f03ef70
+t3 (/32): 0x00000000
+t4 (/32): 0x00000000
+t5 (/32): 0x00000001
+t6 (/32): 0xc0c45c5c
+== esp32s31.hp.cpu1
+pc (/32): 0xc02e6fdc
+priv (/8): 0x01
+mstatus (/32): 0x000020a2
+mepc (/32): 0xc002e4b4
+mcause (/32): 0x08000009
+mtval (/32): 0x00000000
+mie (/32): 0x00000000
+mip (/32): 0x00000000
+sstatus (/32): 0x00002022
+sepc (/32): 0xc02e6fd6
+scause (/32): 0x88000011
+stval (/32): 0x00000000
+satp (/32): 0x83850609
+ra (/32): 0xc02e6fd2
+sp (/32): 0xc0d2bef0
+gp (/32): 0xc0857800
+tp (/32): 0xc0df6e00
+t0 (/32): 0x2f8220f6
+t1 (/32): 0xc0246b54
+t2 (/32): 0x00000004
+fp (/32): 0xd4a55a4d
+s1 (/32): 0x2f050c40
+a0 (/32): 0x200c2092
+a1 (/32): 0x00000000
+a2 (/32): 0xc02e6d0e
+a3 (/32): 0x00000004
+a4 (/32): 0x2010d000
+a5 (/32): 0x00000000
+a6 (/32): 0x00aa5a6f
+a7 (/32): 0x000011be
+s2 (/32): 0xffffffff
+s3 (/32): 0x00000000
+s4 (/32): 0x2010d000
+s5 (/32): 0x00010000
+s6 (/32): 0x00000001
+s7 (/32): 0x00000000
+s8 (/32): 0x00000000
+s9 (/32): 0x00000000
+s10 (/32): 0x00000000
+s11 (/32): 0x00000000
+t3 (/32): 0x0000fe82
+t4 (/32): 0x00155cc0
+t5 (/32): 0x0000004e
+t6 (/32): 0xc0dda2e0
+-- lp_timer_2010d000
+0x2010d000: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+0x2010d020: 00000000 00000000 00000000 00000000 00000001 00000000 00000000 00010001 
+0x2010d040: 00000000 00000000 00f7a713 00000000 00000000 00000000 00000000 00000000 
+0x2010d060: 00000000 00e458af 00ffffff 00ffffff 00ffffff 00000000 06f7a72d 02501210 
+0x2010d080: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+-- modem_syscon_20109c00
+0x20109c00: 00000100 7e601002 00000000 64646400 00000000 003fe7ff 10003802 00000000 
+0x20109c20: 00002070 00000000 00000000 00000044 02508080 00000000 00000000 00000000 
+-- modem_lpcon_2010f000
+0x2010f000: 00000000 000018f4 00000314 00000001 00000000 00000000 0000000f 00000004 
+0x2010f020: 66660000 00000000 00000027 08888888 00002070 00000000 00000000 ffffffff 
+-- modem_timer_20108800
+0x20108800: 00000011 00000000 00000000 00000008 00000014 00000000 00000000 00000000 
+0x20108820: 00000000 00000000 00000000 00000045 00000011 00000043 00000012 00000046 
+
+---- low-power timer block in the later captures of the same stall ----
+hang-1/jtag-0.txt: jtagcap start 06:18:53.996657802
+0x2010d000: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+0x2010d020: 00000000 00000000 00000000 00000000 00000001 00000000 00000000 00010001 
+0x2010d040: 00000000 00000000 00f7a713 00000000 00000000 00000000 00000000 00000000 
+0x2010d060: 00000000 00e458af 00ffffff 00ffffff 00ffffff 00000000 06f7a72d 02501210 
+0x2010d000: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+0x2010d020: 00000000 00000000 00000000 00000000 00000001 00000000 00000000 00010001 
+0x2010d040: 00000000 00000000 00f83180 00000000 00000000 00000000 00000000 00000000 
+0x2010d060: 00000000 00e458af 00ffffff 00ffffff 00ffffff 00000000 06f83199 02501210 
+0x2010d000: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+0x2010d020: 00000000 00000000 00000000 00000000 00000001 00000000 00000000 00010001 
+0x2010d040: 00000000 00000000 00f8b8a9 00000000 00000000 00000000 00000000 00000000 
+0x2010d060: 00000000 00e458af 00ffffff 00ffffff 00ffffff 00000000 06f8b8c3 02501210 
+hang-1/jtag-30.txt: jtagcap start 06:19:24.819814328
+0x2010d000: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+0x2010d020: 00000000 00000000 00000000 00000000 00000001 00000000 00000000 00010001 
+0x2010d040: 00000000 00000000 0026aeba 00000000 00000000 00000000 00000000 00000000 
+0x2010d060: 00000000 00e458af 00ffffff 00ffffff 00ffffff 00000000 0626aed3 02501210 
+hang-1/jtag-120.txt: jtagcap start 06:20:55.027150268
+0x2010d000: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+0x2010d020: 00000000 00000000 00000000 00000000 00000001 00000000 00000000 00010001 
+0x2010d040: 00000000 00000000 00b05459 00000000 00000000 00000000 00000000 00000000 
+0x2010d060: 00000000 00e458af 00ffffff 00ffffff 00ffffff 00000000 06b05473 02501210 
+
+==== 3. Kernel #49, rescue off: a detected miss and the stall that followed ====
+06:50:52.932 [   29.966921] s31radio: bt: low-power timer target missed (target, counter): 0028bc02 0028bc06
+06:50:52.932 [   31.977723] Bluetooth: hci0: command tx timeout
+06:50:52.932 [   35.017824] Bluetooth: hci0: command tx timeout
+06:50:52.932 [   38.057663] Bluetooth: hci0: command tx timeout
+06:50:52.932 [   41.065612] Bluetooth: hci0: command tx timeout
+06:50:52.932 [   51.960846] rcu: INFO: rcu_sched self-detected stall on CPU
+06:50:52.932 [  114.972836] rcu: INFO: rcu_sched self-detected stall on CPU
+
+==== 4. Group rekey under upload, kernel #52 (first time, error code not logged) ====
+429:[  109.988619] s31radio: glue: supplicant deauthenticates, reason 1
+[  109.988619] s31radio: glue: supplicant deauthenticates, reason 1
+[  385.429163] s31radio: cfg80211: stat: security: key for the next connect none; connects with a key 2 (PSK from the request 0), refused for want of a key 0, port authorized 2
+[  385.429237] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 2 (refused by the join lock 0), EAPOL-Key frames received 5, sent 5, keys installed 5, handshakes completed 2
+
+==== 5. Group rekey under upload, kernel #55 (error code logged), console at the watchdog trigger ====
+[ 6711.118483] s31radio: glue: EAPOL-Key frame of 113 bytes not sent: 257 (0x101)
+[ 6711.118812] s31radio: glue: supplicant deauthenticates, reason 1
+[ 6711.119030] s31radio: wifi: state: run -> init (0x100)
+[ 6711.134375] s31radio: cfg80211: disconnected: reason 1 (802.11 reason code), signal -15 dBm, reported to cfg80211 as reason 1, from the access point
+[ 6715.791470] s31radio: glue: esp_wifi_connect 0 (0x0), WPA2-PSK (psk), join allowed
+[ 6720.678684] s31radio: wifi: state: init -> auth (0xb0)
+[ 6720.683586] s31radio: wifi: state: auth -> assoc (0x0)
+[ 6720.693588] s31radio: wifi: state: assoc -> run (0x10)
+[ 6720.743587] s31radio: cfg80211: connected after 4976 ms: channel 6, association id 18, 1 frames heard, bss from the search, security WPA, port authorized
+[ 6720.745558] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 6, sent 6, keys installed 6, handshakes completed 3
+[ 6733.095194] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 2 (refused by the join lock 0), EAPOL-Key frames received 6, sent 6, keys installed 6, handshakes completed 3
+[ 6738.369646] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 2 (refused by the join lock 0), EAPOL-Key frames received 6, sent 6, keys installed 6, handshakes completed 3
+host ping around it:
+09:09:30  64 bytes from <addr>: icmp_seq=10688 ttl=64 time=57.7 ms
+09:09:31  64 bytes from <addr>: icmp_seq=10689 ttl=64 time=17.9 ms
+09:09:32  64 bytes from <addr>: icmp_seq=10690 ttl=64 time=24.2 ms
+09:09:33  64 bytes from <addr>: icmp_seq=10691 ttl=64 time=33.1 ms
+09:09:34  64 bytes from <addr>: icmp_seq=10692 ttl=64 time=79.7 ms
+09:09:36  64 bytes from <addr>: icmp_seq=10693 ttl=64 time=581 ms
+09:09:37  64 bytes from <addr>: icmp_seq=10694 ttl=64 time=389 ms
+09:09:38  64 bytes from <addr>: icmp_seq=10695 ttl=64 time=635 ms
+09:09:38  64 bytes from <addr>: icmp_seq=10696 ttl=64 time=56.2 ms
+09:09:57  64 bytes from <addr>: icmp_seq=10713 ttl=64 time=1178 ms
+09:09:57  64 bytes from <addr>: icmp_seq=10714 ttl=64 time=154 ms
+09:09:58  64 bytes from <addr>: icmp_seq=10715 ttl=64 time=39.1 ms
+09:09:59  64 bytes from <addr>: icmp_seq=10716 ttl=64 time=54.1 ms
+09:10:00  64 bytes from <addr>: icmp_seq=10717 ttl=64 time=238 ms
+09:10:01  64 bytes from <addr>: icmp_seq=10718 ttl=64 time=28.2 ms
+09:10:02  64 bytes from <addr>: icmp_seq=10719 ttl=64 time=72.9 ms
+09:10:03  64 bytes from <addr>: icmp_seq=10720 ttl=64 time=14.2 ms
+09:10:04  64 bytes from <addr>: icmp_seq=10721 ttl=64 time=17.5 ms
+
+==== 6. rekey-56-a-1109-kernel-56-upload-loop.txt ====
+6180.20 3839.84
+[ 6106.509452] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 3, sent 3, keys installed 3, handshakes completed 2
+[ 6131.799142] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 3, sent 3, keys installed 3, handshakes completed 2
+[ 6156.243489] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 3, sent 3, keys installed 3, handshakes completed 2
+[ 6159.347840] s31radio: glue: EAPOL-Key frame of 113 bytes found no transmit buffer, held for the data thread
+[ 6159.359741] s31radio: glue: held EAPOL-Key frame sent after 11970 us (1 held, 1 sent late, 0 dropped)
+6212.85 3847.42
+[ 6205.062282] s31radio: cfg80211: stat: events connected 1 disconnected 0 (stale 0, lost 0, pending 0), last reason 0, frames heard while connecting 1
+[ 6205.063212] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 4, sent 4, keys installed 4, handshakes completed 3
+[ 6212.673694] s31radio: cfg80211: stat: events connected 1 disconnected 0 (stale 0, lost 0, pending 0), last reason 0, frames heard while connecting 1
+[ 6212.674610] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 4, sent 4, keys installed 4, handshakes completed 3
+
+==== 6. rekey-56-b-1209-kernel-56-power-save-upload-loop.txt ====
+9785.02 7667.77
+[ 9759.416025] s31radio: glue: EAPOL-Key frame of 113 bytes found no transmit buffer, held for the data thread
+[ 9759.425409] s31radio: glue: held EAPOL-Key frame sent after 9425 us (2 held, 2 sent late, 0 dropped)
+[ 9781.635414] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 5, sent 5, keys installed 5, handshakes completed 4
+[ 9784.971963] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 5, sent 5, keys installed 5, handshakes completed 4
+[ 9784.971462] s31radio: cfg80211: stat: events connected 1 disconnected 0 (stale 0, lost 0, pending 0), last reason 0, frames heard while connecting 1
+[ 9784.971963] s31radio: cfg80211: stat: supplicant: wpa_sta_connect calls 1 (refused by the join lock 0), EAPOL-Key frames received 5, sent 5, keys installed 5, handshakes completed 4

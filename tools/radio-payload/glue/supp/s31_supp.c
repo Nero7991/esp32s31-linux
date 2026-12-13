@@ -232,8 +232,81 @@ static struct {
 	} key[T_KEYS];
 } s_t;
 
+/*
+ * An EAPOL-Key frame that found no transmit buffer.
+ *
+ * esp_wifi_internal_tx() answers ESP_ERR_NO_MEM (0x101) when all of the
+ * library's transmit buffers hold frames. The supplicant treats a frame it
+ * could not send as fatal and leaves the network (reason 1). Under ESP-IDF
+ * lwIP's frames are dropped in that state, so the buffers are rarely all in
+ * use for long; here the kernel's data thread waits and retries, an upload
+ * keeps the buffers full, and the answer to the access point's hourly group
+ * rekey then has none (seen twice on 2026-12-13, the second time with this
+ * error code logged; the station was back after 5 to 12 s each time).
+ *
+ * The supplicant runs in the Wi-Fi task, which is also what frees the
+ * buffers, so it cannot wait here. Instead the frame is kept, the supplicant
+ * is told it was sent, and s31w_tx(), which the data thread calls for every
+ * frame and again every few hundred microseconds while it waits for a
+ * buffer, sends it before any data frame. A frame nobody fetched within
+ * EAPOL_HELD_US is dropped (the access point repeats its message).
+ */
+#define EAPOL_HELD_MAX	256
+#define EAPOL_HELD_US	1000000
+static struct {
+	uint16_t len;			/* 0: nothing held */
+	uint8_t ifx;
+	int64_t since;
+	uint32_t tries;
+	uint8_t data[EAPOL_HELD_MAX];
+} s_held;
+static uint32_t s_held_n, s_held_sent, s_held_dropped;
+
+/* Called by s31w_tx() before each data frame; 0 when nothing is held any more. */
+int s31s_eapol_flush(void)
+{
+	static uint8_t copy[EAPOL_HELD_MAX];
+	uint16_t len;
+	uint8_t ifx;
+	int64_t since;
+	int r;
+
+	if (!s_held.len)
+		return ESP_OK;
+	s31k_crit_enter();
+	len = s_held.len;
+	ifx = s_held.ifx;
+	since = s_held.since;
+	memcpy(copy, s_held.data, len);
+	s31k_crit_exit();
+	if (!len)
+		return ESP_OK;
+	r = esp_wifi_internal_tx(ifx, copy, len);
+	s31k_crit_enter();
+	if (s_held.len && s_held.since == since) {	/* not replaced meanwhile */
+		s_held.tries++;
+		if (r == ESP_OK) {
+			s_held.len = 0;
+			s_held_sent++;
+		} else if (s31k_time_us() - since > EAPOL_HELD_US) {
+			s_held.len = 0;
+			s_held_dropped++;
+			len = 0;
+		}
+	}
+	s31k_crit_exit();
+	if (r == ESP_OK)
+		slog("glue", "held EAPOL-Key frame sent after %u us (%u held, %u sent late, %u dropped)",
+		     (unsigned)(s31k_time_us() - since), s_held_n, s_held_sent, s_held_dropped);
+	else if (!len)
+		slog("glue", "held EAPOL-Key frame dropped, last error 0x%x", r);
+	return r;
+}
+
 int s31s_eapol_tx(wifi_interface_t ifx, void *buffer, uint16_t len)
 {
+	int r;
+
 	if (s_t.on) {
 		if (s_t.ntx < T_FRAMES && len <= sizeof(s_t.tx[0].data)) {
 			s_t.tx[s_t.ntx].len = len;
@@ -243,7 +316,26 @@ int s31s_eapol_tx(wifi_interface_t ifx, void *buffer, uint16_t len)
 		return ESP_OK;
 	}
 	s_eapol_tx++;
-	return esp_wifi_internal_tx(ifx, buffer, len);
+	/* An older held frame is superseded by this one. */
+	s31k_crit_enter();
+	s_held.len = 0;
+	s31k_crit_exit();
+	r = esp_wifi_internal_tx(ifx, buffer, len);
+	if (r == ESP_ERR_NO_MEM && len && len <= EAPOL_HELD_MAX) {
+		s31k_crit_enter();
+		memcpy(s_held.data, buffer, len);
+		s_held.ifx = ifx;
+		s_held.since = s31k_time_us();
+		s_held.tries = 0;
+		s_held.len = len;
+		s_held_n++;
+		s31k_crit_exit();
+		slog("glue", "EAPOL-Key frame of %u bytes found no transmit buffer, held for the data thread", len);
+		return ESP_OK;
+	}
+	if (r != ESP_OK)
+		slog("glue", "EAPOL-Key frame of %u bytes not sent: %d (0x%x)", len, r, r);
+	return r;
 }
 
 int s31s_set_sta_key(int alg, u8 *addr, int key_idx, int set_tx, u8 *seq, size_t seq_len,
@@ -291,6 +383,7 @@ void s31s_deauthenticate(u8 reason)
 		return;
 	}
 	s_deauth++;
+	s_held.len = 0;
 	slog("glue", "supplicant deauthenticates, reason %u", reason);
 	esp_wifi_deauthenticate_internal(reason);
 }

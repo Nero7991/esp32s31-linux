@@ -12,7 +12,7 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   flash layout, expected boot log, limitations) and what it leaves out.
 - `CLAUDE.local.md`: which serial ports the boards are on, disk constraints, local tooling.
 
-## Current state (2026-12-12)
+## Current state (2026-12-13)
 
 - **Board: Waveshare ESP32-S31-Zero N32R32** (32 MB flash, 32 MB PSRAM), not Espressif's
   Function-CoreBoard-1. See `docs/hardware/README.md`. No Ethernet, no UART bridge; the only
@@ -24,14 +24,15 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   That tree hangs an R16 board. Flash: still only the first 16 MB are mapped.
   Record: `docs/boot/2026-12-12_psram-32mb-and-nonxip-result.md`.
 - **The radio image exists in two variants** that differ only in the kernel slot
-  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#47`) and
+  (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#56`) and
   non-XIP (`src/out-radio-nonxip`, `fit_kernel.itb`: U-Boot copies the kernel to PSRAM, no
   boot loader change). **The non-XIP radio kernel is not usable**: it boots and then hangs
   under fork/exec, tied to the radio's identity windows in the page tables, not root-caused
   (`docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`). Switch with
   `BR_OUT=out-radio tools/radio-payload/flash-radio.sh <port> kernel-only` (or
   `BR_OUT=out-radio-nonxip`). Build of the second output: see the result record.
-  `src/known-good-47/` holds the images on the board (after the throughput work),
+  `src/known-good-56/` holds the images on the board (after the soak fixes of 2026-12-13),
+  `src/known-good-47/` the ones after the throughput work (they have the Bluetooth stall),
   `src/known-good-36/` the ones before it, `src/known-good-30/` the ones before the power
   work, `src/known-good-28/` the 16 MB tree; each has a `RESTORE.txt`.
 - **Wi-Fi throughput** (2026-12-12, kernel build `#47`, `radio-wip` at `0da6e0239`): TCP
@@ -54,10 +55,10 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   - Tools: `tools/wifi/s31udp.c` with `scripts/udp-peer.py` (UDP flood both ways),
     `tools/bench/s31cpu.c` (CPU per thread around a command), and the profiler of kernel
     branch `esp32s31-zero/debug-radio-prof` with `tools/bench/s31prof-report.py`.
-  - **Not explained:** once in the final soak the Bluetooth controller task spun in the
-    library during a BLE scan over an upload (RCU stall on CPU 1, reset needed); not seen
-    again in the scans and soak cycles after it. And the first boot of an intermediate
-    kernel (`#38`) hung once. Both are in the record under "What failed".
+  - The Bluetooth controller stall seen once in the final soak is explained and fixed
+    (2026-12-13, below; "reset needed" was wrong, it recovers after 168 s). **Not
+    explained:** the first boot of an intermediate kernel (`#38`) hung once (in the record
+    under "What failed").
 - **Wi-Fi at boot** (2026-12-12): the owner stored a network (`out/wifi/wifi.conf`,
   gitignored, never print it); the root filesystem carries it and `s31wifi` joins it about
   11 s after boot, runs DHCP, writes `/run/s31wifi.status` and rejoins after a disconnect.
@@ -175,6 +176,20 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   ESP-IDF master with S31 support is installed outside this repo (path in `CLAUDE.local.md`);
   test apps live in `src/idf-apps/`. Reference clones for the study are in `src/ref/`.
 
+  **Soak and two fixes (2026-12-13, kernel build #56, `74443a122` on `radio-wip`):** the
+  Bluetooth controller stall under traffic came back on #47 and is root-caused: on a wake
+  from sleep the library has 5 to 15 us to program the modem's low-power timer, the code ran
+  from flash, and a missed target spins the radio CPU for 168 s (it then recovers by itself;
+  no reset is needed). The function is in internal SRAM now (`tools/radio-payload/sections.lds`,
+  `iram-symbols.txt`) and a missed target is written again (`glue/bt/s31_bt_lp.c`); `bt stat`
+  prints the counters (`docs/debugging/2026-12-13_bt-controller-stall.md`). Second fix: the
+  station left the network at the access point's hourly group rekey when an upload had all
+  transmit buffers in use (`docs/debugging/2026-12-13_wifi-group-rekey-disconnect.md`).
+  Soak: 4 h 54 min of traffic with scans on the fixed builds, 3,947 controller wakes, no
+  missed target, no failed transfer (`docs/radio/soak-wifi-bt-2026-12-13.md`).
+  `src/known-good-56/` holds the images. Soak and capture tools: `tools/soak/`,
+  `scripts/serial-log.py`, `scripts/hang-capture.sh`, `scripts/jtag-capture.sh`.
+
 - **SSH (2026-12-12):** the radio image runs dropbear (`s31sshd` from inittab), root login by
   public key only. `board/radio/post-build.sh` bakes in the builder's `~/.ssh/*.pub` (or
   `$S31_SSH_AUTHORIZED_KEYS`) and a host key kept in `out/ssh/` (gitignored). Works once the
@@ -186,9 +201,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 - Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by
   retries (`docs/debugging/2026-12-12_wifi-throughput.md`, "Open"): measure ESP-IDF's iperf
-  on the same spot, test at a few metres, find out why 20 dBm costs retries. Find the
-  Bluetooth controller stall of the final soak. Also long-run stability, reconnect after
-  loss, an open network, PMF and WPA3-mixed networks. Joining real networks still needs
+  on the same spot, test at a few metres, find out why 20 dBm costs retries. Also a soak with a wired
+  peer and longer than 3 h (`docs/radio/soak-wifi-bt-2026-12-13.md`, "Not covered"),
+  reconnect after loss of the access point, an open network, PMF and WPA3-mixed networks. Joining real networks still needs
   the owner's approval.
   Open items of stages 2 and 3 in `docs/radio/README.md`.
 - Bluetooth stage 6c: task deletion in the kernel OS layer so that closing hci0 can really
@@ -211,6 +226,16 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   non-XIP defconfig needs an unpublished kernel driver.
 
 ## Open questions
+
+- Pauses of about 10 s in which nothing passes between the workstation and the board and
+  nothing is lost, four in 6 h of soak, each during a download; both CPUs idle. The peer was
+  a Wi-Fi station of the same access point, so the board is not shown to be the cause
+  (`docs/radio/soak-wifi-bt-2026-12-13.md`). Repeat with a wired peer.
+- The chip's sensor reads 80 to 87 C under continuous transmission (no heat sink). Nothing
+  failed and nothing limits it.
+- Bluetooth code that ESP-IDF keeps in RAM still runs from flash here (52 KB; advertising,
+  connections). The stall showed that such code can have microsecond deadlines; check before
+  stage 6e.
 
 - Bluetooth controller task stuck in a wait on a baseband register (`0x2010d01c`) during a
   BLE scan under Wi-Fi traffic, once (`docs/debugging/2026-12-12_wifi-throughput.md`, "What

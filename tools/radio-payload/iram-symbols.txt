@@ -1,0 +1,6 @@
+# Bluetooth library functions that sections.lds places in .s31iram (internal
+# SRAM) by archive member and section number. build.sh fails when one of them
+# is linked anywhere else, which is what a library update would cause.
+# esp32s31-bt-lib 0db451f4, libbtdm_common.a, 19.o, .iram1.9: the sleep
+# module's wake function (reads the low-power timer, rewrites its target).
+r_sym_bt_aOsjkDNQyOII2OseK6av

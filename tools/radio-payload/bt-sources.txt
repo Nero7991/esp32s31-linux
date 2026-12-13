@@ -12,7 +12,11 @@ bt/controller/esp32s31/bt.c
 bt/controller/esp32s31/btdm_broker.c -Dr_btdm_broker_linear_selfcheck=s31b_broker_selfcheck
 bt/porting_btdm/controller/btdm_common/src/btdm_coex.c
 bt/porting_btdm/controller/btdm_common/src/btdm_external.c
-bt/porting_btdm/controller/btdm_common/src/btdm_log.c
+# The library's log calls are empty functions in ESP-IDF unless controller
+# logging is configured. One of them is the last call before the library waits
+# for the low-power timer on a wake from sleep; glue/bt/s31_bt_lp.c provides
+# it, watches that wait and rescues it when the timer's target was missed.
+bt/porting_btdm/controller/btdm_common/src/btdm_log.c -Dwr_btdm_log_internal_x2=s31b_idf_log_x2
 bt/porting_btdm/controller/btdm_common/src/btdm_lp.c
 bt/porting_btdm/controller/btdm_common/src/btdm_mem_debug.c
 bt/porting_btdm/controller/btdm_common/src/btdm_mempool.c

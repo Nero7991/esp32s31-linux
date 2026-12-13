@@ -279,6 +279,7 @@ int esp_supplicant_init(void);
 void s31s_join_allow(int allowed);
 int s31s_scan_frames(int on);
 void s31s_stat(uint32_t *out);
+int s31s_eapol_flush(void);
 
 /* ------------------------------------------------------- Wi-Fi OS adapter */
 
@@ -1314,6 +1315,12 @@ int s31w_txstat(int op, uint32_t *out)
  */
 int s31w_tx(const void *frame, uint32_t len)
 {
+	int r;
+
+	/* An EAPOL-Key frame that found no buffer goes first (s31_supp.c). */
+	r = s31s_eapol_flush();
+	if (r != ESP_OK)
+		return r;
 	return esp_wifi_internal_tx(WIFI_IF_STA, (void *)frame, (uint16_t)len);
 }
 

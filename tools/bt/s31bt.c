@@ -20,6 +20,13 @@
  *                                   hcitool lescan --passive; counts only.
  *                                   "dup" turns the controller's duplicate
  *                                   filter on
+ *   s31bt [-i N] scancycle COUNT [ON_MS [OFF_MS]]
+ *                                   passive LE scan switched on for ON_MS and
+ *                                   off for OFF_MS (default 100 each), COUNT
+ *                                   times: every start wakes a controller
+ *                                   that sleeps when idle. Prints the count,
+ *                                   the failures and the slowest answer to a
+ *                                   command
  *   s31bt [-i N] mgmt info          management interface: version, index
  *                                   list, controller information, settings
  *   s31bt [-i N] mgmt power on|off  Set Powered, as btmgmt power
@@ -389,6 +396,55 @@ static void collect(int s, double seconds)
 	}
 }
 
+/* Scan on and off in quick succession; passive, nothing is transmitted. */
+static int do_scancycle(int argc, char **argv)
+{
+	uint8_t legacy[7] = { 0, 0xa0, 0x00, 0xa0, 0x00, 0x00, 0x00 };
+	uint8_t extp[8] = { 0x00, 0x00, 0x01, 0, 0xa0, 0x00, 0xa0, 0x00 };
+	uint8_t en[6] = { 1, 0, 0, 0, 0, 0 }, status = 0xff, out[8];
+	long count, on = 100, off = 100, i, failed = 0;
+	double t, slowest = 0, t0;
+	int s, ext = 0, k;
+
+	if (argc < 1)
+		return 2;
+	count = atol(argv[0]);
+	if (argc >= 2)
+		on = atol(argv[1]);
+	if (argc >= 3)
+		off = atol(argv[2]);
+	s = hci_socket(1);
+	if (hci_cmd(s, 0x200b, legacy, sizeof(legacy), out, sizeof(out), &status) < 0)
+		return 1;
+	if (status == 0x0c || status == 0x01) {
+		ext = 1;
+		if (cmd_ok(s, "le set extended scan parameters", 0x2041, extp, sizeof(extp), out,
+			   sizeof(out)) < 0)
+			return 1;
+	} else if (status) {
+		printf("le set scan parameters: status 0x%02x\n", status);
+		return 1;
+	}
+	t0 = now();
+	for (i = 0; i < count && failed < 3; i++) {
+		for (k = 1; k >= 0; k--) {
+			en[0] = k;
+			status = 0xff;
+			t = now();
+			if (hci_cmd(s, ext ? 0x2042 : 0x200c, en, ext ? 6 : 2, out, sizeof(out),
+				    &status) < 0 || status)
+				failed++;
+			t = now() - t;
+			if (t > slowest)
+				slowest = t;
+			collect(s, (k ? on : off) / 1000.0);
+		}
+	}
+	printf("scancycle: %ld scans of %ld ms, %ld ms apart, in %.1f s: %ld commands failed, slowest answer %.0f ms, %lu reports\n",
+	       i, on, off, now() - t0, failed, slowest * 1000, reports);
+	return failed ? 1 : 0;
+}
+
 static int do_lescan(int argc, char **argv)
 {
 	int secs = 10, active = 0, dup = 0, ext = 0, i, s;
@@ -675,6 +731,8 @@ int main(int argc, char **argv)
 			r = do_info();
 		else if (!strcmp(argv[0], "cmd"))
 			r = do_cmd(argc - 1, argv + 1);
+		else if (!strcmp(argv[0], "scancycle"))
+			r = do_scancycle(argc - 1, argv + 1);
 		else if (!strcmp(argv[0], "lescan"))
 			r = do_lescan(argc - 1, argv + 1);
 		else if (!strcmp(argv[0], "mgmt"))
@@ -683,7 +741,8 @@ int main(int argc, char **argv)
 	if (r == 2)
 		fprintf(stderr,
 			"usage: s31bt [-i N] up | down | info | cmd OGF OCF [hex byte...] |\n"
-			"       lescan [SECONDS] [active] [dup] | mgmt info | mgmt power on|off |\n"
+			"       lescan [SECONDS] [active] [dup] | scancycle COUNT [ON_MS [OFF_MS]] |\n"
+			"       mgmt info | mgmt power on|off |\n"
 			"       mgmt watch SECONDS\n");
 	return r;
 }

@@ -493,3 +493,30 @@ crashed, and resets after the `#38` boot hang and after the Bluetooth stall). `/
 found not running (cause not looked into) and was started once more, detached, and answers.
 `s31udp`, `s31cpu` and a few scripts are left in `/tmp` on the board.
 
+
+## CORRECTION 2026-12-13: the Bluetooth controller stall
+
+The first entry under "What failed" ("The Bluetooth controller task spun for good during the
+final soak") is superseded by `2026-12-13_bt-controller-stall.md`. What is withdrawn, and why:
+
+- **"spun for good" and "The board needed a reset": withdrawn.** The console log of that run
+  shows `disconnected: reason 7` at 519.71 s and `connected:` at 528.20 s, 167.78 s after
+  the command that timed out was sent (351.93 s). The controller task had come back by
+  itself and the board had rejoined when it was reset. The same happened three more times
+  on 2026-12-13, after 167.75 to 167.78 s each time.
+- **"waits for a register of the Bluetooth baseband": withdrawn.** `0x2010d01c` is the
+  "target reached" flag of the modem's low-power timer (`MODEM_PWR_BASE`), the Bluetooth
+  controller's clock while it sleeps.
+- **"What that register is and why it stayed 0 is not known": answered.** The library, on a
+  wake from sleep, writes a timer target two ticks (10 to 20 us) ahead and waits for it
+  without a time limit; the timer wants the target half a tick before the counter reaches
+  it; the code between reading the counter and writing the target ran from flash and was
+  sometimes too slow. The flag then comes one wrap of the 24-bit, 100 kHz counter later.
+- **"an allocation failed is not shown to be the trigger": confirmed as not the trigger**
+  (missed targets on an idle board with no failed allocation since boot).
+- **"Whether kernel `#36` can do the same is not known"**: it can in principle (controller
+  sleep is in `#36`, the function was in flash); not tested.
+
+The stall recurred on `#47` on 2026-12-13, 5 minutes into the same soak pattern. It is fixed
+in kernel `#55` (the function is in internal SRAM, and a missed target is written again);
+soak record in `docs/radio/soak-wifi-bt-2026-12-13.md`.

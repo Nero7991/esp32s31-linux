@@ -21,6 +21,20 @@ SECTIONS
 		*(.wifiextrairam .wifiextrairam.* .wifislpiram .wifislpiram.*)
 		*(.wifislprxiram .wifislprxiram.* .wifiorslpiram .wifiorslpiram.*)
 		*(.coexiram .coexiram.*)
+		/*
+		 * One function of the Bluetooth controller: the one that, on a
+		 * wake from sleep, reads the low-power timer and writes its
+		 * new target two ticks (10 to 20 us) ahead. An instruction
+		 * fetch from flash between the two can take longer than the
+		 * timer allows, and the controller then waits 168 s for the
+		 * counter to wrap (docs/debugging/2026-12-13_bt-controller-stall.md).
+		 * ESP-IDF has it in RAM with the rest of .iram1; there is no
+		 * room for all of that here (see the .text rule below). The
+		 * section is named by archive member and number, which a
+		 * library update changes: iram-symbols.txt says which symbol
+		 * must end up here and build.sh checks it.
+		 */
+		*libbtdm_common.a:19.o(.iram1.9)
 	}
 	.text : {
 		*(.text .text.* .iram1 .iram1.*)

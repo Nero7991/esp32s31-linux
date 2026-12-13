@@ -33,6 +33,10 @@
 #                 Bluetooth app, for the Bluetooth sources
 #                 (default: src/idf-apps/bt-hci-ref/build, from tools/idf-bt-hci-ref)
 #   BT=0          leave Bluetooth out (the stage 2 to 4 payload)
+#   BT_LP_DEBUG=1 add glue/bt/debug/s31_bt_lp_debug.c: measurements around the
+#                 Bluetooth controller's wake from sleep and a probe of the
+#                 low-power timer ("bt lp 2" in /proc/s31radio). Not for an
+#                 image that is kept.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -126,13 +130,20 @@ if [ "$BT" = 1 ]; then
 		set -- $src
 		o="$WORK/obj/bt_$(basename "$1" .c).o"
 		src1="$1"; shift
+		# The debug glue wraps the library's critical section calls.
+		if [ "${BT_LP_DEBUG:-0}" = 1 ] && [ "$(basename "$src1")" = btdm_osal_freertos.c ]; then
+			set -- "$@" -Dwr_btdm_osal_hw_enter_critical=s31b_idf_hw_enter_critical \
+				-Dwr_btdm_osal_hw_exit_critical=s31b_idf_hw_exit_critical
+		fi
 		python3 "$HERE/idfcc.py" "$CCJ_BT" "$src1" "$o" "$@"
 		objs+=("$o")
 	done < "$HERE/bt-sources.txt"
-	for src in "$HERE"/glue/bt/*.c; do
+	btglue=("$HERE"/glue/bt/*.c)
+	[ "${BT_LP_DEBUG:-0}" = 1 ] && btglue+=("$HERE"/glue/bt/debug/*.c)
+	for src in "${btglue[@]}"; do
 		o="$WORK/obj/$(basename "$src" .c).o"
 		python3 "$HERE/idfcc.py" "$CCJ_BT" "like:bt/controller/esp32s31/bt.c=$src" "$o" \
-			-I"$HERE/glue" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch
+			-I"$HERE/glue" -I"$HERE/glue/bt" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch
 		objs+=("$o")
 	done
 fi
@@ -224,6 +235,16 @@ if [ -n "$bad" ]; then
 	echo "unexpected sections in the payload:" >&2
 	echo "$bad" >&2
 	exit 1
+fi
+
+#    The library functions that must be in .s31iram are there.
+if [ "$BT" = 1 ]; then
+	while read -r sym; do
+		case "$sym" in ''|'#'*) continue ;; esac
+		"${CROSS}objdump" -t "$WORK/linked.o" |
+			awk -v s="$sym" '$NF == s && $(NF - 2) == ".s31iram" {found = 1} END {exit !found}' ||
+			{ echo "$sym is not in .s31iram (sections.lds, iram-symbols.txt)" >&2; exit 1; }
+	done < "$HERE/iram-symbols.txt"
 fi
 
 # 5. Keep only the entry points global, and drop the undefined symbols that

@@ -69,8 +69,17 @@ question. Until it is settled, publish source and fetch scripts only.
    **Throughput (2026-12-12, kernel `#47`): TCP 8.8 Mbit/s down and 4.7 up, 11.0 and 6.8
    with the transmit power limited to 5 dBm, from 1.7 and 1.3.** The board was CPU-bound;
    see "Working with the data path" below and
-   `docs/debugging/2026-12-12_wifi-throughput.md`. Not explained: one Bluetooth controller
-   stall during a BLE scan under traffic.
+   `docs/debugging/2026-12-12_wifi-throughput.md`.
+   **Soak with Bluetooth scans (2026-12-13, kernel `#56`):** the Bluetooth controller stall
+   of the day before came back on `#47`, 5 minutes in, and is root-caused and fixed (a
+   library function with a 5 to 15 us deadline ran from flash; it is in internal SRAM now,
+   and a missed target is written again:
+   `docs/debugging/2026-12-13_bt-controller-stall.md`). A disconnect at the access point's
+   hourly group rekey under upload was found and fixed as well
+   (`docs/debugging/2026-12-13_wifi-group-rekey-disconnect.md`). 4 h 54 min of traffic with
+   scans on the fixed builds: 3,947 controller wakes without a missed target, no failed
+   transfer or scan, memory flat. Open: pauses of about 10 s with nothing lost, four in
+   6 h; 87 C after two minutes of uploads only. Record: `soak-wifi-bt-2026-12-13.md`.
 6. Bluetooth controller with HCI. Study: `bt-port-study.md` (libraries, what they need,
    HCI interface and its mapping to `hci_dev`, coexistence with Wi-Fi, plan 6a to 6f).
    **6a done 2026-12-12: ESP-IDF's BLE controller is linked into the payload next to Wi-Fi,
@@ -163,6 +172,17 @@ Record: `docs/debugging/2026-12-12_wifi-throughput.md`.
   <port> <seconds>` with `udp-peer.py tx <board> <port> <seconds> [size] [Mbit/s]`, and
   `s31cpu <command>` for the CPU share of every thread. They are not in the root
   filesystem; build them static and copy them to `/tmp` (build lines in the sources).
+- Soaking: `tools/soak/soak-cycle.sh` and `soak-harsh.sh` run on the board (copy to `/tmp`)
+  and print one line of counters per cycle on the USB console. On the host,
+  `scripts/serial-log.py` keeps the console log (the only process on the port),
+  `scripts/hang-capture.sh` watches ping and console and, on a hang, captures both harts and
+  the modem registers over JTAG (`scripts/jtag-capture.sh`, named by `scripts/symstack.py`)
+  before anybody resets the board. A board that spins may come back by itself: wait three
+  minutes. Throughput between two sessions of the same build differs by up to 25 %; compare
+  builds back to back only.
+- An EAPOL-Key frame that finds no free transmit buffer (an upload keeps them full) is held
+  and sent by the data thread before the next data frame (`glue/supp/s31_supp.c`); `dmesg`
+  says `held EAPOL-Key frame sent after N us`.
 - Profiling: kernel branch `esp32s31-zero/debug-radio-prof` adds `/proc/s31prof` (`echo
   700 > /proc/s31prof`, run the load, `echo 0`, `cat /proc/s31prof`), and
   `tools/bench/s31prof-report.py <samples> <System.map>` makes the table.
@@ -223,6 +243,16 @@ Result and numbers: `docs/power/2026-12-12_idle-stage1-2-result.md`.
   given; `active` transmits scan requests and needs the owner's approval. It prints counts
   and RSSI, never addresses or names. `s31btstress [cycles] [scans] [seconds]` is the cycle
   and leak test.
+- `s31bt scancycle COUNT [ON_MS [OFF_MS]]` switches passive scanning on and off COUNT
+  times. Each start wakes the controller from sleep, so `s31bt scancycle 300 30 30` is 300
+  wakes in 30 s: the reproducer for the stall of 2026-12-13.
+- `echo bt stat > /proc/s31radio` prints `bt: lp timer: wake waits N, targets missed N,
+  rescued N in N tries, not rescued N, rescue on`. "Missed" must stay 0 while the library's
+  wake function is in internal SRAM (`tools/radio-payload/iram-symbols.txt`; the payload
+  build fails if it is not). `echo "bt lp 0" > /proc/s31radio` switches the rescue off
+  (a missed target then stalls the radio CPU for 168 s), `bt lp 1` on again. A payload built
+  with `BT_LP_DEBUG=1` adds timing histograms and a probe of the timer (`bt lp 2`, `bt lp 3`);
+  not for an image that is kept.
 - `echo bt stat > /proc/s31radio` also prints the hci0 counters (`hci: stat:` lines: opens,
   closes, command credit, held and dropped commands, receive FIFO, time spent in the receive
   call). The other raw `bt` commands are refused while hci0 is up.
