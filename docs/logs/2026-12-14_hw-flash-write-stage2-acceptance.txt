@@ -1,0 +1,1121 @@
+Stage 2 and 3 acceptance, 2026-12-14, kernel #44, OpenSBI 5864772a at 0x100000 (u-boot.stage2.itb). Steps of
+docs/storage/2026-12-14_flash-write-stage2-prep.md section 9, from step 2. Commands ran on the board over ssh unless
+marked otherwise. Addresses, names and the port path are replaced. Header times are Eastern, esptool lines machine time (two hours earlier).
+In step6-erase-format a polling loop of the test (a wrong grep) never ended and was cut; its repeated lines are
+removed here, the first samples are kept.
+
+===== step1-2 state (13:12:04) =====
+$ cat /proc/uptime; uname -v; cat /run/s31data.status /run/s31data.erase; cut -d" " -f1,2 /run/s31wifi.status; dmesg | grep -E "s31flash|s31data|jffs2|disconnected|connected|wlan0" | sed "s/[0-9a-f:]\{17\}/MAC/g"; python3 /tmp/wincrc.py; df -k /data; free; cat /data/boots; ls -la /data; cat /proc/s31flash; cat /proc/loadavg; wget -q -O - http://A.B.C.D/cgi-bin/status | head -5
+88.13 116.68
+#44 SMP Mon Dec 14 10:29:19 MST 2026
+mounted (region was stage1), boots 1
+s31mtd: 32 blocks erased in 1.13 s
+18.98 connected
+[    0.368658] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    2.097075] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.101659] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    2.114205] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+[    2.155916] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    3.922334] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[    4.639617] s31data: mounted (region was stage1), boots 1
+[    9.677425] s31radio: wifi: connected with NAME, aid = 24, channel 6, BW20, bssid = (removed)
+[    9.875442] s31radio: cfg80211: connected after 2882 ms: channel 6, association id 24, 1 frames heard, bss from the search, security WPA, port authorized
+[    9.885337] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+flash 0100000..02fffff boot FIT slot          crc32 fec570db sha256 ff14841e45b5a48d
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 f1d021e0 sha256 051a0427ecd90aa9
+flash 0c00000..1bfffff root filesystem slot   crc32 0fdaec2e sha256 983c407c11234119
+flash 1c00000..1dfffff storage below scratch  crc32 a723679a sha256 c5e95fdd52b39c50
+flash 1e01000..1ffffff storage above scratch  crc32 19953c36 sha256 0f7916403df28edd
+flash 1e00000..1e00fff scratch sector         crc32 0d3a13eb sha256 2f24604b6d5eed8f
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       208      3888   5% /data
+              total        used        free      shared  buff/cache   available
+Mem:          25780        6512       13236          48        6032       17352
+Swap:             0           0           0
+1
+total 1
+drwxr-xr-x    3 root     root             0 Jan  1 00:00 .
+drwxr-xr-x    1 root     root           300 Jan  1 00:00 ..
+-rw-r--r--    1 root     root             2 Jan  1 00:00 boots
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 2092, ok 2092, failed 0 (last errno 0, SBI error 0), other hart held 2092, offline 0
+ns: other hart held after 42187 (max 25840562), interrupts off 171250 (max 24626937), other hart inside OpenSBI 181750 (max 24640812)
+write: range flash 01c00000 length 00400000, erases 1056, programs 1036, full cycles 0
+write: interrupts off per erase, ns: last 13706500, mean 13247892, max 24626937; per program: last 171250, mean 200138, max 349125
+write: max CPU cycles from the command until the flash was idle: erase 7821396, program 24372; seed of the last cycle run 0
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 1268, until idle 13680, status polls 20
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 4099 (12845092 bytes), writes 1034 (12556 bytes; chunks programmed 1036, left out as nothing to clear 0), erases 1056 (1056 sectors), refused by OpenSBI 0, other errors 0
+last: seq 2092 func 1a step 0 flags 01 (peer stalled)
+spimem1 as found (cmd ctrl clock user user1 user2 misc cache_fctrl waiti sus_ctrl sus_cmd sus_status):
+  00000000 012c200c 80000000 00000000 00000000 70000099 00000002 00000000 00050001 08002000 00057575 7a7a0000
+spimem0 before (ctrl user user1 user2 rd_status cache_fctrl): 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+spimem0 after                                               : 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+mhcr 00001030 stall reg ffff0000 stalled 00000000 autoload 0 0 0 spimem1 restore diff 0
+cycles, last (max): stall 196 (196), writeback 31135 (88480), suspend 1224 (1298), commands 18393 (7826157), resume 663 (795), caches off 20280 (7828092), whole call 51941 (7877909)
+0.41 0.16 0.06 1/54 204
+uptime:      101 s
+load:        0.41 0.16 0.06
+memory:      17296 kB available of 25780 kB
+chip:        54.1 C
+wifi signal: -18 dBm
+
+===== step3 prepare (13:12:39) =====
+$ umount /data && echo unmounted; echo reset > /proc/s31flash; grep "^mtd:" /proc/s31flash; free
+unmounted
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 0 (0 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4292       15420          48        6068       19572
+Swap:             0           0           0
+
+===== step3-baseline (13:12:44) =====
+$ sh /tmp/radio-load.sh <workstation>:8731 60 
+downloads ok 94 failed 0
+ble: 45 per second 56 per second 41 per second 
+write: range flash 01c00000 length 00400000, erases 0, programs 0, full cycles 0
+write: interrupts off per erase, ns: last 0, mean 0, max 0; per program: last 0, mean 0, max 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 0 (0 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+wake waits 3, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0, temperature 58110, associated 1
+ping (workstation, -i 0.2 -c 360):
+360 packets transmitted, 360 received, 0% packet loss, time 72041ms
+rtt min/avg/max/mdev = 3.925/23.168/140.450/18.720 ms
+
+===== step3-erase (13:14:00) =====
+$ sh /tmp/radio-load.sh <workstation>:8731 90 s31mtd erase 0 400000
+s31mtd: 1024 blocks erased in 23.65 s
+command: s31mtd erase 0 400000: status 0, 23.73 s
+downloads ok 117 failed 0
+ble: 33 per second 55 per second 45 per second 
+write: range flash 01c00000 length 00400000, erases 1024, programs 0, full cycles 0
+write: interrupts off per erase, ns: last 21374375, mean 18857178, max 22155813; per program: last 0, mean 0, max 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 0 (0 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+wake waits 6, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0, temperature 60303, associated 1
+ping (workstation, -i 0.2 -c 510):
+510 packets transmitted, 510 received, 0% packet loss, time 102165ms
+rtt min/avg/max/mdev = 4.138/32.223/482.540/40.292 ms, pipe 3
+
+===== step3-blank (13:15:42) =====
+$ time s31mtd blank 0 400000; grep -E "STOPPED|^mtd:" /proc/s31flash; dmesg | grep -c s31flash:
+s31mtd: blank 400000 bytes at 0: ok, 0.46 s
+real	0m 0.48s
+user	0m 0.31s
+sys	0m 0.16s
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 1024 (4194304 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+3
+
+===== step3-fill (13:15:48) =====
+$ sh /tmp/radio-load.sh <workstation>:8731 90 s31mtd fill 0 400000 1
+s31mtd: fill 400000 bytes at 0: ok, 55.69 s
+command: s31mtd fill 0 400000 1: status 0, 55.77 s
+downloads ok 120 failed 0
+ble: 41 per second 37 per second 43 per second 
+write: range flash 01c00000 length 00400000, erases 1024, programs 65536, full cycles 0
+write: interrupts off per erase, ns: last 21374375, mean 18857178, max 22155813; per program: last 156750, mean 168810, max 433312
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 1024 (4194304 bytes), writes 1024 (4194304 bytes; chunks programmed 65536, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+wake waits 9, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0, temperature 61619, associated 1
+ping (workstation, -i 0.2 -c 510):
+510 packets transmitted, 510 received, 0% packet loss, time 102126ms
+rtt min/avg/max/mdev = 4.546/20.653/103.380/16.867 ms
+
+===== step3-verify (13:17:30) =====
+$ time s31mtd verify 0 400000 1; python3 /tmp/wincrc.py; cat /proc/s31flash; dmesg | grep -E "s31flash:|Oops|BUG|WARNING|stall" | tail -5
+s31mtd: verify 400000 bytes at 0: ok, 0.56 s
+real	0m 0.58s
+user	0m 0.36s
+sys	0m 0.20s
+flash 0100000..02fffff boot FIT slot          crc32 fec570db sha256 ff14841e45b5a48d
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 f1d021e0 sha256 051a0427ecd90aa9
+flash 0c00000..1bfffff root filesystem slot   crc32 0fdaec2e sha256 983c407c11234119
+flash 1c00000..1dfffff storage below scratch  crc32 3dc5f897 sha256 d5b7585fd86efb7e
+flash 1e01000..1ffffff storage above scratch  crc32 b2cadb38 sha256 75e792bfe9e9cd6c
+flash 1e00000..1e00fff scratch sector         crc32 bf355823 sha256 2935f169e768ac60
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 66560, ok 66560, failed 0 (last errno 0, SBI error 0), other hart held 66560, offline 0
+ns: other hart held after 38875 (max 1125187), interrupts off 156750 (max 22155813), other hart inside OpenSBI 170687 (max 22170500)
+write: range flash 01c00000 length 00400000, erases 1024, programs 65536, full cycles 0
+write: interrupts off per erase, ns: last 21374375, mean 18857178, max 22155813; per program: last 156750, mean 168810, max 433312
+write: max CPU cycles from the command until the flash was idle: erase 7047240, program 34740; seed of the last cycle run 0
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 3620, until idle 22812, status polls 32
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 2048 (8388608 bytes), writes 1024 (4194304 bytes; chunks programmed 65536, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+last: seq 68652 func 1a step 0 flags 01 (peer stalled)
+spimem1 as found (cmd ctrl clock user user1 user2 misc cache_fctrl waiti sus_ctrl sus_cmd sus_status):
+  00000000 012c200c 80000000 00000000 00000000 70000099 00000002 00000000 00050001 08002000 00057575 7a7a0000
+spimem0 before (ctrl user user1 user2 rd_status cache_fctrl): 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+spimem0 after                                               : 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+mhcr 00001030 stall reg ffff0000 stalled 00000000 autoload 0 0 0 spimem1 restore diff 0
+cycles, last (max): stall 190 (196), writeback 17719 (106022), suspend 1212 (1298), commands 27525 (7051953), resume 663 (804), caches off 29400 (7053881), whole call 47639 (7087151)
+[    2.097075] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.101659] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    2.114205] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+[    9.885337] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+===== step4 (13:17:56) =====
+$ for c in "erase 1ff000 3000" "blank 1ff000 3000" "verify 0 1ff000 1" "verify 202000 1fe000 1" "fill 1ff0fd 20a 2" "verify 1ff0fd 20a 2" "blank 1ff000 fd" "blank 1ff307 2cf9"; do echo "# s31mtd $c"; s31mtd $c; echo "status $?"; done; grep -E "STOPPED|^mtd:" /proc/s31flash
+# s31mtd erase 1ff000 3000
+s31mtd: 3 blocks erased in 0.11 s
+status 0
+# s31mtd blank 1ff000 3000
+status 0
+# s31mtd verify 0 1ff000 1
+s31mtd: blank 3000 bytes at 1ff000: ok, 0.00 s
+s31mtd: verify 1ff000 bytes at 0: ok, 0.29 s
+status 0
+# s31mtd verify 202000 1fe000 1
+s31mtd: verify 1fe000 bytes at 202000: ok, 0.28 s
+status 0
+# s31mtd fill 1ff0fd 20a 2
+s31mtd: fill 20a bytes at 1ff0fd: ok, 0.00 s
+status 0
+# s31mtd verify 1ff0fd 20a 2
+s31mtd: verify 20a bytes at 1ff0fd: ok, 0.00 s
+status 0
+# s31mtd blank 1ff000 fd
+s31mtd: blank fd bytes at 1ff000: ok, 0.00 s
+status 0
+# s31mtd blank 1ff307 2cf9
+s31mtd: blank 2cf9 bytes at 1ff307: ok, 0.00 s
+status 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 3077 (12595200 bytes), writes 1025 (4194826 bytes; chunks programmed 65546, left out as nothing to clear 0), erases 1027 (1027 sectors), refused by OpenSBI 0, other errors 0
+
+===== step5 (13:17:57) =====
+$ for c in "erase 1bff000" "erase c00000" "erase 100000" "erase 500000" "erase 0" "program 1bfffff 2 0" "program 500000 16 0" "erase 1c00010" "cycle 1"; do echo "# echo \"$c\" > /proc/s31flash"; echo "$c" > /proc/s31flash; echo "status $?"; done; echo "# dd seek=1024"; dd if=/dev/zero of=/dev/mtd1 bs=4096 seek=1024 count=1; echo "status $?"; echo "# erase with the device open"; (exec 3< /dev/mtd1; echo "erase 1c00000" > /proc/s31flash); echo "status $?"; grep -E "STOPPED|^write: range|^mtd:|^calls|^last:" /proc/s31flash; dmesg | tail -n 5 | grep -v xx:; s31mtd verify 0 1ff000 1; s31mtd verify 202000 1fe000 1; python3 /tmp/wincrc.py | head -4
+# echo "erase 1bff000" > /proc/s31flash
+status 1
+# echo "erase c00000" > /proc/s31flash
+sh: write error: Invalid argument
+status 1
+# echo "erase 100000" > /proc/s31flash
+sh: write error: Invalid argument
+sh: write error: Invalid argument
+status 1
+# echo "erase 500000" > /proc/s31flash
+status 1
+# echo "erase 0" > /proc/s31flash
+sh: write error: Invalid argument
+sh: write error: Invalid argument
+status 1
+# echo "program 1bfffff 2 0" > /proc/s31flash
+status 1
+# echo "program 500000 16 0" > /proc/s31flash
+sh: write error: Invalid argument
+status 1
+# echo "erase 1c00010" > /proc/s31flash
+sh: write error: Invalid argument
+sh: write error: Invalid argument
+status 1
+# echo "cycle 1" > /proc/s31flash
+status 1
+sh: write error: Invalid argument
+# dd seek=1024
+status 1
+# erase with the device open
+dd: error writing '/dev/mtd1': No space left on device
+1+0 records in
+0+0 records out
+sh: write error: Resource busy
+status 1
+calls 66581, ok 66573, failed 8 (last errno -22, SBI error -3), other hart held 66581, offline 0
+write: range flash 01c00000 length 00400000, erases 1027, programs 65546, full cycles 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 3077 (12595200 bytes), writes 1025 (4194826 bytes; chunks programmed 65546, left out as nothing to clear 0), erases 1027 (1027 sectors), refused by OpenSBI 0, other errors 0
+last: seq 68665 func 1a step 0 flags 01 (peer stalled)
+[  407.407001] s31radio: stat: task cmd pid 36 state 402
+[  407.412042] s31radio: stat: task cmd pid 38 state 402
+[  407.417069] s31radio: stat: task btdm pid 50 state 402
+[  407.422190] s31radio: stat: task wifi pid 60 state 0
+[  407.427136] s31radio: stat: task cmd pid 1469 state 0
+s31mtd: verify 1ff000 bytes at 0: ok, 0.30 s
+s31mtd: verify 1fe000 bytes at 202000: ok, 0.31 s
+flash 0100000..02fffff boot FIT slot          crc32 fec570db sha256 ff14841e45b5a48d
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 f1d021e0 sha256 051a0427ecd90aa9
+flash 0c00000..1bfffff root filesystem slot   crc32 0fdaec2e sha256 983c407c11234119
+
+===== step6-erase-format (13:18:20) =====
+$ time s31mtd erase 0 400000; grep "interrupts off per erase" /proc/s31flash; s31mtd classify; echo reset > /proc/s31flash; sync; free; cat /proc/meminfo | grep -E "MemFree|MemAvailable|Slab|SReclaimable|SUnreclaim"; t0=$(cut -d" " -f1 /proc/uptime); /usr/bin/s31data; cat /run/s31data.status; cat /run/s31data.erase 2>/dev/null; while :; do e=$(grep "^mtd:" /proc/s31flash | sed "s/.*erases \([0-9]*\).*//"); t=$(cut -d" " -f1 /proc/uptime); echo "$t erases $e"; [ "$e" -ge 1024 ] && break; sleep 1; done; echo "start $t0"; sleep 3; grep -E "^mtd:|interrupts off per erase|STOPPED" /proc/s31flash; free; cat /proc/meminfo | grep -E "MemFree|MemAvailable|Slab|SReclaimable|SUnreclaim"; df -k /data; cat /data/boots
+s31mtd: 1024 blocks erased in 29.86 s
+real	0m 29.87s
+user	0m 0.11s
+sys	0m 29.51s
+write: interrupts off per erase, ns: last 21286125, mean 23414958, max 37232687; per program: last 87125, mean 168807, max 433312
+erased
+s31mtd: /dev/mtd1: 0 of 1024 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4636       15024          56        6120       19220
+Swap:             0           0           0
+MemFree:           14824 kB
+MemAvailable:      19020 kB
+Slab:               1940 kB
+SReclaimable:          0 kB
+SUnreclaim:         1940 kB
+mounted (region was erased), boots 1
+s31mtd: 32 blocks erased in 1.13 s
+496.39 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+70
+498.24 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+189
+500.02 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+298
+501.91 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+401
+503.79 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+520
+505.63 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+639
+507.51 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+758
+509.41 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+874
+511.26 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+984
+512.60 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+513.70 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+514.80 erases mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+
+===== step6-after-format (13:21:47) =====
+$ ps | grep -E "sleep|sh -c|uptime" | grep -v grep; grep -E "^mtd:|interrupts off per erase|STOPPED" /proc/s31flash; free; cat /proc/meminfo | grep -E "MemFree|MemAvailable|Slab|SReclaimable|SUnreclaim"; df -k /data; cat /data/boots; cat /run/s31data.status; umount /data && echo unmounted; free; time mount -t jffs2 -o noatime mtd:data /data; grep /data /proc/mounts; dmesg | grep -i jffs2; grep "^mtd:" /proc/s31flash; free
+ 2393 root     sleep 5
+write: interrupts off per erase, ns: last 13927125, mean 13452010, max 20729938; per program: last 224375, mean 203106, max 338062
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 3075 (8650788 bytes), writes 1034 (12556 bytes; chunks programmed 1036, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4836       14820          56        6124       19020
+Swap:             0           0           0
+MemFree:           14780 kB
+MemAvailable:      18980 kB
+Slab:               2344 kB
+SReclaimable:          0 kB
+SUnreclaim:         2344 kB
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       208      3888   5% /data
+1
+mounted (region was erased), boots 1
+unmounted
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4664       14996          56        6120       19192
+Swap:             0           0           0
+real	0m 0.04s
+user	0m 0.00s
+sys	0m 0.03s
+mtd:data /data jffs2 rw,noatime 0 0
+[    0.368658] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 4107 (8920771 bytes), writes 1034 (12556 bytes; chunks programmed 1036, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4988       14672          56        6120       18868
+Swap:             0           0           0
+
+===== step6-s31flash (13:21:57) =====
+$ cat /proc/s31flash | head -9; grep Slab /proc/meminfo
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 2060, ok 2060, failed 0 (last errno 0, SBI error 0), other hart held 2060, offline 0
+ns: other hart held after 95188 (max 751000), interrupts off 224375 (max 20729938), other hart inside OpenSBI 13939813 (max 20737375)
+write: range flash 01c00000 length 00400000, erases 1024, programs 1036, full cycles 0
+write: interrupts off per erase, ns: last 13927125, mean 13452010, max 20729938; per program: last 224375, mean 203106, max 338062
+write: max CPU cycles from the command until the flash was idle: erase 6613068, program 24075; seed of the last cycle run 0
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 1268, until idle 13680, status polls 20
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 4107 (8920771 bytes), writes 1034 (12556 bytes; chunks programmed 1036, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+Slab:               2312 kB
+
+===== step7 (13:21:58) =====
+$ sh /tmp/data-accept.sh files; sh /tmp/data-accept.sh check; df -k /data; umount /data && echo unmounted; time mount -t jffs2 -o noatime mtd:data /data; sh /tmp/data-accept.sh check; grep Slab /proc/meminfo; free; echo "# fill"; time sh /tmp/data-accept.sh fill; sh /tmp/data-accept.sh check; df -k /data; grep -E "^mtd:|interrupts off per erase|STOPPED" /proc/s31flash; dmesg | grep -iE "jffs2|s31flash:" | tail -n 5; cat /sys/class/hwmon/hwmon0/temp1_input
+files written: 104 entries, 212 KiB
+ok
+checked 102 files of /data/t
+write loop: files 0, highest -1, damaged 0, left-over temporary files 0
+ok
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       384      3712   9% /data
+unmounted
+real	0m 0.06s
+user	0m 0.00s
+sys	0m 0.05s
+checked 102 files of /data/t
+write loop: files 0, highest -1, damaged 0, left-over temporary files 0
+ok
+Slab:               2400 kB
+              total        used        free      shared  buff/cache   available
+Mem:          25780        5044       14036          68        6700       18800
+Swap:             0           0           0
+# fill
+round 1: 54 files of 64 KiB fitted; mtd:data                  4096      4056        40  99% /data
+/tmp/data-accept.sh: line 56: can't create /data/probe: No space left on device
+round 2: 54 files of 64 KiB fitted; mtd:data                  4096      4056        40  99% /data
+/tmp/data-accept.sh: line 56: can't create /data/probe: No space left on device
+mtd:data                  4096       384      3712   9% /data
+ok
+real	6m 8.02s
+user	0m 2.94s
+sys	5m 39.80s
+checked 102 files of /data/t
+write loop: files 0, highest -1, damaged 0, left-over temporary files 0
+ok
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       388      3708   9% /data
+write: interrupts off per erase, ns: last 27452375, mean 29266901, max 38275563; per program: last 256125, mean 125201, max 445375
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 42456 (33401491 bytes), writes 82755 (25444730 bytes; chunks programmed 466070, left out as nothing to clear 446), erases 6689 (6689 sectors), refused by OpenSBI 0, other errors 0
+[    0.368658] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    2.097075] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.101659] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    2.114205] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+59426
+
+===== step8-reset (13:28:54) =====
+$ echo reset > /proc/s31flash; grep "^mtd: reads" /proc/s31flash; df -k /data | tail -1
+mtd: reads 0 (0 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+mtd:data                  4096       388      3708   9% /data
+
+===== step8-baseline (13:28:55) =====
+$ sh /tmp/radio-load.sh <workstation>:8731 120 
+downloads ok 211 failed 0
+ble: 45 per second 45 per second 41 per second 
+write: range flash 01c00000 length 00400000, erases 0, programs 0, full cycles 0
+write: interrupts off per erase, ns: last 0, mean 0, max 0; per program: last 0, mean 0, max 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 0 (0 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+wake waits 12, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0, temperature 62057, associated 1
+ping (workstation, -i 0.2 -c 660):
+660 packets transmitted, 660 received, 0% packet loss, time 132262ms
+rtt min/avg/max/mdev = 4.430/20.077/155.078/16.212 ms
+
+===== step8-rewrites (13:31:11) =====
+$ sh /tmp/radio-load.sh <workstation>:8731 120 sh /tmp/data-accept.sh rewrites 1000
+1000 rewrites, uptime 1240.41 to 1378.03
+ok
+command: sh /tmp/data-accept.sh rewrites 1000: status 0, 137.91 s
+downloads ok 149 failed 0
+ble: 35 per second 35 per second 34 per second 
+write: range flash 01c00000 length 00400000, erases 397, programs 37462, full cycles 0
+write: interrupts off per erase, ns: last 23465062, mean 24846278, max 27957375; per program: last 199313, mean 164705, max 429062
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 6459 (1710822 bytes), writes 16224 (1544317 bytes; chunks programmed 37462, left out as nothing to clear 90), erases 397 (397 sectors), refused by OpenSBI 0, other errors 0
+wake waits 15, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0, temperature 62935, associated 1
+ping (workstation, -i 0.2 -c 660):
+660 packets transmitted, 660 received, 0% packet loss, time 132257ms
+rtt min/avg/max/mdev = 4.640/20.011/128.274/16.432 ms
+
+===== step8-after (13:33:35) =====
+$ sh /tmp/data-accept.sh check; head -n 1 /data/cfg; ls -la /data; df -k /data; cat /proc/s31flash | head -9; dmesg | grep -iE "jffs2|s31flash:|Oops|BUG|WARNING|stall" | tail -n 5
+checked 102 files of /data/t
+write loop: files 0, highest -1, damaged 0, left-over temporary files 0
+ok
+999
+total 3
+drwxr-xr-x    4 root     root             0 Jan  1 00:22 .
+drwxr-xr-x    1 root     root           300 Jan  1 00:00 ..
+-rw-r--r--    1 root     root             2 Jan  1 00:08 boots
+-rw-r--r--    1 root     root          1028 Jan  1 00:22 cfg
+drwxr-xr-x    3 root     root             0 Jan  1 00:11 t
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       396      3700  10% /data
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 37859, ok 37859, failed 0 (last errno 0, SBI error 0), other hart held 37859, offline 0
+ns: other hart held after 95437 (max 1076813), interrupts off 199313 (max 27957375), other hart inside OpenSBI 128375 (max 27970625)
+write: range flash 01c00000 length 00400000, erases 397, programs 37462, full cycles 0
+write: interrupts off per erase, ns: last 23465062, mean 24846278, max 27957375; per program: last 199313, mean 164705, max 429062
+write: max CPU cycles from the command until the flash was idle: erase 8902680, program 31116; seed of the last cycle run 0
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 1268, until idle 12576, status polls 18
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 6462 (1710958 bytes), writes 16224 (1544317 bytes; chunks programmed 37462, left out as nothing to clear 90), erases 397 (397 sectors), refused by OpenSBI 0, other errors 0
+[    0.368658] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    2.097075] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.101659] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    2.114205] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+[    9.885337] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+===== step9-reboot (13:33:47) =====
+$ cut -d" " -f1 /proc/uptime; sync; reboot
+1391.10
+
+===== step9-after (13:34:08) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; cut -d" " -f1,2 /run/s31wifi.status; dmesg | grep -iE "jffs2|s31data|s31flash"; sh /tmp/data-accept.sh check; df -k /data; cat /data/boots; head -n1 /data/cfg; grep -E "^mtd:|STOPPED" /proc/s31flash; free
+16.30
+mounted (region was jffs2), boots 2
+10.89 connected
+[    0.368961] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    2.099758] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.104627] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    2.117382] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+[    3.418200] s31data: mounted (region was jffs2), boots 2
+checked 102 files of /data/t
+write loop: files 0, highest -1, damaged 0, left-over temporary files 0
+ok
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       396      3700  10% /data
+2
+999
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 4217 (5286925 bytes), writes 11 (280 bytes; chunks programmed 14, left out as nothing to clear 1), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4584       19308          48        1888       19280
+Swap:             0           0           0
+
+===== step10-1-start (13:34:18) =====
+$ cat /data/boots; nohup sh /tmp/data-accept.sh loop > /tmp/loop.out 2>&1 & sleep 6; tail -n 1 /tmp/loop.out; grep '^mtd: reads' /proc/s31flash | sed 's/.*chunks/chunks/'
+2
+DONE 48
+chunks programmed 2710, left out as nothing to clear 3), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+# esptool watchdog-reset flash-id at 11:34:25.103016570
+esptool v5.7.0
+Serial port <port>:xx:xx:xx:xx:xx-if00:
+Connecting...
+Connected to ESP32-S31 on <port>:xx:xx:xx:xx:xx-if00:
+Chip type:          ESP32-S31NRV32 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz, Embedded PSRAM 32MB (AP)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+Flash Memory Information:
+=========================
+Manufacturer: c8
+Device: 4019
+Detected flash size: 32MB
+
+Hard resetting with a watchdog...
+
+===== step10-1-after (13:34:44) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; dmesg | grep -i jffs2; sh /tmp/data-accept.sh check; df -k /data | tail -n 1; grep -E "^mtd:|STOPPED" /proc/s31flash; dmesg | grep -E "s31flash:.*(error|fail)|Oops|BUG|WARNING|stall"
+16.56
+mounted (region was jffs2), boots 3
+[    0.368620] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.426219] s31data: mounted (region was jffs2), boots 3
+checked 102 files of /data/t
+write loop: files 52, highest 51, damaged 0, left-over temporary files 1
+ok
+mtd:data                  4096       536      3560  13% /data
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 5511 (5669440 bytes), writes 12 (292 bytes; chunks programmed 14, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+[    6.820466] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+===== step10-2-start (13:35:01) =====
+$ cat /data/boots; nohup sh /tmp/data-accept.sh loop > /tmp/loop.out 2>&1 & sleep 12; tail -n 1 /tmp/loop.out; grep '^mtd: reads' /proc/s31flash | sed 's/.*chunks/chunks/'
+3
+DONE 150
+chunks programmed 5486, left out as nothing to clear 5), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+# esptool watchdog-reset flash-id at 11:35:14.086124926
+esptool v5.7.0
+Serial port <port>:xx:xx:xx:xx:xx-if00:
+Connecting...
+Connected to ESP32-S31 on <port>:xx:xx:xx:xx:xx-if00:
+Chip type:          ESP32-S31NRV32 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz, Embedded PSRAM 32MB (AP)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+Flash Memory Information:
+=========================
+Manufacturer: c8
+Device: 4019
+Detected flash size: 32MB
+
+Hard resetting with a watchdog...
+
+===== step10-2-after (13:35:33) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; dmesg | grep -i jffs2; sh /tmp/data-accept.sh check; df -k /data | tail -n 1; grep -E "^mtd:|STOPPED" /proc/s31flash; dmesg | grep -E "s31flash:.*(error|fail)|Oops|BUG|WARNING|stall"
+16.73
+mounted (region was jffs2), boots 4
+[    0.369810] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.474713] s31data: mounted (region was jffs2), boots 4
+checked 102 files of /data/t
+write loop: files 154, highest 153, damaged 0, left-over temporary files 1
+ok
+mtd:data                  4096       808      3288  20% /data
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 8018 (6448460 bytes), writes 11 (280 bytes; chunks programmed 13, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+[    6.755909] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+===== step10-3-start (13:35:48) =====
+$ cat /data/boots; nohup sh /tmp/data-accept.sh loop > /tmp/loop.out 2>&1 & sleep 14; tail -n 1 /tmp/loop.out; grep '^mtd: reads' /proc/s31flash | sed 's/.*chunks/chunks/'
+4
+DONE 247
+chunks programmed 5785, left out as nothing to clear 10), erases 49 (49 sectors), refused by OpenSBI 0, other errors 0
+# esptool watchdog-reset flash-id at 11:36:02.764945396
+esptool v5.7.0
+Serial port <port>:xx:xx:xx:xx:xx-if00:
+Connecting...
+Connected to ESP32-S31 on <port>:xx:xx:xx:xx:xx-if00:
+Chip type:          ESP32-S31NRV32 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz, Embedded PSRAM 32MB (AP)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+Flash Memory Information:
+=========================
+Manufacturer: c8
+Device: 4019
+Detected flash size: 32MB
+
+Hard resetting with a watchdog...
+
+===== step10-3-after (13:36:22) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; dmesg | grep -i jffs2; sh /tmp/data-accept.sh check; df -k /data | tail -n 1; grep -E "^mtd:|STOPPED" /proc/s31flash; dmesg | grep -E "s31flash:.*(error|fail)|Oops|BUG|WARNING|stall"
+16.60
+mounted (region was jffs2), boots 5
+[    0.367785] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.287306] s31data: mounted (region was jffs2), boots 5
+checked 102 files of /data/t
+write loop: files 200, highest 249, damaged 0, left-over temporary files 1
+ok
+mtd:data                  4096       932      3164  23% /data
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 9080 (6766005 bytes), writes 11 (280 bytes; chunks programmed 13, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+[    6.796357] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+===== step10-4-start (13:36:44) =====
+$ cat /data/boots; nohup sh /tmp/data-accept.sh loop > /tmp/loop.out 2>&1 & sleep 7; tail -n 1 /tmp/loop.out; grep '^mtd: reads' /proc/s31flash | sed 's/.*chunks/chunks/'
+5
+DONE 283
+chunks programmed 2773, left out as nothing to clear 10), erases 64 (64 sectors), refused by OpenSBI 0, other errors 0
+# esptool watchdog-reset flash-id at 11:36:52.446784709
+esptool v5.7.0
+Serial port <port>:xx:xx:xx:xx:xx-if00:
+Connecting...
+Connected to ESP32-S31 on <port>:xx:xx:xx:xx:xx-if00:
+Chip type:          ESP32-S31NRV32 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz, Embedded PSRAM 32MB (AP)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+Flash Memory Information:
+=========================
+Manufacturer: c8
+Device: 4019
+Detected flash size: 32MB
+
+Hard resetting with a watchdog...
+
+===== step10-4-after (13:37:10) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; dmesg | grep -i jffs2; sh /tmp/data-accept.sh check; df -k /data | tail -n 1; grep -E "^mtd:|STOPPED" /proc/s31flash; dmesg | grep -E "s31flash:.*(error|fail)|Oops|BUG|WARNING|stall"
+15.29
+mounted (region was jffs2), boots 6
+[    0.367984] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.432635] s31data: mounted (region was jffs2), boots 6
+checked 102 files of /data/t
+write loop: files 200, highest 285, damaged 0, left-over temporary files 0
+ok
+mtd:data                  4096       936      3160  23% /data
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 8984 (6671789 bytes), writes 11 (280 bytes; chunks programmed 13, left out as nothing to clear 1), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+[    6.847808] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+===== step10-5-start (13:37:29) =====
+$ cat /data/boots; nohup sh /tmp/data-accept.sh loop > /tmp/loop.out 2>&1 & sleep 10; tail -n 1 /tmp/loop.out; grep '^mtd: reads' /proc/s31flash | sed 's/.*chunks/chunks/'
+6
+DONE 339
+chunks programmed 3919, left out as nothing to clear 14), erases 74 (74 sectors), refused by OpenSBI 0, other errors 0
+# esptool watchdog-reset flash-id at 11:37:39.917162810
+esptool v5.7.0
+Serial port <port>:xx:xx:xx:xx:xx-if00:
+Connecting...
+Connected to ESP32-S31 on <port>:xx:xx:xx:xx:xx-if00:
+Chip type:          ESP32-S31NRV32 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz, Embedded PSRAM 32MB (AP)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+Flash Memory Information:
+=========================
+Manufacturer: c8
+Device: 4019
+Detected flash size: 32MB
+
+Hard resetting with a watchdog...
+
+===== step10-5-after (13:37:59) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; dmesg | grep -i jffs2; sh /tmp/data-accept.sh check; df -k /data | tail -n 1; grep -E "^mtd:|STOPPED" /proc/s31flash; dmesg | grep -E "s31flash:.*(error|fail)|Oops|BUG|WARNING|stall"
+17.21
+mounted (region was jffs2), boots 7
+[    0.368648] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.565490] s31data: mounted (region was jffs2), boots 7
+checked 102 files of /data/t
+write loop: files 200, highest 341, damaged 0, left-over temporary files 1
+ok
+mtd:data                  4096       936      3160  23% /data
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 8959 (6603789 bytes), writes 11 (280 bytes; chunks programmed 13, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+[    6.800862] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+
+===== step11-abc (13:38:23) =====
+$ dmesg | grep -i "jffs2"; sh /tmp/data-accept.sh check; find /data -type f -exec sha256sum {} + > /tmp/all1; wc -l < /tmp/all1; df -k /data > /tmp/df1; cat /tmp/df1; umount /data && echo unmounted; time mount -t jffs2 -o noatime mtd:data /data; t0=$(cut -d" " -f1 /proc/uptime); echo "mounted at uptime $t0"; find /data -type f -exec sha256sum {} + > /tmp/all2; cmp /tmp/all1 /tmp/all2 && echo "all1 all2 equal"; df -k /data > /tmp/df2; cmp /tmp/df1 /tmp/df2 && echo "df equal"; cat /tmp/df2; ls /data /data/c | head -5; ls /data/c | grep -c tmp
+[    0.368648] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.565490] s31data: mounted (region was jffs2), boots 7
+checked 102 files of /data/t
+write loop: files 200, highest 341, damaged 0, left-over temporary files 1
+ok
+306
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       936      3160  23% /data
+unmounted
+real	0m 0.08s
+user	0m 0.00s
+sys	0m 0.07s
+mounted at uptime 59.52
+all1 all2 equal
+df equal
+Filesystem           1K-blocks      Used Available Use% Mounted on
+mtd:data                  4096       936      3160  23% /data
+/data:
+boots
+c
+cfg
+t
+1
+
+===== step11-de (13:38:48) =====
+$ while [ $(cut -d. -f1 /proc/uptime) -lt 190 ]; do sleep 5; done; cut -d" " -f1 /proc/uptime; dmesg | grep -iE "jffs2|s31flash|Oops|BUG|WARNING|rcu.*stall"; dmesg | tail -n 3 | sed "s/bssid.*//"; grep -E "^write: range|^mtd:|STOPPED" /proc/s31flash; cat /proc/s31flash; df -k /data | tail -n 1; python3 /tmp/wincrc.py
+191.50
+[    0.368648] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    2.096975] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.101523] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    2.113845] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+[    3.565490] s31data: mounted (region was jffs2), boots 7
+[   14.323421] s31radio: wifi: I (14271) wifi:
+[   14.325676] s31radio: wifi: [ADDBA]RX addba response, status:0, tid:2/tb:0(0xa1), bufsize:24, batimeout:0, txa_wnd:24
+[   15.472647] random: crng init done
+write: range flash 01c00000 length 00400000, erases 0, programs 41, full cycles 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 14663 (8936675 bytes), writes 15 (1873 bytes; chunks programmed 41, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 41, ok 41, failed 0 (last errno 0, SBI error 0), other hart held 41, offline 0
+ns: other hart held after 28875 (max 7525125), interrupts off 100563 (max 390062), other hart inside OpenSBI 108125 (max 346437)
+write: range flash 01c00000 length 00400000, erases 0, programs 41, full cycles 0
+write: interrupts off per erase, ns: last 0, mean 0, max 0; per program: last 100563, mean 147387, max 390062
+write: max CPU cycles from the command until the flash was idle: erase 0, program 26964; seed of the last cycle run 0
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 1280, until idle 12624, status polls 18
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 14663 (8936675 bytes), writes 15 (1873 bytes; chunks programmed 41, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+last: seq 41 func 1a step 0 flags 01 (peer stalled)
+spimem1 as found (cmd ctrl clock user user1 user2 misc cache_fctrl waiti sus_ctrl sus_cmd sus_status):
+  00000000 012c200c 80000000 00000000 00000000 70000099 00000002 00000000 00050001 08002000 00057575 7a7a0000
+spimem0 before (ctrl user user1 user2 rd_status cache_fctrl): 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+spimem0 after                                               : 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+mhcr 00001030 stall reg 00ff0000 stalled 00000000 autoload 0 0 0 spimem1 restore diff 0
+cycles, last (max): stall 190 (196), writeback 9583 (91111), suspend 1224 (1242), commands 17385 (31731), resume 663 (702), caches off 19272 (33618), whole call 29375 (122039)
+mtd:data                  4096       936      3160  23% /data
+flash 0100000..02fffff boot FIT slot          crc32 fec570db sha256 ff14841e45b5a48d
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 f1d021e0 sha256 051a0427ecd90aa9
+flash 0c00000..1bfffff root filesystem slot   crc32 0fdaec2e sha256 983c407c11234119
+flash 1c00000..1dfffff storage below scratch  crc32 680c28c0 sha256 fb418b15586058ae
+flash 1e01000..1ffffff storage above scratch  crc32 d8a38ad9 sha256 628a6a3ea1e54b9e
+flash 1e00000..1e00fff scratch sector         crc32 0d3a13eb sha256 2f24604b6d5eed8f
+
+===== checkA-prepare (13:41:18) =====
+$ cat /data/boots; umount /data && echo unmounted; time s31mtd erase 0 400000; grep "interrupts off per erase" /proc/s31flash; s31mtd classify; grep -E "^mtd:|STOPPED" /proc/s31flash; sync; reboot
+7
+unmounted
+s31mtd: 1024 blocks erased in 22.89 s
+real	0m 22.91s
+user	0m 0.07s
+sys	0m 22.57s
+write: interrupts off per erase, ns: last 22434063, mean 21138420, max 29054875; per program: last 100563, mean 147387, max 390062
+erased
+s31mtd: /dev/mtd1: 0 of 1024 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 15687 (13130979 bytes), writes 15 (1873 bytes; chunks programmed 41, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+
+===== checkA-poll (13:42:10) =====
+$ while :; do e=$(grep "^mtd: reads" /proc/s31flash | sed "s/.*erases \([0-9]*\) .*//"); echo "$(cut -d" " -f1 /proc/uptime) erases $e"; [ "$e" -ge 1024 ] && break; usleep 300000; done
+23.64 erases 1024
+
+===== checkA-boot1 (13:42:18) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; cut -d" " -f1,2 /run/s31wifi.status; dmesg | grep -E "s31data|cfg80211: connected after|disconnected|jffs2" | sed "s/bssid.*//"; grep -E "^mtd:|interrupts off per erase|STOPPED" /proc/s31flash; df -k /data | tail -n 1; cat /data/boots; cat /usr/bin/s31data | head -60
+31.94
+mounted (region was erased), boots 1
+20.43 connected
+[    0.369731] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.511435] s31data: mounted (region was erased), boots 1
+[   10.929733] s31radio: cfg80211: connected after 2903 ms: channel 6, association id 18, 1 frames heard, bss from the search, security WPA, port authorized
+write: interrupts off per erase, ns: last 13986875, mean 13339389, max 18242563; per program: last 192500, mean 204891, max 361375
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 3075 (8650788 bytes), writes 1034 (12556 bytes; chunks programmed 1036, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+mtd:data                  4096       208      3888   5% /data
+1
+#!/bin/sh
+# /data: the JFFS2 filesystem on the storage window of the flash (MTD device
+# "data", the top 4 MiB; docs/storage/). Started once from inittab, after the
+# other mounts; it never holds up the boot, and whatever happens the result is
+# one line in /run/s31data.status and in the kernel log.
+#
+# What it does with the region depends on what the region holds (s31mtd classify):
+#   erased    mount; JFFS2 erases the blocks once more in the background and
+#             marks them (that is the "format", about half a minute, once)
+#   stage1    only the leftovers of the flash write tests of stage 1 (the
+#             scratch sector and the two address patterns): erase those blocks,
+#             then as above
+#   jffs2     mount
+#   unknown   anything else is left alone and not mounted: a JFFS2 mount would
+#             erase every block it does not recognise. Look at it, then
+#             "s31mtd erase-used" by hand if it may go.
+# What may be written is decided by the boot chain (OpenSBI), and /proc/s31flash
+# shows it. If it accepts less than the whole region (the stage 1 chain: one
+# sector) nothing can be formatted, so an erased region or the test leftovers
+# are left as they are, and a filesystem that is there is mounted read only.
+#
+# Stage 3 keeps nothing on /data but a boot counter, /data/boots, as a self-test.
+# Host key, authorized_keys and Wi-Fi settings stay in the image.
+ST=/run/s31data.status
+say() {
+	echo "$*" > "$ST"
+	echo "s31data: $*" > /dev/kmsg 2>/dev/null
+}
+
+if grep -q " /data jffs2 " /proc/mounts; then
+	exit 0
+fi
+s31mtd dev > /dev/null 2>&1 || { say "not mounted: no MTD device \"data\" (kernel or OpenSBI without it)"; exit 0; }
+state=$(s31mtd classify 2> /run/s31data.classify) || { say "not mounted: the storage region cannot be read"; exit 0; }
+win=$(sed -n 's/^OpenSBI: .*storage window flash \([0-9a-f]*\) length \([0-9a-f]*\).*/\1 length \2/p' /proc/s31flash 2> /dev/null)
+wr=$(sed -n 's/^write: range flash \([0-9a-f]*\) length \([0-9a-f]*\).*/\1 length \2/p' /proc/s31flash 2> /dev/null)
+if [ -z "$win" ] || [ "$win" != "$wr" ]; then
+	why="the boot chain accepts writes for ${wr:-no part} of the region $win only"
+	case "$state" in
+	jffs2)
+		mount -t jffs2 -o ro,noatime mtd:data /data 2> /run/s31data.mount &&
+			say "mounted read only: $why (boots $(cat /data/boots 2> /dev/null))" ||
+			say "not mounted: $why, and the read-only mount failed ($(tail -n 1 /run/s31data.mount))"
+		;;
+	erased|stage1)
+		say "not mounted: $why, so it cannot be formatted (region is $state)"
+		;;
+	*)
+		say "not mounted: the region holds data that is neither JFFS2 nor the stage 1 test patterns; left untouched ($(cat /run/s31data.classify))"
+		;;
+	esac
+	exit 0
+fi
+case "$state" in
+erased|jffs2)
+	;;
+stage1)
+	s31mtd erase-used 2> /run/s31data.erase || {
+		say "not mounted: the region holds the stage 1 test patterns and erasing them failed ($(tail -n 1 /run/s31data.erase))"
+		exit 0
+
+===== checkA-boot1-wifi (13:42:33) =====
+$ dmesg | grep -E "s31radio: (cfg80211|wifi:.*(state|connect|auth|assoc))|s31wifi|udhcpc" | sed "s/bssid.*//; s/with [^,]*,/with NAME,/" | head -40; cat /usr/bin/s31wifi | grep -n -E "status|udhcpc|uptime" | head -30
+[    2.170572] s31radio: cfg80211: wlan0 registered on phy0, station address from eFuse
+[    3.800988] s31radio: cfg80211: open: esp_wifi_get_mac 0, station address equals wlan0's
+[    3.822169] s31radio: cfg80211: tx power limit 20.00 dBm
+[    3.839096] s31radio: cfg80211: open: esp_wifi_get_country 0: "01" start channel 1, 11 channels, max tx power 20, policy auto
+[    3.875204] s31radio: cfg80211: power save off (receiver always on)
+[    3.933166] s31radio: cfg80211: synth 0 verbose 0 join 1 txforce 0
+[    6.741485] s31radio: cfg80211: key for the next connect: set (PSK)
+[   10.559185] s31radio: wifi: state: init -> auth (0xb0)
+[   10.595652] s31radio: wifi: state: auth -> assoc (0x0)
+[   10.626998] s31radio: wifi: state: assoc -> run (0x10)
+[   10.709873] s31radio: wifi: connected with NAME, aid = 18, channel 6, BW20, 
+[   10.929733] s31radio: cfg80211: connected after 2903 ms: channel 6, association id 18, 1 frames heard, bss from the search, security WPA, port authorized
+[   10.945729] s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+[   16.990870] s31radio: cfg80211: access point close (signal -17 dBm): transmit power limit capped
+[   17.006671] s31radio: cfg80211: tx power limit 5.00 dBm (access point close)
+6:# Started from inittab (respawn). Status: /run/s31wifi.status
+11:st() { echo "$(cut -d' ' -f1 /proc/uptime) $*" > /run/s31wifi.status; }
+19:		killall udhcpc 2>/dev/null
+27:			udhcpc -i wlan0 -t 8 -n -q >/dev/null 2>&1
+28:			udhcpc -i wlan0 -b -S >/dev/null 2>&1
+
+===== checkA2-prepare (13:42:41) =====
+$ umount /data && echo unmounted; s31mtd erase 0 400000; s31mtd classify; sync; reboot
+unmounted
+s31mtd: 1024 blocks erased in 20.71 s
+erased
+s31mtd: /dev/mtd1: 0 of 1024 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+
+===== checkA2-boot2 (13:43:31) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; cut -d" " -f1,2 /run/s31wifi.status; dmesg | grep -E "cfg80211: connected after" | cut -c1-60; grep "^mtd: reads" /proc/s31flash | sed "s/.*erases/erases/"; cat /data/boots
+22.57
+mounted (region was erased), boots 1
+20.24 connected
+[   11.169438] s31radio: cfg80211: connected after 2964 ms: 
+erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+1
+
+===== checkA3-prepare (13:43:32) =====
+$ umount /data && echo unmounted; s31mtd erase 0 400000; s31mtd classify; sync; reboot
+unmounted
+s31mtd: 1024 blocks erased in 20.81 s
+erased
+s31mtd: /dev/mtd1: 0 of 1024 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+
+===== checkA3 console poll (serial console, boot with an erased region) =====
+[    3.911442] s31data: mounted (region was erased), boots 1
+T 4.34 erases 35
+T 5.27 erases 81
+T 6.35 erases 134
+T 7.11 erases 193
+T 8.10 erases 234
+T 9.04 erases 290
+[   10.126304] s31radio: cfg80211: connected after 2977 ms: channel 6, association id 34, 1 frames heard, bss from the search, security WPA, port authorized
+T 10.34 erases 357
+T 11.29 erases 428
+T 11.98 erases 464
+T 12.84 erases 500
+T 13.85 erases 558
+T 14.92 erases 624
+T 15.82 erases 687
+T 16.58 erases 727
+T 17.39 erases 756
+T 18.39 erases 803
+T 19.57 erases 866
+T 20.22 erases 919
+T 21.12 erases 954
+T 21.98 erases 1022
+T 22.32 erases 1024
+
+===== checkA3-boot3 (13:44:30) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; cut -d" " -f1,2 /run/s31wifi.status; dmesg | grep -E "cfg80211: connected after|disconnected" | cut -c1-60; grep -E "^mtd: reads|interrupts off per erase|STOPPED" /proc/s31flash; cat /data/boots; df -k /data | tail -n 1; free
+32.33
+mounted (region was erased), boots 1
+20.56 connected
+[   10.126304] s31radio: cfg80211: connected after 2977 ms: 
+write: interrupts off per erase, ns: last 14263063, mean 13329313, max 18511437; per program: last 209187, mean 224242, max 362563
+mtd: reads 3075 (8650788 bytes), writes 1034 (12556 bytes; chunks programmed 1036, left out as nothing to clear 0), erases 1024 (1024 sectors), refused by OpenSBI 0, other errors 0
+1
+mtd:data                  4096       208      3888   5% /data
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4472       20028          28        1280       19708
+Swap:             0           0           0
+
+===== step12-prepare (13:44:43) =====
+$ sh /tmp/data-accept.sh files; (sh /tmp/data-accept.sh loop > /tmp/loop.out 2>&1 & p=$!; sleep 5; kill $p); tail -n 1 /tmp/loop.out; rm -f /data/c/*.tmp; sh /tmp/data-accept.sh check; sync; df -k /data | tail -n 1; grep -E "^mtd: reads|STOPPED" /proc/s31flash; python3 /tmp/wincrc.py
+files written: 104 entries, 212 KiB
+ok
+DONE 40
+checked 102 files of /data/t
+write loop: files 41, highest 40, damaged 0, left-over temporary files 0
+ok
+mtd:data                  4096       496      3600  12% /data
+mtd: reads 8434 (9576880 bytes), writes 16773 (1362529 bytes; chunks programmed 36076, left out as nothing to clear 161), erases 1235 (1235 sectors), refused by OpenSBI 0, other errors 0
+flash 0100000..02fffff boot FIT slot          crc32 fec570db sha256 ff14841e45b5a48d
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 f1d021e0 sha256 051a0427ecd90aa9
+flash 0c00000..1bfffff root filesystem slot   crc32 0fdaec2e sha256 983c407c11234119
+flash 1c00000..1dfffff storage below scratch  crc32 a723679a sha256 c5e95fdd52b39c50
+flash 1e01000..1ffffff storage above scratch  crc32 faf44c57 sha256 ad07478ac8cdde46
+flash 1e00000..1e00fff scratch sector         crc32 0d3a13eb sha256 2f24604b6d5eed8f
+
+===== step12-after-reset (13:50:31) =====
+$ cut -d" " -f1 /proc/uptime; cat /run/s31data.status; dmesg | grep -iE "jffs2|s31data|s31flash"; sh /tmp/data-accept.sh check; df -k /data | tail -n 1; cat /data/boots
+26.45
+mounted (region was jffs2), boots 2
+[    0.369958] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    2.097913] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.102499] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    2.114837] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+[    3.319369] s31data: mounted (region was jffs2), boots 2
+checked 102 files of /data/t
+write loop: files 41, highest 40, damaged 0, left-over temporary files 0
+ok
+mtd:data                  4096       496      3600  12% /data
+2
+
+===== step12-regression (13:50:35) =====
+$ sh /tmp/reg.sh 2>&1
+== uname
+#44 SMP Mon Dec 14 10:29:19 MST 2026
+== join
+11.75 connected <address>/24
+== /data
+mounted (region was jffs2), boots 2
+== info 100
+status 0
+calls 100, ok 100, failed 0 (last errno 0, SBI error 0), other hart held 100, offline 0
+first info: id 1940c8 sr1 00 sr2 02 sr3 00; later calls that differ: 0
+== window reads
+read 1ff0000 64 -> status 0; read flash 01ff0000 length 64: equal to the mapped window
+read 1f80000 64 -> status 0; read flash 01f80000 length 64: equal to the mapped window
+read 1c00000 64 -> status 0; read flash 01c00000 length 64: equal to the mapped window
+read 1e00000 64 -> status 0; read flash 01e00000 length 64: equal to the mapped window
+read 1ffffc0 64 -> status 0; read flash 01ffffc0 length 64: equal to the mapped window
+== refusals
+read 100000 16 -> status 1, sh: write error: Invalid argument
+read c00000 16 -> status 1, sh: write error: Invalid argument
+read 1bfffff 2 -> status 1, sh: write error: Invalid argument
+read 1fffff0 64 -> status 1, sh: write error: Invalid argument
+read 1c00000 65 -> status 1, sh: write error: Invalid argument
+== 300 x /bin/true
+300 x /bin/true in 5.43 s
+300 x /bin/true in 5.44 s
+300 x /bin/true in 5.44 s
+== python
+python3 -c pass: 1.69 s, exit 0
+python3 -c pass: 1.10 s, exit 0
+python3 -c pass: 1.10 s, exit 0
+ssl sqlite3 zlib import ok
+== scans
+scan 1: 14 BSS
+scan 2: 19 BSS
+scan 3: 21 BSS
+scan 4: 22 BSS
+scan 5: 23 BSS
+== link
+Connected
+	signal: -18 dBm
+== bluetooth (passive)
+hci0 up: ok
+501 reports in 501 events (50 per second), 59 advertisers (17 public, 42 random), rssi -95 to -41 dBm, 0 reports in the second after disable
+ reports -72 dBm; advertisers by their strongest report: median -74 dBm, 13 of 59 below -85 dBm
+wake waits 1, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+== httpd
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+== dmesg
+lines: 0
+== memory
+              total        used        free      shared  buff/cache   available
+Mem:          25780        5156       12900          56        7724       18700
+== temperature
+55478
+REGRESSION_DONE
+httpd from the workstation: 200
+httpd from the workstation: 200
+httpd from the workstation: 200
+20 packets transmitted, 20 received, 0% packet loss, time 3812ms
+rtt min/avg/max/mdev = 4.755/6.351/12.160/2.216 ms
+
+===== final-clean (13:51:39) =====
+$ sh /tmp/data-accept.sh clean; ls -la /data; sync; sleep 20; df -k /data | tail -n 1; grep -E "^mtd: reads|STOPPED" /proc/s31flash; sync; reboot
+ok
+total 1
+drwxr-xr-x    3 root     root             0 Jan  1 00:01 .
+drwxr-xr-x    1 root     root           300 Jan  1 00:00 ..
+-rw-r--r--    1 root     root             2 Jan  1 00:00 boots
+mtd:data                  4096       208      3888   5% /data
+mtd: reads 571 (447984 bytes), writes 600 (37270 bytes; chunks programmed 1068, left out as nothing to clear 5), erases 108 (108 sectors), refused by OpenSBI 0, other errors 0
+
+===== final-state (13:52:21) =====
+$ while [ $(cut -d. -f1 /proc/uptime) -lt 40 ]; do sleep 2; done; cut -d" " -f1 /proc/uptime; uname -v; cat /run/s31data.status; cut -d" " -f1,2 /run/s31wifi.status; ls -la /data; cat /data/boots; df -k /data | tail -n 1; grep " /data " /proc/mounts; dmesg | grep -iE "jffs2|s31data"; cat /proc/s31flash | head -9; free | head -2; cat /sys/class/hwmon/hwmon0/temp1_input; ps | grep -E "dropbear|httpd|s31wifi|data-accept|radio-load|wget" | grep -v grep; dmesg | grep -c -E "Oops|BUG:|WARNING:|rcu.*stall"
+40.06
+#44 SMP Mon Dec 14 10:29:19 MST 2026
+mounted (region was jffs2), boots 3
+11.84 connected
+total 1
+drwxr-xr-x    3 root     root             0 Jan  1 00:00 .
+drwxr-xr-x    1 root     root           300 Jan  1 00:00 ..
+-rw-r--r--    1 root     root             2 Jan  1 00:00 boots
+3
+mtd:data                  4096       208      3888   5% /data
+mtd:data /data jffs2 rw,noatime 0 0
+[    0.368823] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    3.385664] s31data: mounted (region was jffs2), boots 3
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 23, ok 23, failed 0 (last errno 0, SBI error 0), other hart held 23, offline 0
+ns: other hart held after 61500 (max 7664312), interrupts off 173750 (max 23409625), other hart inside OpenSBI 21787125 (max 23417437)
+write: range flash 01c00000 length 00400000, erases 5, programs 18, full cycles 0
+write: interrupts off per erase, ns: last 21778750, mean 22172287, max 23409625; per program: last 173750, mean 180204, max 329250
+write: max CPU cycles from the command until the flash was idle: erase 7456680, program 23748; seed of the last cycle run 0
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 1280, until idle 13812, status polls 20
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 1
+mtd: reads 2071 (4492037 bytes), writes 16 (340 bytes; chunks programmed 18, left out as nothing to clear 0), erases 5 (5 sectors), refused by OpenSBI 0, other errors 0
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4504       20000          28        1276       19676
+54163
+   46 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+   47 root     {s31wifi} /bin/sh /usr/bin/s31wifi
+   48 root     /usr/sbin/httpd -f -p 80 -h /tmp/www
+  126 root     /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key -2 8
+0
+
+===== step 12: esptool read-flash (workstation) =====
+esptool v5.7.0
+Serial port <port>:xx:xx:xx:xx:xx-if00:
+Connecting...
+Connected to ESP32-S31 on <port>:xx:xx:xx:xx:xx-if00:
+Chip type:          ESP32-S31NRV32 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz, Embedded PSRAM 32MB (AP)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 921600...
+Changed.
+Configuring flash size...
+Read 33554432 bytes from 0x00000000 in 212.3 seconds (1264.3 kbit/s) to 'out/backup/s31_post-stage2_32MB_2026-12-14.bin'.
+Staying in bootloader.
+
+===== step 12: esptool verify-flash (workstation) =====
+esptool v5.7.0
+Serial port <port>:xx:xx:xx:xx:xx-if00:
+NOTE: Pre-connection option "no-reset" was selected. Connection may fail if the chip is not in bootloader or flasher stub mode.
+Connecting...
+Connected to ESP32-S31 on <port>:xx:xx:xx:xx:xx-if00:
+Chip type:          ESP32-S31NRV32 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz, Embedded PSRAM 32MB (AP)
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+Stub flasher is already running. No upload is necessary.
+Changing baud rate to 921600...
+Changed.
+Configuring flash size...
+Verifying 0x9800 (38912) bytes at 0x00002000 in flash against 'src/known-good-bootchain/spl_app.flash32.bin'...
+Verification successful (digest matched).
+Verifying 0x421c8 (270792) bytes at 0x00100000 in flash against 'src/flash-write/stage2/u-boot.stage2.itb'...
+Verification successful (digest matched).
+Verifying 0x28b8 (10424) bytes at 0x00300000 in flash against 'src/known-good-32m-nonxip-4/esp32s31-zero.dtb'...
+Verification successful (digest matched).
+Verifying 0x52a7b4 (5416884) bytes at 0x00500000 in flash against 'src/known-good-32m-nonxip-4/fit_kernel.itb'...
+Verification successful (digest matched).
+Verifying 0xe47000 (14970880) bytes at 0x00c00000 in flash against 'src/known-good-32m-nonxip-4/rootfs.cramfs'...
+Verification successful (digest matched).
+Hard resetting with a watchdog...
+
+===== step 12: tools/storage/dumpcmp.py post-stage1 post-stage2 --ignore 0x100000:0x43000 --ignore 0x500000:0x530000 --ignore 0xc00000:0xe50000 --ignore 0x1c00000:0x400000 =====
+out/backup/s31_post-stage1_32MB_2026-12-14.bin
+flash 0000000..00fffff unmapped start (SPL)   crc32 91d51c09 sha256 547f0c2172200391
+flash 0100000..02fffff boot FIT slot          crc32 93ba6a6f sha256 2bc81b5f6dc0dd33
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 8ef15208 sha256 8b26af49a476b3e2
+flash 0c00000..1bfffff root filesystem slot   crc32 86cf5990 sha256 5301581d0f96495c
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 17897577 sha256 98503bfb8a0dd4b2
+out/backup/s31_post-stage2_32MB_2026-12-14.bin
+flash 0000000..00fffff unmapped start (SPL)   crc32 91d51c09 sha256 547f0c2172200391
+flash 0100000..02fffff boot FIT slot          crc32 fec570db sha256 ff14841e45b5a48d
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 f1d021e0 sha256 051a0427ecd90aa9
+flash 0c00000..1bfffff root filesystem slot   crc32 0fdaec2e sha256 983c407c11234119
+flash 1c00000..1dfffff storage below scratch  crc32 a723679a sha256 c5e95fdd52b39c50
+flash 1e01000..1ffffff storage above scratch  crc32 faf44c57 sha256 ad07478ac8cdde46
+flash 1e00000..1e00fff scratch sector         crc32 0d3a13eb sha256 2f24604b6d5eed8f
+scratch sector 1e00000: 4080 bytes differ
+outside the scratch sector and the ignored ranges: identical

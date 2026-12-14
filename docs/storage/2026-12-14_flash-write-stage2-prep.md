@@ -751,3 +751,146 @@ settings on `/data`) are separate decisions after these numbers.
   an erase are a separate question (design, section 2a).
 - The emulator test kernel differs from the board kernel by one option, and its OpenSBI
   from the candidate by two constants.
+
+## RESULT (2026-12-14): stage 2 written to the board, stages 2 and 3 accepted
+
+The owner approved the third write of `0x100000`. `verify-flash` of all slots matched
+first; then `u-boot.stage2.itb` was written (hash verified). BOOT was not needed. Kernel
+`#44`, root filesystem of `src/known-good-32m-nonxip-4/`. Every step of section 9 passed;
+no stop condition occurred; nothing was changed in the kernel, the root filesystem or
+OpenSBI. Raw output: `docs/logs/2026-12-14_hw-flash-write-stage2-acceptance.txt`.
+
+### Steps of section 9
+
+| Step | Result |
+|---|---|
+| 1 Boot, unchanged rest | `erase and program accepted for flash 01c00000 length 00400000`, `mtd1 "data": ... writable`. Device tree, kernel and root filesystem lines of `wincrc.py` as in section 6. New boot FIT line: `crc32 fec570db sha256 ff14841e45b5a48d` |
+| 2 First-use format | `mounted (region was stage1), boots 1` at 4.64 s; `32 blocks erased in 1.13 s`; associated at 9.9 s, address at 19.0 s (other boots: 6.8 and 10.9 to 11.8 s). `erases 1056`, 0 refused, 0 errors. **The end of the format was not timed on this boot** (first look at 73 s, already done); timed in the extra check below. Interrupts off per erase: mean 13.2 ms, max 24.6 ms. `df`: 4096 KiB, 208 used, 3888 available. `free`: 15,060 kB free, 19,164 available. `boots` 1. No `jffs2:` line but the version |
+| 3 baseline, 60 s | 94 downloads of 2 MB, 0 failed; BLE 45, 56, 41 reports per second; ping 360 of 360, max 140 ms; 58.1 C |
+| 3 `erase 0 400000` under traffic | 1024 erases in 23.65 s; interrupts off per erase mean 18.9 ms, max 22.2 ms; 117 downloads in 90 s, 0 failed; BLE 33 (during the erase), 55, 45; ping 510 of 510, max 483 ms (five replies above 200 ms: 222, 227, 242, 367, 483; baseline max 140); 0 wake targets missed; 0 disconnects; 60.3 C |
+| 3 `blank` | ok, 0.46 s |
+| 3 `fill 0 400000 1` under traffic | 65,536 chunks in 55.69 s (0.85 ms per chunk, 74 KiB/s; the expected 31 s was the idle rate of stage 1); interrupts off per program mean 169 us, max 433 us; 120 downloads in 90 s, 0 failed; BLE 41, 37, 43; ping 510 of 510, max 103 ms; 0 wake targets missed; 0 disconnects; 61.6 C |
+| 3 `verify`, `wincrc.py` | ok, 0.56 s; the four slot lines as in step 1 |
+| 4 Parts | 3 blocks erased, blank; everything below and above verifies; 522 bytes unaligned across pages verify, the bytes before and after still `ff` |
+| 5 Refusals | 9 of 9 `/proc/s31flash` commands "Invalid argument" (8 of them reached OpenSBI and were refused there, `SBI error -3`); `dd` past the end "No space left on device"; erase with the device open "Resource busy". `mtd:` line: refused by OpenSBI 0, other errors 0. Nothing stopped; the data verified again afterwards, slot lines unchanged |
+| 6 Erase, idle | 1024 erases (every sector full of data) in 29.86 s; interrupts off mean 23.4 ms, max 37.2 ms; `classify`: `erased` |
+| 6 Format | `mounted (region was erased), boots 1`; 1024 erases in about 17 s (70 done 1.3 s after the mount, 984 after 16 s); interrupts off mean 13.5 ms, max 20.7 ms; 1,036 chunks programmed |
+| 6 RAM | across the mount and the format: `used` 4,636 to 4,836 kB, slab 1,940 to 2,344 kB. Across `umount` and `mount` afterwards: `used` 4,664 to 4,988 kB. About 0.2 to 0.4 MB (estimated 0.5) |
+| 6 Mount time, empty | 0.04 s. `dmesg`: no `jffs2:` line but the version |
+| 7 Files | 104 entries written, 102 checksums ok, symlink and deleted file right; after `umount` and `mount` (0.06 s with 212 KiB of files) the same |
+| 7 Fill | 54 files of 64 KiB in each of the two rounds (expected 58: the 212 KiB of test files were there), then "No space left on device", delete, `check` ok, `df` back to 384 used. 6 min 8 s for both rounds, 19 KiB/s. Device: 25.4 MB programmed in 466,070 chunks for 6.9 MB of file data, 6,689 erases; interrupts off per erase mean 29.3 ms, max 38.3 ms |
+| 8 baseline, 120 s | 211 downloads, 0 failed; BLE 45, 45, 41; ping 660 of 660, max 155 ms; 62.1 C |
+| 8 1000 rewrites under traffic | all 1000 written in 137.6 s (138 ms each; the traffic ran for the first 120 s); 397 sectors erased, 37,462 chunks programmed (1.54 MB); interrupts off per erase mean 24.8 ms, max 28.0 ms, per program max 429 us; 149 downloads (29 % fewer), 0 failed; BLE 35, 35, 34 (about 20 % lower); ping 660 of 660, max 128 ms; wake targets missed 0, not rescued 0; 0 disconnects; 62.9 C; `check` ok, the file holds number 999 |
+| 9 Reboot | `mounted (region was jffs2), boots 2` at 3.42 s; `check` ok; `df` 396 used, as before the reboot |
+| 10 Five resets in the write loop | table below: 5 of 5 mounted with the next boot number, 0 damaged files, the highest file 2 or 3 above the number noted |
+| 11 Stand-ins for a fsck | (a) no `jffs2:` line but the version; (b) `check` ok, 306 files hashed; (c) mount 0.08 s (936 KiB used), the two lists equal, `df` equal; (d) 132 s after the mount no new line; (e) no `STOPPED`, 0 refused, 0 errors |
+| 12 Rest of the flash | `wincrc.py`: the four slot lines as in step 1. Dump read in 212 s; `verify-flash`: five digests match; `dumpcmp.py`: `outside the scratch sector and the ignored ranges: identical`. After the reset: `mounted (region was jffs2)`, `check` ok, regression below |
+
+Step 10. The delay between the start of the loop and the number noted was 6 to 14 s; the
+reset came 1 to 2 s after that. From the third run on the loop was deleting old files, so
+erases were running.
+
+| Reset | Last file reported | Erases in that run | After the boot: status | Highest file | Damaged | Left-over temporary file | `jffs2:` lines |
+|---|---|---|---|---|---|---|---|
+| 1 | 48 | 0 | `mounted (region was jffs2), boots 3` | 51 | 0 | 1 | version only |
+| 2 | 150 | 0 | boots 4 | 153 | 0 | 1 | version only |
+| 3 | 247 | 49 | boots 5 | 249 | 0 | 1 | version only |
+| 4 | 283 | 64 | boots 6 | 285 | 0 | 0 | version only |
+| 5 | 339 | 74 | boots 7 | 341 | 0 | 1 | version only |
+
+The "wrong data CRC" notice that the emulator cuts produced did not appear once, neither
+at the mounts nor after the two minutes of step 11.
+
+Regression after step 12 (as in section 6): `info 100` 100 ok, `id 1940c8 sr1 00 sr2 02
+sr3 00`, 0 differ; 5 reads through SPIMEM1 equal to the window; 5 of 5 read refusals;
+300 x `/bin/true` 5.43, 5.44, 5.44 s; `python3 -c pass` 1.69, 1.10, 1.10 s, `ssl`,
+`sqlite3`, `zlib` import; 5 scans with 14 to 23 BSS; link -18 dBm; passive BLE scan 501
+reports in 10 s, 59 advertisers, 0 wake targets missed; httpd three times locally and 200
+three times from the workstation; ping 20 of 20; no Oops, BUG, WARNING or RCU stall line.
+
+### Extra check: the format at boot, under the Wi-Fi join
+
+Run after step 11 (the filesystem of steps 6 to 11 was no longer needed): `umount`,
+`s31mtd erase 0 400000` (22.9, 20.7 and 20.8 s), `reboot`, three times. The first try
+could not see the end of the format (ssh answers only once the address is there); the
+second sent its command to the console before the shell was up; the third polled
+`/proc/s31flash` from the serial console.
+
+| Boot with an erased region | Mounted | Associated | Address (`s31wifi.status`) | 1024 erases done |
+|---|---|---|---|---|
+| first boot after the write (region `stage1`) | 4.64 s | 9.9 s | 19.0 s | not timed |
+| 1 | 3.51 s | 10.9 s | 20.4 s | before 23.6 s |
+| 2 | not read | 11.2 s | 20.2 s | before 22.6 s |
+| 3 | 3.91 s | 10.1 s | 20.6 s | 22.3 s (35 at 4.3 s, 500 at 12.8 s, 1022 at 22.0 s) |
+| for comparison, boots without a format (steps 9, 10, 12) | 3.3 to 3.6 s | 6.8 s | 10.9 to 11.8 s | - |
+
+The join works at the first attempt every time (`connected after 2.9 s`, one handshake).
+It is late: the association by 3 to 4 s, the address by 9 s. The address arrives when the
+format is nearly over. Why DHCP needs 9 s instead of 4 during the erases was not
+determined (lost replies and the 3 s retry of `udhcpc` would fit; not captured). It
+happens once in the life of a filesystem.
+
+### What the numbers say
+
+- **Erase time depends on what the sector holds, and it moved during the day.** A sector
+  that is already erased: 13 ms. A sector holding only a clean marker: 19 ms mean. A full
+  sector: 23.4 ms mean on the idle run, 24.8 ms in the rewrites, 29.3 ms mean and 38.3 ms
+  maximum in the fill rounds, 21 ms in the erases of the extra check an hour later. The
+  longest stop of both harts is therefore 38 ms, not the 27.5 ms of stage 1. Whether the
+  fill rounds were slower because of the data, the temperature (59 to 63 C) or something
+  else was not determined. Still far from the data sheet's 400 ms.
+- **Bulk rates.** Erase of everything: 21 to 30 s. Raw fill: 56 s under traffic (idle not
+  measured). Through JFFS2 to the limit: 19 KiB/s, with 3.7 bytes programmed and one erase
+  per KiB of file data (the test writes 1 KiB at a time; the collector works hardest near
+  full). Small files on a nearly empty filesystem: 138 ms per rewrite of 1 KiB, 1.5 bytes
+  programmed per byte and 0.4 erases per rewrite.
+- **Radio during write load** (8.6): no lost ping, no failed download, no missed wake
+  target, no disconnect in any run. Downloads 29 % fewer and BLE reports about 20 % fewer
+  during continuous small rewrites; five ping replies of 222 to 483 ms in the 1024
+  back-to-back erases under traffic. Garbage collection needs no bounding for the intended use (rare, explicit
+  writes); a writer that never stops costs a third of the download rate.
+- **Usable space**: 3,888 KiB on an empty filesystem; 54 files of 64 KiB next to 212 KiB of
+  others before "No space left".
+
+### Deviations from the written procedure
+
+- Step 2: the end of the first format was not timed (see the table); `/run/s31data.erase`
+  still holds the line of the first boot on later boots that erase nothing with `s31mtd`.
+- Step 3: the fill took 56 s, not 31 s. No failure: the estimate was the idle rate.
+- Step 6: a polling loop of the test (a `grep` that matched two lines) did not end; its
+  ssh session was closed from the workstation. The samples it printed are the timing of
+  the format. Nothing on the board was affected.
+- Step 7: the test files are 212 KiB, not 0.5 MiB (the script overwrites its 300 KiB file
+  with 150 KiB), so "mount time with files" is for that size; 0.08 s with 936 KiB in
+  step 11.
+- Step 8: the 1000 rewrites needed 18 s more than the 120 s of traffic.
+- The extra check sits between steps 11 and 12 and ran three times. Before the dump of
+  step 12 the test files were written again (`files`, and the loop for 5 s: 41 files), so
+  that the `check` after the reset had something to check. The dump therefore also covers
+  the three extra erase and format rounds.
+- The five read addresses of the regression no longer hold the test patterns; the reads
+  compare the two read paths on whatever is there.
+- Wear spent by all of this: about 19,000 sector erases, 18 per sector on average (8.3
+  said under 10).
+
+### Not covered
+
+- A power cut (the flash kept its supply in every reset), a cold power cycle, and what the
+  ROM and the SPL do with a busy flash. A reset inside the 13 to 38 ms of an erase was not
+  aimed at: five resets at random moments of a loop that erases part of the time.
+- Uploads and BLE connections during erase bursts; an erase of 100 ms or more.
+- The read-only mount under the stage 1 boot chain, on the board.
+- The raw fill rate without traffic; why the erase time rose in the fill rounds; why DHCP
+  is slow during the format.
+- Hours of use, a filesystem kept nearly full for long, the XIP kernel.
+
+### Board state at the end
+
+`0x100000`: `u-boot.stage2.itb` (verified). Kernel `#44`, root filesystem and device tree
+unchanged (verified). `/data`: the filesystem formatted in the last round of the extra
+check, mounted read-write, test files removed (`data-accept.sh clean`), 208 KiB used, 3,888
+available, only `boots` on it, which reads 3. (The first filesystem of the day counted to
+7.) Joined, ssh and httpd answer. Dump after the acceptance:
+`out/backup/s31_post-stage2_32MB_2026-12-14.bin` (holds the Wi-Fi credentials). Six
+sessions in the ROM loader (the five resets of step 10, and the dump with the
+verification), each ended by a watchdog reset.

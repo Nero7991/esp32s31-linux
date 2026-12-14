@@ -317,12 +317,22 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
     address; `riscv set_mem_access progbuf` reads what the CPU sees, the system bus reads the
     PSRAM die behind the cache (stale for hot lines).
 
-- **Writable flash (2026-12-14): stage 1 is on the board and accepted** (stage 0 before
-  it): one scratch sector at flash `0x1E00000` can be erased and programmed from Linux; a
-  real sector erase freezes both harts for 24 ms (27 max), a 64-byte program for 0.15 ms;
-  1 sector rewrite per second under traffic cost no ping, no download and no BLE wake
-  target. Stage 2 (MTD over the 4 MiB window, a third write of `0x100000`) is the next
-  decision. Design: flash commands run in OpenSBI (M-mode, internal SRAM) with the
+- **Writable flash (2026-12-14): `/data` is a JFFS2 filesystem on the top 4 MiB of the
+  flash, in use.** The stage 2 boot chain is on the board (`0x100000`,
+  `src/flash-write/stage2/u-boot.stage2.itb`, OpenSBI `5864772a`) and stages 2 and 3 passed
+  the acceptance: 3.8 MiB usable, mount in 0.04 to 0.08 s, about 0.3 MB of RAM,
+  `/usr/bin/s31data` mounts it at boot and counts boots in `/data/boots`. Every erase
+  freezes both harts: 13 ms for an erased sector, 19 to 29 ms mean for one with data, 38 ms
+  the longest seen; a 64-byte program 0.17 ms. Erasing all 1024 sectors takes 21 to 30 s,
+  filling them 56 s under traffic. 1000 rewrites of a 1 KiB file under traffic: 138 ms
+  each, 29 % fewer downloads and 20 % fewer BLE reports while it lasts, no lost ping, no
+  failed download, no missed wake target. Five resets in a write loop: no damaged file.
+  Rest of the flash unchanged (dump comparison). The first mount of an erased region
+  formats for 18 s across the Wi-Fi join, and the address then arrives at 20 s instead of
+  11. Rules: nothing periodic on `/data`, keep it far from full (a fill to the limit ran at
+  19 KiB/s). Not tested: power cuts, uploads or BLE connections during erase bursts.
+  RESULT section of `docs/storage/2026-12-14_flash-write-stage2-prep.md`.
+  Design: flash commands run in OpenSBI (M-mode, internal SRAM) with the
   other hart parked and stalled, the predictor off and the caches suspended; Linux reaches
   them through vendor SBI functions `0x10..0x1A` and `/proc/s31flash`
   (`drivers/mtd/devices/esp32s31_flash.c`). Storage region: the top 4 MiB, flash
@@ -333,37 +343,40 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
     `esp32s31-zero/flash-write` at `c2c6ae7ba`, local, `CONFIG_MTD_ESP32S31_FLASH_WRITE=y`).
     With this OpenSBI `erase`, `program` and `cycle` answer "Not supported".
     Record: `docs/storage/2026-12-14_flash-write-stage0-prep.md` (RESULT section).
-  - On the board at `0x100000`: `src/flash-write/stage1/u-boot.stage1.itb` with `RESTORE.txt`
+  - Stage 1 image (accepted, the restore target below stage 2):
+    `src/flash-write/stage1/u-boot.stage1.itb` with `RESTORE.txt`
     (OpenSBI `3cceb28f` on `src/opensbi` branch `esp32s31-zero/flash-write`, local): erase
     and program of one scratch sector, flash `0x1E00000`, nothing else. Reviewed, run in the
     emulator in a test-only build with the range below 16 MB (branches
     `esp32s31-zero/debug-flash-write-emu` in `src/opensbi` and `src/linux`; never flash
     those). Review, risks, acceptance procedure and RESULT:
     `docs/storage/2026-12-14_flash-write-stage1-prep.md`.
-  - Reference dump before any erase: `out/backup/s31_pre-stage1_32MB_2026-12-14.bin`
-    (holds the Wi-Fi credentials, never copy it). `tools/storage/wincrc.py` (on the board)
+  - Reference dump before any erase: `out/backup/s31_pre-stage1_32MB_2026-12-14.bin`;
+    after the stage 2 acceptance: `s31_post-stage2_32MB_2026-12-14.bin` (they hold the
+    Wi-Fi credentials, never copy them). `tools/storage/wincrc.py` (on the board)
     and `tools/storage/dumpcmp.py` (on a dump) print the same checksums per slot.
-  - **Stages 2 and 3 are prepared, the boot chain is not written (2026-12-14).** Candidate:
+  - **Stages 2 and 3 are on the board and accepted (2026-12-14).** At `0x100000`:
     `src/flash-write/stage2/u-boot.stage2.itb` with `RESTORE.txt` (OpenSBI `5864772a`: the
-    writable range is the whole storage window, nothing else changed). **Writing it needs
-    the owner's decision.** On the board: kernel `#44` (`9da1a3838` on
+    writable range is the whole storage window, nothing else changed; everything below
+    `0x1C00000` is refused in M-mode). Kernel `#44` (`9da1a3838` on
     `esp32s31-zero/flash-write`, local) and a new root filesystem, restore set
     `src/known-good-32m-nonxip-4/`. The window is the MTD device `data` (`mtd1`, 4 KiB erase
     blocks); JFFS2 is in the kernel (no compression); `CONFIG_IO_URING` is off to keep the
     kernel text below 4 MiB (it ends 49 KB below now). `/usr/bin/s31data` (from `inittab`,
     once) mounts `/data` and counts boots in `/data/boots`; it mounts only an erased
     region, a JFFS2, or the stage 1 test leftovers after erasing them, and says what it did
-    in `/run/s31data.status`. With the stage 1 chain that is on the board, writes outside
+    in `/run/s31data.status`. With the stage 1 chain, writes outside
     the scratch sector fail with an I/O error and `/data` is not mounted (a JFFS2 would be
-    mounted read only). `s31mtd`
+    mounted read only; that path ran in the emulator only). `s31mtd`
     (`tools/storage/s31mtd.c`) classifies, erases, fills and verifies the device. The
     `erase`, `program` and `cycle` commands of `/proc/s31flash` are refused while the
     device is open or mounted. Emulator test: `tools/storage/emu-stage2.py` (needs the
     test-only OpenSBI of branch `esp32s31-zero/debug-flash-write-emu-stage2`, never flash
     it, and a kernel built with `CONFIG_ESP32S31_RADIO_BT_HCI_DEFER=y`: the board kernel's
-    Bluetooth task spins in the emulator and stalls RCU). Decisions, results, risks and the
-    acceptance procedure for after the write:
-    `docs/storage/2026-12-14_flash-write-stage2-prep.md`.
+    Bluetooth task spins in the emulator and stalls RCU). Acceptance tools:
+    `tools/storage/data-accept.sh`, `radio-load.sh`. Decisions, risks, the acceptance
+    procedure and its RESULT: `docs/storage/2026-12-14_flash-write-stage2-prep.md`; raw
+    output `docs/logs/2026-12-14_hw-flash-write-stage2-acceptance.txt`.
 
 ## Next steps
 ## Next steps
@@ -402,9 +415,13 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   32 MB layout image (`FLASH32=1 BR_OUT=out-radio-32m tools/radio-payload/flash-radio.sh`);
   pin the U-Boot commit in the fragment once it is pushed. PSRAM is done.
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
-- Writable storage: stage 2, an MTD device over the storage window and a filesystem on it
-  (third write of `0x100000`, owner's decision); a reset during an erase and a cold power
-  cycle are untested (`docs/storage/2026-12-14_flash-write-stage1-prep.md`, RESULT).
+- Writable storage: decide stage 5 (host key, `authorized_keys`, Wi-Fi settings on
+  `/data`) and stage 4 (real power cuts with a switchable supply, the reset hook inside an
+  erase). Open after the acceptance: why DHCP takes 9 s longer while the first-use format
+  runs, the erase time per sector over its life (38 ms seen with about ten cycles per
+  sector), uploads and BLE connections during erase bursts, the read-only mount under the
+  stage 1 chain on the board, a cold power cycle
+  (`docs/storage/2026-12-14_flash-write-stage2-prep.md`, RESULT).
 - Offer the QE fix and the ACM console change upstream to Espressif, and report that the
   non-XIP defconfig needs an unpublished kernel driver.
 
