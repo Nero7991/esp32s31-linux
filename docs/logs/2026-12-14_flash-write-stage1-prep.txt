@@ -1,0 +1,180 @@
+Flash write stage 1 preparation, 2026-12-14. Record: docs/storage/2026-12-14_flash-write-stage1-prep.md
+
+==== 1. Candidate image against the stage 0 image and the original
+size: 270792 270792 270792
+cmp -l stage0 stage1 | wc -l: 77497
+first differing offset 0x3ff, last 0x20e49 (OpenSBI blob is 0x3b4..0x20edf)
+cmp -l original stage1 | wc -l: 79539
+src/flash-write/stage0/u-boot.stage0.itb: header a662326769b56dc9 opensbi 7ca2701b155b7b4f u-boot+dtb 566db715c00884b7
+src/flash-write/stage1/u-boot.stage1.itb: header a662326769b56dc9 opensbi 0e0ce986e28d6df4 u-boot+dtb 566db715c00884b7
+src/known-good-bootchain/u-boot.board.itb: header a662326769b56dc9 opensbi af300bba791cf5d0 u-boot+dtb 566db715c00884b7
+49cfa1e6a7626f89271f5f792e0ddb18ff8a5a8dc6423e1291395e655b43787b  u-boot.stage1.itb
+0e0ce986e28d6df48b980443f61ee6da5ffd893199748e42e78f8ad8e58f462b  fw_dynamic.bin
+c999e941db120236b1e8fbc10bd14eae35719eae7e39a77b3deba1b3e6cbad89  fw_dynamic.elf
+a5e012eee2a5b43ce4e65eef005881979ea86d59982a2016e76432a5f8bfa1c5  u-boot.previous.itb
+   text	   data	    bss	    dec	    hex	filename
+ 106641	   2860	  11440	 120941	  1d86d	src/flash-write/stage0/fw_dynamic.elf
+ 107865	   2860	  11504	 122229	  1dd75	src/flash-write/stage1/fw_dynamic.elf
+
+==== 2. Emulator (esp-emu 1.5.0, --psram-size 32M --console usb-jtag), TEST-ONLY OpenSBI (branch debug-flash-write-emu, window 0x200000, scratch 0x240000) and debug kernel #38 with the boot-time write self-test, 20 cycles
+[6.872139] s31flash: OpenSBI flash functions 00018007, storage window flash 00200000 length 00080000
+[6.873015] s31flash: erase and program accepted for flash 00240000 length 00001000
+[6.877818] s31flash: selftest: 5 info calls asked, ok 5, failed 0 (errno 0, SBI error 0), differing 0
+[6.878713] s31flash: selftest: id 1840c8 sr 00 02 00 flags 01 step 0, cycles: stall 36 writeback 60 suspend 258 commands 730 resume 55 caches off 1043 call 1181, ns: held after 96437, irqs off max 68063
+[6.881335] s31flash: selftest: read 00200000: errno 0, compare 1, first word ffffffff
+[6.882963] s31flash: selftest: read 0027ffc0: errno 0, compare 1, last word ffffffff
+[6.884687] s31flash: selftest: 7 of 7 requests outside the window refused
+[7.085974] s31flash: wst: window 00200000..00280000, writable 00240000 length 1000, sector erased at the start; crc below 48f6b687 above e3ade6cc
+[7.088307] s31flash: wst: program 5 bytes at +0x103: errno 0, SBI error 0, step 0, flags 01, sr1 after write enable 02, at the end 00, cycles: command bit 118, until idle 243, polls 0, caches off 1427; irqs off 75125 ns
+[7.090726] s31flash: wst: read +0x100 through SPIMEM1: errno 0, compare 1, command ffffff0205040706ffffffffffffffff window ffffff0205040706ffffffffffffffff
+[7.092986] s31flash: wst: erase: errno 0, SBI error 0, step 0, flags 01, sr1 after write enable 02, at the end 00, cycles: command bit 90, until idle 215, polls 0, caches off 1392; irqs off 73500 ns
+[7.102482] s31flash: wst: pattern 0 at 6 places, then erase: errno 0 (bad offset 00240100)
+[7.111496] s31flash: wst: pattern 1 at 6 places, then erase: errno 0 (bad offset 00240100)
+[7.120351] s31flash: wst: pattern 2 at 6 places, then erase: errno 0 (bad offset 00240100)
+[7.129290] s31flash: wst: pattern 3 at 6 places, then erase: errno 0 (bad offset 00240100)
+[8.605437] s31flash: wst: 20 cycles asked: errno 0, cycles 20, erases 25, programs 1305
+[8.612223] s31flash: wst: 24 of 24 bad requests refused; sector afterwards unchanged; writes not stopped
+[8.614181] s31flash: program at flash 00240000 failed in OpenSBI (errno -5, SBI error -1, step 4): no more writes until reboot
+[8.615196] s31flash: wst: program without write enable: errno -5, SBI error -1, step 4, flags 01, sr1 after write enable 00, at the end 00, cycles: command bit 0, until idle 0, polls 0, caches off 1109; irqs off 225625 ns
+[8.619987] s31flash: wst: without write enable: errno -5 (want -5), step 4 (want 4), sector unchanged, writes stopped (want stopped)
+[8.621001] s31flash: wst: erase after the stop: errno -30 (want -30)
+[8.821217] s31flash: wst: crc below 48f6b687 above e3ade6cc: unchanged
+[8.821914] s31flash: wst: irqs off ns: erase mean 72625 max 75750, program mean 76214 max 80438; calls 1370 ok 1338 failed 32
+[8.822971] s31flash: wst: DONE, 0 step(s) failed
+host comparison of the emulated flash before and after (control channel read-region): 4080 bytes differ, all inside 0x240000..0x240fff; the sector equals the pattern of the last cycle (seed 1019)
+
+==== 3. Emulator, the candidate u-boot.stage1.itb with the board kernel #40, info self-test
+[    6.874141] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    6.875020] s31flash: erase and program accepted for flash 01e00000 length 00001000
+[    6.891823] s31flash: selftest: 20 info calls asked, ok 20, failed 0 (errno 0, SBI error 0), differing 0
+[    6.892714] s31flash: selftest: id 1840c8 sr 00 02 00 flags 01 step 0, cycles: stall 150 writeback 60 suspend 258 commands 730 resume 55 caches off 1043 call 1295, ns: held after 172000, irqs off max 68313
+[    6.895265] s31flash: selftest: read 01c00000: errno -74, compare 0, first word ffffffff
+[    6.896878] s31flash: selftest: read 01ffffc0: errno -74, compare 0, last word ffffffff
+[    6.898493] s31flash: selftest: 7 of 7 requests outside the window refused
+shell prompts seen: 1
+(ID c8 40 18 and compare 0 are the emulator: 16 MB flash, 16 MB SPL)
+
+==== 4. Board: kernel #40 written to 0x500000 only
+writing: 0x500000 src/out-radio-32m-nonxip/images/fit_kernel.itb
+Wrote 5449644 bytes (3193875 compressed) at 0x00500000 in 32.2 seconds (1354.7 kbit/s).
+Hash of data verified.
+
+==== 5. Board, kernel #40 with the stage 0 OpenSBI (no write functions)
+== uname
+#40 SMP Mon Dec 14 09:16:55 MST 2026
+== join
+10.91 connected <address>/24
+== dmesg s31flash
+s31flash: OpenSBI flash functions 00010003, storage window flash 01c00000 length 00400000
+== /proc/s31flash before
+OpenSBI: caps 00010003 (info read), storage window flash 01c00000 length 00400000
+calls 0, ok 0, failed 0 (last errno 0, SBI error 0), other hart held 0, offline 0
+ns: other hart held after 0 (max 0), interrupts off 0 (max 0), other hart inside OpenSBI 0 (max 0)
+write: this OpenSBI has no erase or program function; the write commands are refused
+== write commands with the stage 0 OpenSBI
+erase 1e00000 -> status 1, sh: write error: Not supported
+program 1e00000 8 2 -> status 1, sh: write error: Not supported
+cycle 1 -> status 1, sh: write error: Not supported
+cycle 200 3 1 -> status 1, sh: write error: Not supported
+erase 100000 -> status 1, sh: write error: Not supported
+program 500000 16 -> status 1, sh: write error: Not supported
+erase 1c00000 -> status 1, sh: write error: Not supported
+== info 100
+status 0
+== window reads
+read 1ff0000 64 -> status 0; read flash 01ff0000 length 64: equal to the mapped window  command 533331460000ff0122d3824424d41daf533331461000ff01b8c4abb55b8095d9533331462000ff01cd1f7632cc2971b9533331463000ff01dd62aa5019279b33  window  533331460000ff0122d3824424d41daf533331461000ff01b8c4abb55b8095d9533331462000ff01cd1f7632cc2971b9533331463000ff01dd62aa5019279b33 
+read 1f80000 64 -> status 0; read flash 01f80000 length 64: equal to the mapped window  command 533331460000f8014ea016e85ad8328a533331461000f801ccb5bf76ab7ae213533331462000f80148a531f43b526b0f533331463000f801e8fb038e5b5618d9  window  533331460000f8014ea016e85ad8328a533331461000f801ccb5bf76ab7ae213533331462000f80148a531f43b526b0f533331463000f801e8fb038e5b5618d9 
+read 1c00000 64 -> status 0; read flash 01c00000 length 64: equal to the mapped window  command ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff  window  ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 
+read 1e00000 64 -> status 0; read flash 01e00000 length 64: equal to the mapped window  command ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff  window  ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 
+read 1ffffc0 64 -> status 0; read flash 01ffffc0 length 64: equal to the mapped window  command 53333146c0ffff01d5662d303c254fa853333146d0ffff016d8ef576681a5f6753333146e0ffff01ccd3a1ea12b511f453333146f0ffff01715cb08b7dc16333  window  53333146c0ffff01d5662d303c254fa853333146d0ffff016d8ef576681a5f6753333146e0ffff01ccd3a1ea12b511f453333146f0ffff01715cb08b7dc16333 
+== refusals
+read 100000 16 -> status 1, sh: write error: Invalid argument
+read c00000 16 -> status 1, sh: write error: Invalid argument
+read 1bfffff 2 -> status 1, sh: write error: Invalid argument
+read 1fffff0 64 -> status 1, sh: write error: Invalid argument
+read 1c00000 65 -> status 1, sh: write error: Invalid argument
+== /proc/s31flash after
+OpenSBI: caps 00010003 (info read), storage window flash 01c00000 length 00400000
+calls 110, ok 105, failed 5 (last errno -22, SBI error -3), other hart held 110, offline 0
+first info: id 1940c8 sr1 00 sr2 02 sr3 00; later calls that differ: 0
+ns: other hart held after 91500 (max 250688), interrupts off 7750 (max 311750), other hart inside OpenSBI 22188 (max 326437)
+write: this OpenSBI has no erase or program function; the write commands are refused
+last: seq 105 func 16 step 0 flags 01 (peer stalled)
+spimem1 as found (cmd ctrl clock user user1 user2 misc cache_fctrl waiti sus_ctrl sus_cmd sus_status):
+  00000000 012c200c 80000000 00000000 00000000 70000099 00000002 00000000 00050001 08002000 00057575 7a7a0000
+spimem0 before (ctrl user user1 user2 rd_status cache_fctrl): 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+spimem0 after                                               : 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+mhcr 00001030 stall reg ffff0000 stalled 00000000 autoload 0 0 0 spimem1 restore diff 0
+cycles, last (max): stall 190 (196), writeback 83103 (88271), suspend 1245 (1296), commands 6441 (6447), resume 215 (254), caches off 7901 (7988), whole call 91524 (96715)
+read flash 01c00000 length 65: not compared
+ command 53333146c0ffff01d5662d303c254fa853333146d0ffff016d8ef576681a5f6753333146e0ffff01ccd3a1ea12b511f453333146f0ffff01715cb08b7dc16333
+== 300 x /bin/true
+300 x /bin/true in 5.49 s
+300 x /bin/true in 5.50 s
+300 x /bin/true in 5.54 s
+== python
+python3 -c pass: 1.69 s, exit 0
+python3 -c pass: 1.11 s, exit 0
+python3 -c pass: 1.10 s, exit 0
+ssl sqlite3 zlib import ok
+== scans
+scan 1: 14 BSS
+scan 2: 18 BSS
+scan 3: 23 BSS
+scan 4: 25 BSS
+scan 5: 26 BSS
+== link
+Connected
+	signal: -18 dBm
+== bluetooth (passive)
+hci0 up: ok
+lescan signal: median of the reports -71 dBm; advertisers by their strongest report: median -71 dBm, 12 of 55 below -85 dBm
+s31radio: stat: task btdm pid 47 state 402
+== httpd
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+== dmesg Oops/BUG/WARNING/stall
+1
+== temperature
+54163
+REGRESSION_DONE
+httpd from the workstation: 200
+httpd from the workstation: 200
+httpd from the workstation: 200
+20 packets transmitted, 20 received, 0% packet loss, time 3813ms
+rtt min/avg/max/mdev = 4.581/6.628/10.639/1.839 ms
+(the one Oops/BUG/WARNING/stall match is the word "installed" in a supplicant line)
+
+==== 6. Full flash dump (esptool read-flash 0 0x2000000) into out/backup/, and the slots verified
+Read 33554432 bytes from 0x00000000 in 207.2 seconds (1295.6 kbit/s)
+Read 3145728 bytes from 0x00000000 in 16.0 seconds (1577.5 kbit/s)
+size 33554432; flash 0..0x2fffff read a second time: identical to the dump
+Verifying 0x9800 (38912) bytes at 0x00002000 in flash against 'src/known-good-bootchain/spl_app.flash32.bin'...
+Verification successful (digest matched).
+Verifying 0x421c8 (270792) bytes at 0x00100000 in flash against 'src/flash-write/stage0/u-boot.stage0.itb'...
+Verification successful (digest matched).
+Verifying 0x5327ac (5449644) bytes at 0x00500000 in flash against 'src/out-radio-32m-nonxip/images/fit_kernel.itb'...
+Verification successful (digest matched).
+Verifying 0x28b8 (10424) bytes at 0x00300000 in flash against 'src/known-good-32m-nonxip-1/esp32s31-zero.dtb'...
+Verification successful (digest matched).
+Verifying 0xe44000 (14958592) bytes at 0x00c00000 in flash against 'src/known-good-32m-nonxip-1/rootfs.cramfs'...
+Verification successful (digest matched).
+-- checksums from the dump (tools/storage/dumpcmp.py):
+flash 0000000..00fffff unmapped start (SPL)   crc32 91d51c09 sha256 547f0c2172200391
+flash 0100000..02fffff boot FIT slot          crc32 6c5e04ce sha256 9f963faa72fb9819
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 8ef15208 sha256 8b26af49a476b3e2
+flash 0c00000..1bfffff root filesystem slot   crc32 86cf5990 sha256 5301581d0f96495c
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 f154670a sha256 f47a8ec3e9aff231
+-- checksums on the running board through the mapped window (tools/storage/wincrc.py), before the dump:
+flash 0100000..02fffff boot FIT slot          crc32 6c5e04ce sha256 9f963faa72fb9819
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 8ef15208 sha256 8b26af49a476b3e2
+flash 0c00000..1bfffff root filesystem slot   crc32 86cf5990 sha256 5301581d0f96495c
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 f154670a sha256 f47a8ec3e9aff231
+non-erased parts of the storage window in the dump: 0x1f80000..0x1f8ffff and 0x1ff0000..0x1ffffff (the two patterns); the scratch sector is erased

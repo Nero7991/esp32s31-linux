@@ -9,6 +9,10 @@ board. What changed against this text (kernel in PSRAM, 4-byte addresses, the st
 moved to the top 4 MiB at flash `0x1C00000`, function ids, `0Ch` instead of the plain read)
 is in `docs/storage/2026-12-14_flash-write-stage0-prep.md`, section 1. Where the two
 disagree, that record is the current one; this text is left as written.
+Stage 0 is on the board since 2026-12-14 (RESULT section of that record). Stage 1 is
+reviewed and prepared, with its acceptance procedure, in
+`docs/storage/2026-12-14_flash-write-stage1-prep.md`; the scratch sector is flash
+`0x1E00000`, not the `0x240000` of this text.
 
 Question: how do we give Linux a writable, persistent filesystem on the board's own NOR flash
 (Wi-Fi credentials, SSH keys, settings), and what is the smallest safe first step?
