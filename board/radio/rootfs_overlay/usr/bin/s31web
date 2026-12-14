@@ -1,0 +1,13 @@
+#!/bin/sh
+# Web server (busybox httpd) for the radio image, started from inittab.
+# Serves /tmp/www on port 80. The root filesystem is read-only, so the
+# document root lives on the RAM disk and is filled from /usr/share/s31web at
+# every boot: copy your own files there with "scp -O <file> root@<board>:/tmp/www/".
+# Scripts under /tmp/www/cgi-bin run as CGI. No TLS and no login: keep it on a
+# network you trust.
+W=/tmp/www
+if [ ! -d "$W" ]; then
+	mkdir -p "$W"
+	cp -r /usr/share/s31web/. "$W"/
+fi
+exec /usr/sbin/httpd -f -p 80 -h "$W"

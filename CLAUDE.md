@@ -216,6 +216,12 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   above); `cat /run/s31wifi.status` on the console gives the address.
   `scripts/join-stay.sh` is the manual way for an image without a stored network.
 
+- **Web server and Python (2026-12-13):** the radio image runs busybox `httpd` on port 80
+  (`s31web` from inittab, document root `/tmp/www` on the RAM disk, `/cgi-bin/status`).
+  CPython 3.12 from the hello-python build runs when copied to `/tmp/py` (startup 1.7 s,
+  9.6 MB for its HTTP server) but does not fit the 4 MiB rootfs window; having it in the
+  image needs the SPL to map all 32 MB of flash. `docs/userspace/2026-12-13_python-and-httpd.md`.
+
 ## Next steps
 
 - Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by

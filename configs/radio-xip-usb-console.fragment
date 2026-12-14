@@ -28,3 +28,5 @@ BR2_ROOTFS_POST_BUILD_SCRIPT="$(TOPDIR)/../../board/radio/post-build.sh"
 # on the kernel branch) instead of the Function-CoreBoard-1 one. The overlay that adds the
 # root filesystem flash window is still the BSP's generic one; it applies to any board.
 BR2_LINUX_KERNEL_INTREE_DTS_NAME="espressif/esp32s31-zero"
+# Busybox additions: httpd (started by s31web from inittab), tar with gzip, nc.
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../board/radio/busybox.fragment"

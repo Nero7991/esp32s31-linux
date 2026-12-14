@@ -1,0 +1,13 @@
+#!/bin/sh
+# Status page: uptime, memory, chip temperature, Wi-Fi signal. Plain text.
+echo "Content-Type: text/plain"
+echo
+m() { awk -v k="$1:" '$1 == k {print $2}' /proc/meminfo; }
+t=$(cat /sys/class/hwmon/hwmon0/temp1_input 2>/dev/null)
+echo "uptime:      $(cut -d. -f1 /proc/uptime) s"
+echo "load:        $(cut -d' ' -f1-3 /proc/loadavg)"
+echo "memory:      $(m MemAvailable) kB available of $(m MemTotal) kB"
+[ -n "$t" ] && echo "chip:        $((t / 1000)).$((t % 1000 / 100)) C"
+s=$(iw dev wlan0 link 2>/dev/null | awk '$1 == "signal:" {print $2, $3}')
+[ -n "$s" ] && echo "wifi signal: $s"
+echo "kernel:      $(uname -r) $(uname -v | cut -d' ' -f1)"
