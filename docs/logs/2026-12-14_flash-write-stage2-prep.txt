@@ -1,0 +1,464 @@
+Flash write stages 2 and 3, preparation, 2026-12-14. Record: docs/storage/2026-12-14_flash-write-stage2-prep.md
+
+==== 1. Candidate image against the stage 1 image and the original
+size: 270792 270792 270792
+cmp -l stage1 stage2: 58046 bytes differ, first offset 0x1080, last 0x1bbe4 (OpenSBI blob is 0x3b4..0x20edf)
+cmp -l original stage2 | wc -l: 79454
+src/flash-write/stage1/u-boot.stage1.itb: header a662326769b56dc9 opensbi 0e0ce986e28d6df4 u-boot+dtb 566db715c00884b7
+src/flash-write/stage2/u-boot.stage2.itb: header a662326769b56dc9 opensbi 67f1f85c4e46ce83 u-boot+dtb 566db715c00884b7
+src/known-good-bootchain/u-boot.board.itb: header a662326769b56dc9 opensbi af300bba791cf5d0 u-boot+dtb 566db715c00884b7
+07b9ae7ebd2b8a4a44d199172848d75ac17967e8de0ba79f00e1558e09b66747  u-boot.stage2.itb
+67f1f85c4e46ce83f08190bfd619ce7ec3bb282f067fe7c263199765acfea30e  fw_dynamic.bin
+b01a736273dd05721f5e26edd3f1dbb1cd4613e8db88407e04b3cb38c1db54c2  fw_dynamic.elf
+49cfa1e6a7626f89271f5f792e0ddb18ff8a5a8dc6423e1291395e655b43787b  u-boot.previous.itb
+   text	   data	    bss	    dec	    hex	filename
+ 107865	   2860	  11504	 122229	  1dd75	stage1/fw_dynamic.elf
+ 107889	   2860	  11504	 122253	  1dd8d	stage2/fw_dynamic.elf
+symbols whose size changed (nm -S, stage 1 then stage 2):
+< s31_flash_ecall 00000218
+< s31_flash_op 00000972
+> s31_flash_ecall 00000224
+> s31_flash_op 0000097a
+
+==== 2. Kernel size (size of vmlinux, _etext from System.map, atomic-edge-scan)
+#40 before this work:
+  text 4407348 data 1019216 bss 210201
+  c03fee82 T _etext
+with CONFIG_MTD_ESP32S31_FLASH_MTD and JFFS2, io_uring still on (build #41):
+  text 4451456 data 1033948 bss 211145
+  c0409702 T _etext
+  vmlinux: 3930 atomic instructions, 0 within 18 bytes before a 0x400000 boundary
+#44, io_uring off:
+  text 4363292 data 1030088 bss 211129
+  c03f4082 T _etext
+  vmlinux: 3760 atomic instructions, 0 within 18 bytes before a 0x400000 boundary
+objects before linking: fs/jffs2 text 60654 data 56 bss 52; io_uring text 98331 data 57 bss 16; esp32s31_flash.o text 10551 data 24 bss 1480 (first build of the MTD part)
+
+==== 3. Emulator (esp-emu 1.5.0), TEST-ONLY OpenSBI 8351918e (window 0x180000, 1.5 MiB), board kernel source with CONFIG_ESP32S31_RADIO_BT_HCI_DEFER=y, phase A
+[    6.881942] s31flash: OpenSBI flash functions 00018007, storage window flash 00180000 length 00180000
+[    6.882820] s31flash: erase and program accepted for flash 00180000 length 00180000
+[    6.888808] s31flash: mtd1 "data": flash 00180000 length 00180000, 4 KiB sectors, writable
+EMUTEST phase A start, kernel #43 SMP Mon Dec 14 10:28:33 MST 2026
+[    6.881942] s31flash: OpenSBI flash functions 00018007, storage window flash 00180000 length 00180000
+[    6.882820] s31flash: erase and program accepted for flash 00180000 length 00180000
+[    6.888808] s31flash: mtd1 "data": flash 00180000 length 00180000, 4 KiB sectors, writable
+dev:    size   erasesize  name
+mtd0: 00400000 00400000 "rootfs"
+mtd1: 00180000 00001000 "data"
+/dev/mtd1 "data" size 180000 erase block 1000 writable
+s31mtd: /dev/mtd1: 0 of 384 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+EMUTEST raw: fill and verify at the start, at the end, and unaligned across pages
+s31mtd: fill 3000 bytes at 0: ok, 0.20 s
+s31mtd: verify 3000 bytes at 0: ok, 0.01 s
+s31mtd: fill 100 bytes at 17ff00: ok, 0.00 s
+s31mtd: verify 100 bytes at 17ff00: ok, 0.00 s
+s31mtd: fill 20a bytes at 40fd: ok, 0.01 s
+s31mtd: verify 20a bytes at 40fd: ok, 0.00 s
+s31mtd: blank 10fd bytes at 3000: ok, 0.00 s
+s31mtd: blank cf9 bytes at 4307: ok, 0.00 s
+EMUTEST raw: dd of 40 KiB of random data at 64 KiB, read back
+EMUTEST raw: a second write can only clear bits (0f then f0 gives 00)
+EMUTEST raw: a write past the end of the device must fail
+EMUTEST raw: erase three blocks, the block after them must keep its data
+s31mtd: 3 blocks erased in 0.00 s
+s31mtd: blank 3000 bytes at 0: ok, 0.01 s
+s31mtd: verify 20a bytes at 40fd: ok, 0.00 s
+EMUTEST /proc commands: outside the window refused by OpenSBI, cycle needs a named sector
+EMUTEST raw: whole device erased with flash_eraseall, filled, verified
+s31mtd: blank 180000 bytes at 0: ok, 0.73 s
+s31mtd: fill 180000 bytes at 0: ok, 25.48 s
+s31mtd: verify 180000 bytes at 0: ok, 1.02 s
+EMUTEST times (emulated): eraseall 19.53..20.04 fill 20.82..46.35 verify 46.35..47.41
+write: range flash 00180000 length 00180000, erases 389, programs 25552, full cycles 2
+write: interrupts off per erase, ns: last 70375, mean 72225, max 82562; per program: last 75437, mean 77109, max 88000
+mtd: "data" mtd1, size 00180000, erase size 1000, writable, users 0
+mtd: reads 1175 (4793099 bytes), writes 401 (1626892 bytes; chunks programmed 25424, left out as nothing to clear 0), erases 387 (387 sectors), refused by OpenSBI 0, other errors 0
+EMUTEST unknown data in the region: s31data must not mount and must not erase
+s31mtd: /dev/mtd1: 384 of 384 blocks hold data, 0 start with a JFFS2 node, 384 lie outside the stage 1 test areas (first at 0)
+[   47.994802] s31data: not mounted: the region holds data that is neither JFFS2 nor the stage 1 test patterns; left untouched (s31mtd: /dev/mtd1: 384 of 384 blocks hold data, 0 start with a JFFS2 node, 384 lie outside the stage 1 test areas (first at 0))
+s31mtd: verify 180000 bytes at 0: ok, 1.01 s
+s31mtd: 384 blocks erased in 0.60 s
+s31mtd: /dev/mtd1: 0 of 384 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+EMUTEST JFFS2: first mount of the erased region
+EMUTEST memory before: MemFree: 21904 kB MemAvailable: 21316 kB Slab: 1428 kB SUnreclaim: 1428 kB VmallocUsed: 64 kB 
+[   50.766513] s31data: mounted (region was erased), boots 1
+EMUTEST s31data 50.14..50.79: mounted (region was erased), boots 1
+mtd:data /data jffs2 rw,noatime 0 0
+EMUTEST background erase settled at 55.25: 384 sectors
+mtd:data                  1536        88      1448   6% /data
+EMUTEST memory mounted: MemFree: 21672 kB MemAvailable: 21096 kB Slab: 1608 kB SUnreclaim: 1608 kB VmallocUsed: 64 kB 
+[    0.364255] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[   47.994802] s31data: not mounted: the region holds data that is neither JFFS2 nor the stage 1 test patterns; left untouched (s31mtd: /dev/mtd1: 384 of 384 blocks hold data, 0 start with a JFFS2 node, 384 lie outside the stage 1 test areas (first at 0))
+write: range flash 00180000 length 00180000, erases 384, programs 396, full cycles 0
+write: interrupts off per erase, ns: last 70375, mean 72158, max 79375; per program: last 76750, mean 79003, max 83250
+mtd: "data" mtd1, size 00180000, erase size 1000, writable, users 1
+mtd: reads 1155 (3244068 bytes), writes 394 (4876 bytes; chunks programmed 396, left out as nothing to clear 0), erases 384 (384 sectors), refused by OpenSBI 0, other errors 0
+EMUTEST JFFS2: files
+EMUTEST mount with files 65.62..65.72
+EMUTEST JFFS2: fill until no space, delete, twice (garbage collection)
+EMUTEST round 1: 40 files of 32 KiB fitted, then: mtd:data                  1536      1520        16  99% /data
+EMUTEST round 2: 40 files of 32 KiB fitted, then: mtd:data                  1536      1520        16  99% /data
+EMUTEST JFFS2: 300 rewrites of a 1 KiB file by rename
+EMUTEST rewrites 234.88..260.03
+mtd:data                  1536       164      1372  11% /data
+write: range flash 00180000 length 00180000, erases 2637, programs 177927, full cycles 0
+write: interrupts off per erase, ns: last 73625, mean 72839, max 82000; per program: last 80000, mean 77066, max 89625
+mtd: "data" mtd1, size 00180000, erase size 1000, writable, users 1
+mtd: reads 18780 (13493850 bytes), writes 32899 (9670453 bytes; chunks programmed 177927, left out as nothing to clear 144), erases 2637 (2637 sectors), refused by OpenSBI 0, other errors 0
+[    0.364255] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[    6.882820] s31flash: erase and program accepted for flash 00180000 length 00180000
+[   47.994802] s31data: not mounted: the region holds data that is neither JFFS2 nor the stage 1 test patterns; left untouched (s31mtd: /dev/mtd1: 384 of 384 blocks hold data, 0 start with a JFFS2 node, 384 lie outside the stage 1 test areas (first at 0))
+[   50.766513] s31data: mounted (region was erased), boots 1
+EMUTEST PHASE A DONE fails 0
+
+---- host: tools/storage/emu-stage2.py, series 1 (--cuts 8)
+phase A: fails 0; control: ok; 4 KiB blocks changed outside the window: 0; inside: 384 of 384
+run 0: boots 2, files 0, highest -1 (reported written before the cut: -1), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 10; blocks changed outside the window: 0
+run 1: boots 3, files 11, highest 10 (reported written before the cut: 10), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 36; blocks changed outside the window: 0
+run 2: boots 4, files 37, highest 36 (reported written before the cut: 36), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 44; blocks changed outside the window: 0
+run 3: boots 5, files 40, highest 44 (reported written before the cut: 44), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 63; blocks changed outside the window: 0
+run 4: boots 6, files 40, highest 63 (reported written before the cut: 63), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 81; blocks changed outside the window: 0
+run 5: boots 7, files 41, highest 82 (reported written before the cut: 81), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 90; blocks changed outside the window: 0
+run 6: boots 8, files 41, highest 90 (reported written before the cut: 90), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 106; blocks changed outside the window: 0
+run 7: boots 9, files 42, highest 107 (reported written before the cut: 106), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 138; blocks changed outside the window: 0
+run 8: boots 10, files 42, highest 138 (reported written before the cut: 138), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 164; blocks changed outside the window: 0
+all passed
+rc=0
+
+---- series 2 (--start-from the last copy of series 1, --ballast --files 5:40 --cuts 12 --seed 7)
+run 0: boots 11, files 42, highest 164 (reported written before the cut: -1), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 194, sectors erased in this run 582; blocks changed outside the window: 0
+run 1: boots 12, files 43, highest 195 (reported written before the cut: 194), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 229, sectors erased in this run 43; blocks changed outside the window: 0
+run 2: boots 13, files 43, highest 229 (reported written before the cut: 229), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 243, sectors erased in this run 17; blocks changed outside the window: 0
+run 3: boots 14, files 43, highest 243 (reported written before the cut: 243), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 256, sectors erased in this run 16; blocks changed outside the window: 0
+run 4: boots 15, files 43, highest 256 (reported written before the cut: 256), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 270, sectors erased in this run 11; blocks changed outside the window: 0
+run 5: boots 16, files 44, highest 270 (reported written before the cut: 270), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 288, sectors erased in this run 24; blocks changed outside the window: 0
+run 6: boots 17, files 45, highest 289 (reported written before the cut: 288), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 323, sectors erased in this run 38; blocks changed outside the window: 0
+run 7: boots 18, files 45, highest 323 (reported written before the cut: 323), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 343, sectors erased in this run 29; blocks changed outside the window: 0
+run 8: boots 19, files 46, highest 344 (reported written before the cut: 343), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 376, sectors erased in this run 31; blocks changed outside the window: 0
+run 9: boots 20, files 46, highest 376 (reported written before the cut: 376), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 392, sectors erased in this run 15; blocks changed outside the window: 0
+run 10: boots 21, files 47, highest 393 (reported written before the cut: 392), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 404, sectors erased in this run 15; blocks changed outside the window: 0
+run 11: boots 22, files 47, highest 404 (reported written before the cut: 404), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 435, sectors erased in this run 35; blocks changed outside the window: 0
+run 12: boots 23, files 47, highest 435 (reported written before the cut: 435), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 454, sectors erased in this run 20; blocks changed outside the window: 0
+all passed
+rc=0
+jffs2 kernel lines over the 13 runs of series 2:
+      5 jffs2: notice: (N) check_node_data: wrong data CRC in data node at ADDR: read ADDR, calculated ADDR.
+     13 jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+first run of series 2:
+EMUTEST s31data 15.98..16.52: mounted (region was jffs2), boots 11
+[   18.193573] jffs2: notice: (60) check_node_data: wrong data CRC in data node at 0x000eb5cc: read 0xbdabe6fe, calculated 0x5f1cbc2a.
+EMUTEST CUTCHECK files 42 max 164 bad 0 tmp 1
+EMUTEST ballast written
+mtd:data                  1536      1424       112  93% /data
+mtd: reads 6358 (4552842 bytes), writes 8528 (3361917 bytes; chunks programmed 59482, left out as nothing to clear 32), erases 537 (537 sectors), refused by OpenSBI 0, other errors 0
+EMUTEST PHASE B CHECKED fails 0 boots 11
+
+---- series 3 (--start-from the last copy of series 2, --ballast --files 5:20 --cuts 2 --seed 3 --downgrade-fit: TEST-ONLY OpenSBI with the same window and a writable range of one sector, 0x240000), final s31data
+run 0: boots 24, files 48, highest 455 (reported written before the cut: -1), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 470, sectors erased in this run 20; blocks changed outside the window: 0
+run 1: boots 25, files 49, highest 471 (reported written before the cut: 470), damaged 0, left-over temporary files 0, failures 0, jffs2 kernel lines 1; cut after file 482, sectors erased in this run 14; blocks changed outside the window: 0
+run 2: boots 26, files 49, highest 482 (reported written before the cut: 482), damaged 0, left-over temporary files 1, failures 0, jffs2 kernel lines 1; cut after file 505, sectors erased in this run 28; blocks changed outside the window: 0
+downgrade run: fails 0; mounted read only: the boot chain accepts writes for 00240000 length 00001000 of the region 00180000 length 00180000 only (boots 26); flash changed by the run: no
+all passed
+rc=0
+downgrade run, console:
+EMUTEST phase D start, kernel #43 SMP Mon Dec 14 10:28:33 MST 2026
+OpenSBI: caps 00018007 (info read write), storage window flash 00180000 length 00180000
+write: range flash 00240000 length 00001000, erases 0, programs 0, full cycles 0
+[   16.572349] s31data: mounted read only: the boot chain accepts writes for 00240000 length 00001000 of the region 00180000 length 00180000 only (boots 26)
+EMUTEST status: mounted read only: the boot chain accepts writes for 00240000 length 00001000 of the region 00180000 length 00180000 only (boots 26)
+mtd:data /data jffs2 ro,noatime 0 0
+EMUTEST CUTCHECK files 49 max 505 bad 0 tmp 1
+write: range flash 00240000 length 00001000, erases 0, programs 0, full cycles 0
+mtd: "data" mtd1, size 00180000, erase size 1000, writable, users 1
+mtd: reads 2772 (2712875 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+[    0.364255] jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+[   16.572349] s31data: mounted read only: the boot chain accepts writes for 00240000 length 00001000 of the region 00180000 length 00180000 only (boots 26)
+EMUTEST PHASE D DONE fails 0
+
+---- the candidate u-boot.stage2.itb with the board kernel #44 (16 MB image of src/out-radio-nonxip)
+[    6.871918] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    6.872798] s31flash: erase and program accepted for flash 01c00000 length 00400000
+[    6.878932] s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable
+[    7.155595] s31data: not mounted: the region holds data that is neither JFFS2 nor the stage 1 test patterns; left untouched (s31mtd: /dev/mtd1: 1024 of 1024 blocks hold data, 0 start with a JFFS2 node, 991 lie outside the stage 1 test areas (first at 0))
+(the window lies beyond the emulator's 16 MB flash: what reads there is not flash)
+
+==== 4. Board: kernel #44 to 0x500000 and the root filesystem to 0xC00000 (first version of s31data)
+Wrote 5416884 bytes (3165092 compressed) at 0x00500000 in 32.1 seconds (1348.2 kbit/s).
+Hash of data verified.
+Wrote 14970880 bytes (14918361 compressed) at 0x00c00000 in 94.0 seconds (1273.9 kbit/s).
+Hash of data verified.
+
+==== 5. Board, kernel #44 with the stage 1 OpenSBI: the MTD device and what OpenSBI refuses
+== uname
+#44 SMP Mon Dec 14 10:29:19 MST 2026
+== join
+11.03 connected <address>/24
+== dmesg
+jffs2: version 2.2. © 2001-2006 Red Hat, Inc.
+s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+s31flash: erase and program accepted for flash 01e00000 length 00001000
+s31flash: mtd1 "data": flash 01c00000 length 00400000, 4 KiB sectors, writable only where OpenSBI accepts it, I/O error elsewhere
+s31data: not mounted: the region holds the stage 1 test patterns and erasing them failed (s31mtd: erase at 380000: I/O error)
+== /proc/mtd
+dev:    size   erasesize  name
+mtd0: 01000000 01000000 "rootfs"
+mtd1: 00400000 00001000 "data"
+/dev/mtd1 "data" size 400000 erase block 1000 writable
+crw-------    1 root     root       90,   2 Jan  1 00:00 /dev/mtd1
+crw-------    1 root     root       90,   3 Jan  1 00:00 /dev/mtd1ro
+== status of /data
+not mounted: the region holds the stage 1 test patterns and erasing them failed (s31mtd: erase at 380000: I/O error)
+0
+== classify
+stage1
+s31mtd: /dev/mtd1: 32 of 1024 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+== device read against the window checksums of the stage 1 record
+size 400000
+below scratch crc32 9a4109e5 (want 9a4109e5)
+above scratch crc32 05937f79 (want 05937f79)
+scratch all ff: True
+pattern at 380000: 533331460000f8014ea016e85ad8328a
+== inside the scratch sector (device offset 200000)
+s31mtd fill 200000 1000 5 -> status 0: s31mtd: fill 1000 bytes at 200000: ok, 0.03 s 
+s31mtd verify 200000 1000 5 -> status 0: s31mtd: verify 1000 bytes at 200000: ok, 0.00 s 
+s31mtd erase 200000 1000 -> status 0: s31mtd: 1 blocks erased in 0.03 s 
+s31mtd blank 200000 1000 -> status 0: s31mtd: blank 1000 bytes at 200000: ok, 0.00 s 
+s31mtd fill 2000fd 20a 6 -> status 0: s31mtd: fill 20a bytes at 2000fd: ok, 0.00 s 
+s31mtd verify 2000fd 20a 6 -> status 0: s31mtd: verify 20a bytes at 2000fd: ok, 0.00 s 
+s31mtd blank 200000 fd -> status 0: s31mtd: blank fd bytes at 200000: ok, 0.00 s 
+s31mtd blank 200307 cf9 -> status 0: s31mtd: blank cf9 bytes at 200307: ok, 0.00 s 
+dd if=/tmp/r.bin of=/dev/mtd1 bs=1024 seek=2049 -> status 0: 3+0 records in 3+0 records out 
+cmp /tmp/r.bin /tmp/b.bin -> status 0: 
+write: range flash 01e00000 length 00001000, erases 1, programs 122, full cycles 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 8 (15360 bytes), writes 5 (7690 bytes; chunks programmed 122, left out as nothing to clear 0), erases 1 (1 sectors), refused by OpenSBI 0, other errors 0
+== outside it: every one of these must fail with an I/O error
+s31mtd erase 0 1000 -> status 1: s31mtd: erase at 0: I/O error 
+s31mtd erase 1ff000 1000 -> status 1: s31mtd: erase at 1ff000: I/O error 
+s31mtd erase 201000 1000 -> status 1: s31mtd: erase at 201000: I/O error 
+s31mtd erase 380000 1000 -> status 1: s31mtd: erase at 380000: I/O error 
+s31mtd erase 3ff000 1000 -> status 1: s31mtd: erase at 3ff000: I/O error 
+s31mtd fill 0 100 7 -> status 1: s31mtd: write at 0: I/O error 
+s31mtd fill 1fff00 100 7 -> status 1: s31mtd: write at 1fff00: I/O error 
+s31mtd fill 201000 40 7 -> status 1: s31mtd: write at 201000: I/O error 
+s31mtd fill 100000 1000 7 -> status 1: s31mtd: write at 100000: I/O error 
+dd if=/tmp/r.bin of=/dev/mtd1 bs=1024 count=1 -> status 1: dd: error writing '/dev/mtd1': I/O error 1+0 records in 0+0 records out 
+dd if=/tmp/r.bin of=/dev/mtd1 bs=1024 seek=4095 count=1 -> status 1: dd: error writing '/dev/mtd1': I/O error 1+0 records in 0+0 records out 
+flash_eraseall /dev/mtd1 -> status 1: 
+Erasing 4 Kibyte @ 0 -  0% complete. flash_eraseall: /dev/mtd1: MEMERASE: I/O error 
+== a write that starts inside and runs past the end of the sector
+s31mtd erase 200000 1000 -> status 0: s31mtd: 1 blocks erased in 0.03 s 
+s31mtd fill 200f80 100 8 -> status 1: s31mtd: write at 200f80: I/O error 
+s31mtd verify 200f80 80 8 -> status 0: s31mtd: verify 80 bytes at 200f80: ok, 0.00 s 
+s31mtd blank 201000 80 -> status 0: s31mtd: blank 80 bytes at 201000: ok, 0.00 s 
+== past the end of the device, and the read-only node
+dd if=/tmp/r.bin of=/dev/mtd1 bs=4096 seek=1024 count=1 -> status 1: dd: error writing '/dev/mtd1': No space left on device 0+1 records in 0+0 records out 
+dd if=/tmp/r.bin of=/dev/mtd1ro bs=1024 count=1 -> status 1: dd: can't open '/dev/mtd1ro': Permission denied 
+== /proc commands: refused while the device is open, working otherwise
+with the device open: sh: write error: Resource busy
+sh -c echo "cycle 2 3 99" > /proc/s31flash -> status 0: 
+sh -c echo "erase 1c00000" > /proc/s31flash -> status 1: sh: write error: Invalid argument 
+sh -c echo "program 1dfffff 2 0" > /proc/s31flash -> status 1: sh: write error: Invalid argument 
+s31mtd erase 200000 1000 -> status 0: s31mtd: 1 blocks erased in 0.03 s 
+== unchanged outside the scratch sector
+below scratch crc32 9a4109e5 (want 9a4109e5)
+above scratch crc32 05937f79 (want 05937f79)
+scratch all ff: True
+== counters
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 272, ok 257, failed 15 (last errno 0, SBI error 0), other hart held 272, offline 0
+write: range flash 01e00000 length 00001000, erases 5, programs 252, full cycles 2
+write: interrupts off per erase, ns: last 24691438, mean 24714112, max 24921375; per program: last 142000, mean 150284, max 373687
+write: max CPU cycles from the command until the flash was idle: erase 7898565, program 36036; seed of the last cycle run 99
+write: last erase: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 706, until idle 7805280, status polls 13138
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 50 (4209920 bytes), writes 12 (7818 bytes; chunks programmed 124, left out as nothing to clear 0), erases 9 (3 sectors), refused by OpenSBI 13, other errors 0
+last: seq 258 func 19 step 0 flags 01 (peer stalled)
+== s31data again
+not mounted: the region holds the stage 1 test patterns and erasing them failed (s31mtd: erase at 380000: I/O error)
+0
+== kernel log
+[    2.101186] s31flash: erase and program accepted for flash 01e00000 length 00001000
+BOARD1_DONE
+
+==== 6. Board: JFFS2 mount by hand with the stage 1 OpenSBI
+mount: mounting mtd:data on /data failed: I/O error
+mount status 255
+mount took 162.38..165.71
+mtd:rootfs               29600     29600         0 100% /
+/tmp/board2.sh: line 10: can't create /data/t: Read-only file system
+write status 1: sh: write error: Invalid argument
+cat: can't open '/data/t': No such file or directory
+write: range flash 01e00000 length 00001000, erases 0, programs 0, full cycles 0
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 1056 (385280 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+kernel lines: 354; jffs2 lines by kind:
+    320 jffsN: jffsN_scan_eraseblock(): Magic bitmask ADDR not found at ADDR: ADDR instead
+     32 jffsN: Further such events for this erase block will not be printed
+      1 jffsN: empty_blocks N, bad_blocks N, c->nr_blocks N
+      1 jffsN: Cowardly refusing to erase blocks on filesystem with no valid JFFSN nodes
+umount: can't unmount /data: Invalid argument
+umount status 1
+stage1
+s31mtd: /dev/mtd1: 32 of 1024 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+below scratch crc32 9a4109e5 (want 9a4109e5)
+above scratch crc32 05937f79 (want 05937f79)
+scratch sector: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+s31mtd: 1 blocks erased in 0.02 s
+stage1
+s31mtd: /dev/mtd1: 32 of 1024 blocks hold data, 0 start with a JFFS2 node, 0 lie outside the stage 1 test areas
+ 00:03:13 up 3 min,  load average: 0.40, 0.21, 0.08
+1
+BOARD2_DONE
+
+==== 7. Board: regression
+== uname
+#44 SMP Mon Dec 14 10:29:19 MST 2026
+== join
+11.03 connected <address>/24
+== /data
+not mounted: the region holds the stage 1 test patterns and erasing them failed (s31mtd: erase at 380000: I/O error)
+== info 100
+status 0
+calls 100, ok 100, failed 0 (last errno 0, SBI error 0), other hart held 100, offline 0
+first info: id 1940c8 sr1 00 sr2 02 sr3 00; later calls that differ: 0
+== window reads
+read 1ff0000 64 -> status 0; read flash 01ff0000 length 64: equal to the mapped window
+read 1f80000 64 -> status 0; read flash 01f80000 length 64: equal to the mapped window
+read 1c00000 64 -> status 0; read flash 01c00000 length 64: equal to the mapped window
+read 1e00000 64 -> status 0; read flash 01e00000 length 64: equal to the mapped window
+read 1ffffc0 64 -> status 0; read flash 01ffffc0 length 64: equal to the mapped window
+== refusals
+read 100000 16 -> status 1, sh: write error: Invalid argument
+read c00000 16 -> status 1, sh: write error: Invalid argument
+read 1bfffff 2 -> status 1, sh: write error: Invalid argument
+read 1fffff0 64 -> status 1, sh: write error: Invalid argument
+read 1c00000 65 -> status 1, sh: write error: Invalid argument
+== 300 x /bin/true
+300 x /bin/true in 5.48 s
+300 x /bin/true in 5.44 s
+300 x /bin/true in 5.41 s
+== python
+python3 -c pass: 1.08 s, exit 0
+python3 -c pass: 1.08 s, exit 0
+python3 -c pass: 1.08 s, exit 0
+ssl sqlite3 zlib import ok
+== scans
+scan 1: 14 BSS
+scan 2: 19 BSS
+scan 3: 20 BSS
+scan 4: 22 BSS
+scan 5: 25 BSS
+== link
+Connected
+	signal: -18 dBm
+== bluetooth (passive)
+hci0 up: ok
+564 reports in 564 events (56 per second), 56 advertisers (15 public, 41 random), rssi -93 to -42 dBm, 0 reports in the second after disable
+ reports -74 dBm; advertisers by their strongest report: median -75 dBm, 9 of 56 below -85 dBm
+wake waits 1, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+== httpd
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+== dmesg
+lines: 0
+== memory
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4624       14120          60        7036       19228
+== temperature
+55478
+REGRESSION_DONE
+httpd from the workstation: 200
+httpd from the workstation: 200
+httpd from the workstation: 200
+20 packets transmitted, 20 received, 0% packet loss, time 3814ms
+rtt min/avg/max/mdev = 4.744/8.235/21.536/4.336 ms
+
+==== 8. Board: 100 rewrites of the scratch sector under tools/storage/radio-load.sh (60 s), ping from the workstation alongside
+command: sh -c echo "cycle 100 3 1" > /proc/s31flash: status 0, 9.68 s
+downloads ok 87 failed 0
+ble: 44 per second 51 per second 47 per second 
+write: range flash 01e00000 length 00001000, erases 100, programs 6400, full cycles 100
+write: interrupts off per erase, ns: last 24706437, mean 23991641, max 26935375; per program: last 160688, mean 197124, max 426750
+mtd: "data" mtd1, size 00400000, erase size 1000, writable, users 0
+mtd: reads 0 (0 bytes), writes 0 (0 bytes; chunks programmed 0, left out as nothing to clear 0), erases 0 (0 sectors), refused by OpenSBI 0, other errors 0
+wake waits 4, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0, temperature 59864, associated 1
+300 packets transmitted, 300 received, 0% packet loss, time 60011ms
+rtt min/avg/max/mdev = 4.563/27.545/103.396/19.549 ms
+
+==== 8b. Board: the root filesystem written again (final s31data, which reads the writable range first), boot, regression
+Wrote 14970880 bytes (14918679 compressed) at 0x00c00000 in 94.1 seconds (1273.1 kbit/s).
+Hash of data verified.
+== uname
+#44 SMP Mon Dec 14 10:29:19 MST 2026
+== join
+8.24 connected <address>/24
+== /data
+not mounted: the boot chain accepts writes for 01e00000 length 00001000 of the region 01c00000 length 00400000 only, so it cannot be formatted (region is stage1)
+== info 100
+status 0
+calls 100, ok 100, failed 0 (last errno 0, SBI error 0), other hart held 100, offline 0
+first info: id 1940c8 sr1 00 sr2 02 sr3 00; later calls that differ: 0
+== window reads
+read 1ff0000 64 -> status 0; read flash 01ff0000 length 64: equal to the mapped window
+read 1f80000 64 -> status 0; read flash 01f80000 length 64: equal to the mapped window
+read 1c00000 64 -> status 0; read flash 01c00000 length 64: equal to the mapped window
+read 1e00000 64 -> status 0; read flash 01e00000 length 64: equal to the mapped window
+read 1ffffc0 64 -> status 0; read flash 01ffffc0 length 64: equal to the mapped window
+== refusals
+read 100000 16 -> status 1, sh: write error: Invalid argument
+read c00000 16 -> status 1, sh: write error: Invalid argument
+read 1bfffff 2 -> status 1, sh: write error: Invalid argument
+read 1fffff0 64 -> status 1, sh: write error: Invalid argument
+read 1c00000 65 -> status 1, sh: write error: Invalid argument
+== 300 x /bin/true
+300 x /bin/true in 5.36 s
+300 x /bin/true in 5.41 s
+300 x /bin/true in 5.38 s
+== python
+python3 -c pass: 1.70 s, exit 0
+python3 -c pass: 1.08 s, exit 0
+python3 -c pass: 1.09 s, exit 0
+ssl sqlite3 zlib import ok
+== scans
+scan 1: 15 BSS
+scan 2: 19 BSS
+scan 3: 22 BSS
+scan 4: 23 BSS
+scan 5: 25 BSS
+== link
+Connected
+	signal: -17 dBm
+== bluetooth (passive)
+hci0 up: ok
+557 reports in 557 events (56 per second), 55 advertisers (15 public, 40 random), rssi -93 to -42 dBm, 0 reports in the second after disable
+ reports -74 dBm; advertisers by their strongest report: median -74 dBm, 11 of 55 below -85 dBm
+wake waits 1, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+== httpd
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+local /cgi-bin/status ok
+== dmesg
+lines: 0
+== memory
+              total        used        free      shared  buff/cache   available
+Mem:          25780        4516       14296          40        6968       19356
+== temperature
+54163
+REGRESSION_DONE
+httpd from the workstation: 200
+httpd from the workstation: 200
+httpd from the workstation: 200
+20 packets transmitted, 20 received, 0% packet loss, time 3815ms
+rtt min/avg/max/mdev = 4.720/6.270/12.148/1.885 ms
+
+==== 9. Window checksums on the running board (tools/storage/wincrc.py), kernel #44 and the final root filesystem, at the end
+flash 0100000..02fffff boot FIT slot          crc32 93ba6a6f sha256 2bc81b5f6dc0dd33
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 f1d021e0 sha256 051a0427ecd90aa9
+flash 0c00000..1bfffff root filesystem slot   crc32 0fdaec2e sha256 983c407c11234119
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 f154670a sha256 f47a8ec3e9aff231

@@ -343,6 +343,27 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   - Reference dump before any erase: `out/backup/s31_pre-stage1_32MB_2026-12-14.bin`
     (holds the Wi-Fi credentials, never copy it). `tools/storage/wincrc.py` (on the board)
     and `tools/storage/dumpcmp.py` (on a dump) print the same checksums per slot.
+  - **Stages 2 and 3 are prepared, the boot chain is not written (2026-12-14).** Candidate:
+    `src/flash-write/stage2/u-boot.stage2.itb` with `RESTORE.txt` (OpenSBI `5864772a`: the
+    writable range is the whole storage window, nothing else changed). **Writing it needs
+    the owner's decision.** On the board: kernel `#44` (`9da1a3838` on
+    `esp32s31-zero/flash-write`, local) and a new root filesystem, restore set
+    `src/known-good-32m-nonxip-4/`. The window is the MTD device `data` (`mtd1`, 4 KiB erase
+    blocks); JFFS2 is in the kernel (no compression); `CONFIG_IO_URING` is off to keep the
+    kernel text below 4 MiB (it ends 49 KB below now). `/usr/bin/s31data` (from `inittab`,
+    once) mounts `/data` and counts boots in `/data/boots`; it mounts only an erased
+    region, a JFFS2, or the stage 1 test leftovers after erasing them, and says what it did
+    in `/run/s31data.status`. With the stage 1 chain that is on the board, writes outside
+    the scratch sector fail with an I/O error and `/data` is not mounted (a JFFS2 would be
+    mounted read only). `s31mtd`
+    (`tools/storage/s31mtd.c`) classifies, erases, fills and verifies the device. The
+    `erase`, `program` and `cycle` commands of `/proc/s31flash` are refused while the
+    device is open or mounted. Emulator test: `tools/storage/emu-stage2.py` (needs the
+    test-only OpenSBI of branch `esp32s31-zero/debug-flash-write-emu-stage2`, never flash
+    it, and a kernel built with `CONFIG_ESP32S31_RADIO_BT_HCI_DEFER=y`: the board kernel's
+    Bluetooth task spins in the emulator and stalls RCU). Decisions, results, risks and the
+    acceptance procedure for after the write:
+    `docs/storage/2026-12-14_flash-write-stage2-prep.md`.
 
 ## Next steps
 ## Next steps

@@ -706,6 +706,12 @@ reset-during-erase test; finally the esptool dump comparison outside the sector.
 
 ### Stage 2: MTD
 
+Prepared on 2026-12-14 together with stage 3, with these changes to what follows: the
+region is the top 4 MiB (`0x1C00000..0x1FFFFFF`), the MTD erase size is 4 KiB and not
+8 KiB, the device takes its range from OpenSBI and has no device tree node, and
+`flash_eraseall` and `flashcp` of busybox are enabled. Record:
+`docs/storage/2026-12-14_flash-write-stage2-prep.md`.
+
 Widen the OpenSBI window to `0x180000..0x300000`. Complete the driver: `_read` (memory copy
 under the mutex), `_write` (chunking), `_erase` (per 4 KiB sector, `cond_resched()` between
 stops), `MTD_NORFLASH`, erase size 8 KiB, write size 1. Device tree node with the window

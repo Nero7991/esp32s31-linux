@@ -1,0 +1,81 @@
+#!/bin/sh
+# /data: the JFFS2 filesystem on the storage window of the flash (MTD device
+# "data", the top 4 MiB; docs/storage/). Started once from inittab, after the
+# other mounts; it never holds up the boot, and whatever happens the result is
+# one line in /run/s31data.status and in the kernel log.
+#
+# What it does with the region depends on what the region holds (s31mtd classify):
+#   erased    mount; JFFS2 erases the blocks once more in the background and
+#             marks them (that is the "format", about half a minute, once)
+#   stage1    only the leftovers of the flash write tests of stage 1 (the
+#             scratch sector and the two address patterns): erase those blocks,
+#             then as above
+#   jffs2     mount
+#   unknown   anything else is left alone and not mounted: a JFFS2 mount would
+#             erase every block it does not recognise. Look at it, then
+#             "s31mtd erase-used" by hand if it may go.
+# What may be written is decided by the boot chain (OpenSBI), and /proc/s31flash
+# shows it. If it accepts less than the whole region (the stage 1 chain: one
+# sector) nothing can be formatted, so an erased region or the test leftovers
+# are left as they are, and a filesystem that is there is mounted read only.
+#
+# Stage 3 keeps nothing on /data but a boot counter, /data/boots, as a self-test.
+# Host key, authorized_keys and Wi-Fi settings stay in the image.
+ST=/run/s31data.status
+say() {
+	echo "$*" > "$ST"
+	echo "s31data: $*" > /dev/kmsg 2>/dev/null
+}
+
+if grep -q " /data jffs2 " /proc/mounts; then
+	exit 0
+fi
+s31mtd dev > /dev/null 2>&1 || { say "not mounted: no MTD device \"data\" (kernel or OpenSBI without it)"; exit 0; }
+state=$(s31mtd classify 2> /run/s31data.classify) || { say "not mounted: the storage region cannot be read"; exit 0; }
+win=$(sed -n 's/^OpenSBI: .*storage window flash \([0-9a-f]*\) length \([0-9a-f]*\).*/\1 length \2/p' /proc/s31flash 2> /dev/null)
+wr=$(sed -n 's/^write: range flash \([0-9a-f]*\) length \([0-9a-f]*\).*/\1 length \2/p' /proc/s31flash 2> /dev/null)
+if [ -z "$win" ] || [ "$win" != "$wr" ]; then
+	why="the boot chain accepts writes for ${wr:-no part} of the region $win only"
+	case "$state" in
+	jffs2)
+		mount -t jffs2 -o ro,noatime mtd:data /data 2> /run/s31data.mount &&
+			say "mounted read only: $why (boots $(cat /data/boots 2> /dev/null))" ||
+			say "not mounted: $why, and the read-only mount failed ($(tail -n 1 /run/s31data.mount))"
+		;;
+	erased|stage1)
+		say "not mounted: $why, so it cannot be formatted (region is $state)"
+		;;
+	*)
+		say "not mounted: the region holds data that is neither JFFS2 nor the stage 1 test patterns; left untouched ($(cat /run/s31data.classify))"
+		;;
+	esac
+	exit 0
+fi
+case "$state" in
+erased|jffs2)
+	;;
+stage1)
+	s31mtd erase-used 2> /run/s31data.erase || {
+		say "not mounted: the region holds the stage 1 test patterns and erasing them failed ($(tail -n 1 /run/s31data.erase))"
+		exit 0
+	}
+	;;
+*)
+	say "not mounted: the region holds data that is neither JFFS2 nor the stage 1 test patterns; left untouched ($(cat /run/s31data.classify))"
+	exit 0
+	;;
+esac
+mount -t jffs2 -o noatime mtd:data /data 2> /run/s31data.mount || {
+	say "not mounted: mount failed ($(tail -n 1 /run/s31data.mount))"
+	exit 0
+}
+
+# The boot counter: read, add one, write beside it, rename over it.
+n=$(cat /data/boots 2> /dev/null)
+case "$n" in ''|*[!0-9]*) n=0 ;; esac
+n=$((n + 1))
+if echo "$n" > /data/boots.new && mv /data/boots.new /data/boots && sync; then
+	say "mounted (region was $state), boots $n"
+else
+	say "mounted (region was $state), but the boot counter could not be written"
+fi

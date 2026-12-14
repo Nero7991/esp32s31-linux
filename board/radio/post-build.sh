@@ -9,6 +9,11 @@ CC="$HOST_DIR/bin/riscv64-esp-linux-musl-gcc"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31bt" "$ROOT/tools/bt/s31bt.c"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31nlconn" "$ROOT/tools/wifi/s31nlconn.c"
 "$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31gpio" "$ROOT/tools/gpio/s31gpio.c"
+# /data: the mount point for the JFFS2 filesystem on the storage window (the root
+# filesystem is read only, so it has to exist in the image), and the tool that
+# /usr/bin/s31data uses to look at the MTD device before it mounts anything.
+mkdir -p "$TARGET/data"
+"$CC" -Os -Wall -Werror -s -o "$TARGET/usr/bin/s31mtd" "$ROOT/tools/storage/s31mtd.c"
 # Memory pattern test and the benchmarks of tools/bench (static, as in its README).
 "$CC" -Os -Wall -Werror -static -s -o "$TARGET/usr/bin/s31memprobe" "$ROOT/tools/bench/s31memprobe.c"
 for t in s31bench s31bench2 s31mm; do

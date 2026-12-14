@@ -15,3 +15,7 @@ CONFIG_FEATURE_HTTPD_BASIC_AUTH=y
 CONFIG_FEATURE_SEAMLESS_GZ=y
 CONFIG_NC=y
 CONFIG_NC_SERVER=y
+# Raw tests of the MTD device "data" (docs/storage/): erase the whole device, copy a file
+# onto it with verification. The image's own handling of /data uses s31mtd instead.
+CONFIG_FLASH_ERASEALL=y
+CONFIG_FLASHCP=y

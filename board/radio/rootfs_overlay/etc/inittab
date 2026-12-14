@@ -4,6 +4,9 @@
 ::sysinit:/bin/mount -a
 # Loopback: nothing else in this image brings it up, and local clients need 127.0.0.1.
 ::sysinit:/sbin/ip link set lo up
+# /data (JFFS2 on the top 4 MiB of the flash), once and in the background: a first
+# mount erases blocks, and nothing that follows depends on it yet.
+::once:/usr/bin/s31data
 console::respawn:/sbin/getty -n -l /bin/sh 115200 ttyS0 vt100
 ttyGS1::respawn:/sbin/getty -n -l /bin/sh 115200 ttyGS1 vt100
 ::respawn:/usr/bin/s31sshd
