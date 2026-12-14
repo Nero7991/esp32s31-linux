@@ -1,0 +1,19 @@
+Stage 0 acceptance after writing src/flash-write/stage0/u-boot.stage0.itb at 0x100000 (2026-12-14), kernel #37, after a reset:
+[    2.113566] s31flash: OpenSBI flash functions 00010003, storage window flash 01c00000 length 00400000
+OpenSBI: caps 00010003 (info read), storage window flash 01c00000 length 00400000
+calls 1, ok 1, failed 0 (last errno 0, SBI error 0), other hart held 1, offline 0
+first info: id 1940c8 sr1 00 sr2 02 sr3 00; later calls that differ: 0
+ns: other hart held after 102937 (max 102937), interrupts off 276750 (max 276750), other hart inside OpenSBI 0 (max 0)
+last: seq 1 func 15 step 0 flags 01 (peer stalled)
+id 1940c8 (c8 40 19 as expected) sr1 00 sr2 02 sr3 00
+spimem1 as found (cmd ctrl clock user user1 user2 misc cache_fctrl waiti sus_ctrl sus_cmd sus_status):
+  00000000 012c200c 80000000 00000000 00000000 70000099 00000002 00000000 00050001 08002000 00057575 7a7a0000
+spimem0 before (ctrl user user1 user2 rd_status cache_fctrl): 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+spimem0 after                                               : 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+mhcr 00001030 stall reg 00ff0000 stalled 00000000 autoload 0 0 0 spimem1 restore diff 0
+cycles, last (max): stall 196 (196), writeback 78621 (78621), suspend 1299 (1299), commands 5445 (5445), resume 254 (254), caches off 6998 (6998), whole call 86149 (86149)
+read flash 01ff0000 length 64: equal to the mapped window
+calls 1002, ok 1002, failed 0 (last errno 0, SBI error 0), other hart held 1002, offline 0
+first info: id 1940c8 sr1 00 sr2 02 sr3 00; later calls that differ: 0
+ns: other hart held after 16625 (max 415625), interrupts off 48250 (max 282187), other hart inside OpenSBI 53688 (max 355375)
+cycles, last (max): stall 190 (196), writeback 5384 (79391), suspend 1213 (1299), commands 5448 (6441), resume 215 (254), caches off 6876 (7938), whole call 12780 (87852)

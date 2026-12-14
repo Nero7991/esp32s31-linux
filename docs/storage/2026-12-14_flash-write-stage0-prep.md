@@ -475,3 +475,32 @@ scratch sector is not protected.
   (stage 1 records both times).
 - The exact flash part number, and with it the real erase and program times.
 - A name for the device tree node and a binding once there is an MTD device (stage 2).
+
+## RESULT (2026-12-14): stage 0 written to the board and accepted
+
+The owner approved the write of `0x100000`. `verify-flash` of `0x2000` and `0x100000`
+against the saved boot chain matched first; then `u-boot.stage0.itb` was written (hash
+verified). BOOT was not needed. Kernel `#37`. Log:
+`docs/logs/2026-12-14_hw-flash-write-stage0-acceptance.txt`.
+
+| Step of section 7 | Result |
+|---|---|
+| 1 Boot | ssh after 15 to 17 s in four resets, joined, httpd 200; `OpenSBI flash functions 00010003, storage window flash 01c00000 length 00400000` |
+| 2 One call | `id 1940c8`, `sr1 00` (no block protection, WIP and WEL clear), `sr2 02` (QE only), `sr3 00`; `flags 01 (peer stalled)`; SPIMEM0 before and after equal to the expected six words |
+| 3 Address framing | `read 1ff0000`, `1f80000`, `1c00000`, `1ffffc0`, 64 bytes each: all `equal to the mapped window` |
+| 4 Refusals | all five refused (`errno -22, SBI error -3`) |
+| 5 1000 calls, idle | 1000 ok, 0 differ; interrupts off 48 us typical, 232 us maximum; whole call 12,846 cycles typical, 71,748 maximum; the 1000 calls took 0.24 s |
+| 6 1000 calls under load | 20 bursts of 50 during a checksum of 622 files, 12 downloads of 2 MB and a passive BLE scan: 1000 ok, same checksums, 0 failed downloads, still associated, 355 BLE reports in 10 s (35 per second), 0 missed wake targets, ping from the workstation 100 of 100 (30 of 30 before); interrupts off 362 us maximum |
+| 7 From each hart | 200 calls pinned to CPU 1, 200 to CPU 0: 0 failed |
+| 8 CPU 1 offline | 200 calls with `flags 02 (peer offline)`, 10 after bringing it back with `flags 01`: 0 failed; Wi-Fi stayed associated |
+| 9 Reset and repeat | three more resets, steps 1 and 2 and 1000 calls again: same values |
+
+Regression after it: 300 x `/bin/true`, `python3 -c pass`, a scan with 20 BSS, httpd.
+
+Not covered: a cold power cycle with this image; step 6 used `wget` loops in place of
+`tools/soak/trafficloop.sh` and checksummed `/bin /usr /lib /etc /sbin`; the kernel log was
+checked for Oops, BUG, WARNING and RCU stall only. The first call after a boot keeps
+interrupts off for about 280 us (cache writeback 83,399 cycles); later calls 47 us.
+
+Status register 1 reads `00`: the storage region is not write protected, so stage 1 needs
+no status write. Stage 1 is the next decision (second write of `0x100000`).
