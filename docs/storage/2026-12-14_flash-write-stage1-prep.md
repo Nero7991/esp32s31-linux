@@ -534,3 +534,39 @@ makes sense if 7a is acceptable.
   on it).
 - The emulator test build and the debug self-test are one commit behind the board kernel
   (`c2c6ae7ba` only changes one line of `/proc` output).
+
+## RESULT (2026-12-14): stage 1 written to the board and accepted
+
+The owner approved the second write of `0x100000`. `verify-flash` of `0x2000`, `0x100000`
+(stage 0 image) and `0x500000` matched first; then `u-boot.stage1.itb` was written (hash
+verified). BOOT was not needed. Kernel `#40`. Raw output:
+`docs/logs/2026-12-14_hw-flash-write-stage1-acceptance.txt`.
+
+| Step of section 7 | Result |
+|---|---|
+| 1 Boot, unchanged rest | `OpenSBI flash functions 00010007`, `erase and program accepted for flash 01e00000 length 00001000`; window checksums of every slot except the boot FIT equal to before the write; `info 100` and three reads pass |
+| 2 One program of 5 bytes | verified by both read paths (`ffffff0205040706ff...`), neighbours all `ff`; `sr1` 02 after write enable, 00 at the end; command bit cleared after 1,031 cycles, flash idle after 12,288 cycles, 18 status polls; SPIMEM0 unchanged; interrupts off 305 us |
+| 3 Refusals | 15 of 15 refused, counters unchanged, no stop |
+| 4 One erase, timed | interrupts off 19.8 ms for the first (sector held data), 13.9 to 14.0 ms for four erases of an erased sector; command bit cleared after 697 cycles; idle after 4.4 to 6.3 million cycles |
+| 5 Patterns | four pattern cycles and four edge programs verify |
+| 6 200 cycles, idle | 200 erases, 12,800 programs, all verified, 10.6 s; interrupts off per erase mean 23.9 ms, max 26.9 ms; per 64-byte program mean 144 us, max 485 us; ping from the workstation 300 of 300 during it (max 59 ms; baseline 100 of 100, max 46 ms); still associated, no rejoin |
+| 7 baseline, 110 s | 180 downloads of 2 MB, 0 failed; BLE 46, 38, 41 reports per second; ping 540 of 540, max 97 ms |
+| 7a paced, 100 cycles at one per second | all verified; 172 downloads, 0 failed; BLE 47, 42, 39 per second; ping 540 of 540, max 97 ms; erase max 27.5 ms; 0 missed wake targets; 0 disconnects |
+| 7b back to back, 2 x 200 cycles | all verified; 152 downloads, 0 failed; BLE 42, 40, 38 per second; ping 540 of 540, max 120 ms; erase max 27.4 ms; 0 missed wake targets; 0 disconnects; die 63.8 C |
+| 7 from each hart, one offline | 5 cycles pinned to CPU 1, 5 to CPU 0, 5 with CPU 1 offline (`flags 02`), 1 after bringing it back (`flags 01`): all verified |
+| 8 Rest of the flash | window checksums outside the scratch sector equal; esptool dump after against the dump before: `outside the scratch sector and the ignored ranges: identical`, scratch sector 4,080 bytes differ; after the reset: boot, join, read of the scratch sector equal to the window, 300 x `/bin/true`, `python3 -c pass`, scan 16 BSS, httpd |
+
+Answers to the open points of section 6: the controller's command bit clears at once (697
+to 3,620 cycles) and does not wait for the flash, so the status polls are what waits; a
+real sector erase takes 24 ms on this chip (data sheet: 30 typical, 400 maximum); the radio
+shows no loss at one full sector rewrite per second and none at back-to-back rewrites
+beyond 16 % fewer downloads.
+
+Deviations from the written procedure: 7a ran 100 paced cycles, not 200; the traffic was a
+`wget` loop of 2 MB downloads (no uploads) instead of `tools/soak/trafficloop.sh`; step 9
+(reset during a write run) was not run. `stall reg` reads `ffff0000` in the program call
+of step 2 and `00ff0000` in the stage 0 record: not looked into. Not covered: a cold power
+cycle, erase time over many thousand cycles (wear), power loss during an erase.
+
+Next decision: stage 2 (an MTD device over the storage window, which widens the writable
+range to the 4 MiB and needs a third write of `0x100000`).

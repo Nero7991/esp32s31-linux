@@ -1,0 +1,151 @@
+Stage 1 acceptance, 2026-12-14, kernel #40, OpenSBI 3cceb28f at 0x100000. Steps of docs/storage/2026-12-14_flash-write-stage1-prep.md section 7.
+
+==== crc.pre
+flash 0100000..02fffff boot FIT slot          crc32 6c5e04ce sha256 9f963faa72fb9819
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 8ef15208 sha256 8b26af49a476b3e2
+flash 0c00000..1bfffff root filesystem slot   crc32 86cf5990 sha256 5301581d0f96495c
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 f154670a sha256 f47a8ec3e9aff231
+
+==== crc.s1
+#40 SMP Mon Dec 14 09:16:55 MST 2026
+[    2.136168] s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+[    2.140804] s31flash: erase and program accepted for flash 01e00000 length 00001000
+flash 0100000..02fffff boot FIT slot          crc32 93ba6a6f sha256 2bc81b5f6dc0dd33
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 8ef15208 sha256 8b26af49a476b3e2
+flash 0c00000..1bfffff root filesystem slot   crc32 86cf5990 sha256 5301581d0f96495c
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 f154670a sha256 f47a8ec3e9aff231
+
+==== s1.step2
+rc=0
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 104, ok 104, failed 0 (last errno 0, SBI error 0), other hart held 104, offline 0
+first info: id 1940c8 sr1 00 sr2 02 sr3 00; later calls that differ: 0
+ns: other hart held after 118812 (max 287687), interrupts off 305188 (max 305188), other hart inside OpenSBI 320563 (max 320563)
+write: range flash 01e00000 length 00001000, erases 0, programs 1, full cycles 0
+write: interrupts off per erase, ns: last 0, mean 0, max 0; per program: last 305188, mean 305188, max 305188
+write: max CPU cycles from the command until the flash was idle: erase 0, program 12288; seed of the last cycle run 0
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 1031, until idle 12288, status polls 18
+last: seq 104 func 1a step 0 flags 01 (peer stalled)
+spimem1 as found (cmd ctrl clock user user1 user2 misc cache_fctrl waiti sus_ctrl sus_cmd sus_status):
+  00000000 012c200c 80000000 00000000 00000000 70000099 00000002 00000000 00050001 08002000 00057575 7a7a0000
+spimem0 before (ctrl user user1 user2 rd_status cache_fctrl): 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+spimem0 after                                               : 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+mhcr 00001030 stall reg ffff0000 stalled 00000000 autoload 0 0 0 spimem1 restore diff 0
+cycles, last (max): stall 190 (196), writeback 75254 (80144), suspend 1241 (1298), commands 17001 (17001), resume 674 (674), caches off 18916 (18916), whole call 94692 (94692)
+read flash 01e00100 length 16: equal to the mapped window
+ command ffffff0205040706ffffffffffffffff
+ window  ffffff0205040706ffffffffffffffff
+read flash 01e000c0 length 64: equal to the mapped window
+ command ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ window  ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+read flash 01e00140 length 64: equal to the mapped window
+ command ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+ window  ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+flash 0100000..02fffff boot FIT slot          crc32 93ba6a6f sha256 2bc81b5f6dc0dd33
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 8ef15208 sha256 8b26af49a476b3e2
+flash 0c00000..1bfffff root filesystem slot   crc32 86cf5990 sha256 5301581d0f96495c
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 c3661236 sha256 0257e4c436279694
+
+==== s1.step345
+refused 15 of 15
+write: range flash 01e00000 length 00001000, erases 0, programs 1, full cycles 0
+write: interrupts off per erase, ns: last 19849750, mean 19849750, max 19849750; per program: last 305188, mean 305188, max 305188
+write: last erase: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 697, until idle 6258588, status polls 10729
+write: interrupts off per erase, ns: last 14029562, mean 16939656, max 19849750; per program: last 305188, mean 305188, max 305188
+write: last erase: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 697, until idle 4394544, status polls 7533
+write: interrupts off per erase, ns: last 13928625, mean 15935979, max 19849750; per program: last 305188, mean 305188, max 305188
+write: last erase: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 697, until idle 4361604, status polls 7476
+write: interrupts off per erase, ns: last 13894875, mean 15425703, max 19849750; per program: last 305188, mean 305188, max 305188
+write: last erase: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 697, until idle 4356756, status polls 7468
+write: interrupts off per erase, ns: last 13898375, mean 15120237, max 19849750; per program: last 305188, mean 305188, max 305188
+write: last erase: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 697, until idle 4354692, status polls 7464
+read flash 01e00100 length 16: equal to the mapped window
+ command ffffffffffffffffffffffffffffffff
+ window  ffffffffffffffffffffffffffffffff
+write: range flash 01e00000 length 00001000, erases 11, programs 261, full cycles 4
+write: interrupts off per erase, ns: last 25031000, mean 19312255, max 25031000; per program: last 217062, mean 142299, max 305188
+write: max CPU cycles from the command until the flash was idle: erase 7967832, program 28200; seed of the last cycle run 0
+write: last erase: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 697, until idle 7967832, status polls 13660
+last: seq 379 func 19 step 0 flags 01 (peer stalled)
+	signal: -18 dBm
+
+==== s1.step6
+real	0m 10.60s
+user	0m 0.00s
+sys	0m 10.41s
+write: range flash 01e00000 length 00001000, erases 200, programs 12800, full cycles 200
+write: interrupts off per erase, ns: last 23285187, mean 23910432, max 26861312; per program: last 141062, mean 144486, max 484750
+write: max CPU cycles from the command until the flash was idle: erase 8576964, program 32880; seed of the last cycle run 4242
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 3620, until idle 27048, status polls 39
+last: seq 13379 func 1a step 0 flags 01 (peer stalled)
+	signal: -18 dBm
+5eabbda5f50ba99ca97f12e8e7f75194  -
+
+==== ping6
+300 packets transmitted, 300 received, 0% packet loss, time 60018ms
+rtt min/avg/max/mdev = 4.116/8.186/59.417/6.269 ms
+
+==== s1.step7
+== base
+downloads ok 180 failed 0
+ble: 46 per second 38 per second 41 per second 
+write: range flash 01e00000 length 00001000, erases 0, programs 0, full cycles 0
+write: interrupts off per erase, ns: last 0, mean 0, max 0; per program: last 0, mean 0, max 0
+wake waits 3, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0 temp 62057 link 1
+ping: 540 packets transmitted, 540 received, 0% packet loss, time 108170ms rtt min/avg/max/mdev = 3.935/24.135/96.732/16.100 ms 
+== paced
+downloads ok 172 failed 0
+ble: 47 per second 42 per second 39 per second 
+write: range flash 01e00000 length 00001000, erases 100, programs 6400, full cycles 100
+write: interrupts off per erase, ns: last 25194812, mean 24451326, max 27455437; per program: last 143687, mean 187609, max 472500
+wake waits 6, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0 temp 62057 link 1
+ping: 540 packets transmitted, 540 received, 0% packet loss, time 108174ms rtt min/avg/max/mdev = 4.693/24.180/96.752/16.223 ms 
+== b2b
+downloads ok 152 failed 0
+ble: 42 per second 40 per second 38 per second 
+write: range flash 01e00000 length 00001000, erases 400, programs 25600, full cycles 400
+write: interrupts off per erase, ns: last 24893250, mean 24499556, max 27416563; per program: last 159187, mean 190746, max 482562
+wake waits 9, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+disconnects 0 temp 63812 link 1
+ping: 540 packets transmitted, 540 received, 0% packet loss, time 108186ms rtt min/avg/max/mdev = 4.703/23.064/119.995/15.991 ms 
+
+==== crc.post
+cpu1 ok
+cpu0 ok
+last: seq 46854 func 1a step 0 flags 02 (peer offline)
+write: range flash 01e00000 length 00001000, erases 16, programs 1024, full cycles 16
+last: seq 46919 func 1a step 0 flags 01 (peer stalled)
+flash 0100000..02fffff boot FIT slot          crc32 93ba6a6f sha256 2bc81b5f6dc0dd33
+flash 0300000..04fffff device tree slot       crc32 ff0c60ed sha256 9d21118f78fefac8
+flash 0500000..0bfffff kernel slot            crc32 8ef15208 sha256 8b26af49a476b3e2
+flash 0c00000..1bfffff root filesystem slot   crc32 86cf5990 sha256 5301581d0f96495c
+flash 1c00000..1dfffff storage below scratch  crc32 9a4109e5 sha256 4bda3a28f4ffe603
+flash 1e01000..1ffffff storage above scratch  crc32 05937f79 sha256 9c10391e82569a07
+flash 1e00000..1e00fff scratch sector         crc32 17897577 sha256 98503bfb8a0dd4b2
+
+==== s1.final
+OpenSBI: caps 00010007 (info read write), storage window flash 01c00000 length 00400000
+calls 1040, ok 1040, failed 0 (last errno 0, SBI error 0), other hart held 715, offline 325
+ns: other hart held after 32500 (max 456125), interrupts off 143750 (max 24925500), other hart inside OpenSBI 152500 (max 24942000)
+write: range flash 01e00000 length 00001000, erases 16, programs 1024, full cycles 16
+write: interrupts off per erase, ns: last 23362000, mean 23409062, max 24925500; per program: last 143750, mean 148957, max 492875
+write: max CPU cycles from the command until the flash was idle: erase 7900236, program 36396; seed of the last cycle run 7200
+write: last program: sr1 after write enable 02, at the end 00, cycles until the command bit cleared 3620, until idle 26388, status polls 38
+last: seq 46919 func 1a step 0 flags 01 (peer stalled)
+spimem1 as found (cmd ctrl clock user user1 user2 misc cache_fctrl waiti sus_ctrl sus_cmd sus_status):
+  00000000 012c200c 80000000 00000000 00000000 70000099 00000002 00000000 00050001 08002000 00057575 7a7a0000
+spimem0 before (ctrl user user1 user2 rd_status cache_fctrl): 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+spimem0 after                                               : 012c200c 200000c0 7c000043 700000ec 0f000000 40000007
+mhcr 00001030 stall reg ffff0000 stalled 00000000 autoload 0 0 0 spimem1 restore diff 0
+cycles, last (max): stall 190 (196), writeback 9751 (119192), suspend 1212 (1284), commands 31101 (7904949), resume 665 (740), caches off 32978 (7906940), whole call 43248 (7973154)
