@@ -1,0 +1,188 @@
+# The same test (source before the Kconfig gating, otherwise identical) with the megapage linear mapping (bf1bb2c92).
+# Kernel text mapped with one 4 MiB megapage. No line reports a lost update.
+c004c200
+s31amo_mid     no flush                   A x 4000, B amoadd x 12039: word 21d42f07, expected 21d42f07, ok (upper half off by 0, lower by 0)
+s31amo_mid     sfence next code page      A x 4000, B amoadd x 16006: word 21d43e86, expected 21d43e86, ok (upper half off by 0, lower by 0)
+s31amo_mid     sfence next code page      A x 4000, B 16-bit store x 20005: upper half 21d4, expected 21d4, ok; lower half 4e25, expected 4e25, ok
+s31amo_mid     sfence data page           A x 4000, B amoadd x 16024: word 21d43e98, expected 21d43e98, ok (upper half off by 0, lower by 0)
+s31amo_mid     icache sync next code page A x 4000, B amoadd x 392048: word 21d9fb70, expected 21d9fb70, ok (upper half off by 0, lower by 0)
+c0010ffc
+s31amo_k2_f4   no flush                   A x 4000, B amoadd x 12311: word 21d43017, expected 21d43017, ok (upper half off by 0, lower by 0)
+s31amo_k2_f4   sfence next code page      A x 4000, B amoadd x 20004: word 21d44e24, expected 21d44e24, ok (upper half off by 0, lower by 0)
+s31amo_k2_f4   sfence next code page      A x 4000, B 16-bit store x 24004: upper half 21d4, expected 21d4, ok; lower half 5dc4, expected 5dc4, ok
+s31amo_k2_f4   sfence data page           A x 4000, B amoadd x 20001: word 21d44e21, expected 21d44e21, ok (upper half off by 0, lower by 0)
+s31amo_k2_f4   icache sync next code page A x 4000, B amoadd x 444090: word 21dac6ba, expected 21dac6ba, ok (upper half off by 0, lower by 0)
+c0012ffc
+s31amo_k2_f2   no flush                   A x 4000, B amoadd x 16036: word 21d43ea4, expected 21d43ea4, ok (upper half off by 0, lower by 0)
+s31amo_k2_f2   sfence next code page      A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k2_f2   sfence next code page      A x 4000, B 16-bit store x 24066: upper half 21d4, expected 21d4, ok; lower half 5e02, expected 5e02, ok
+s31amo_k2_f2   sfence data page           A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k2_f2   icache sync next code page A x 4000, B amoadd x 436569: word 21daa959, expected 21daa959, ok (upper half off by 0, lower by 0)
+c0014ffa
+s31amo_k4_f4   no flush                   A x 4000, B amoadd x 12042: word 21d42f0a, expected 21d42f0a, ok (upper half off by 0, lower by 0)
+s31amo_k4_f4   sfence next code page      A x 4000, B amoadd x 20051: word 21d44e53, expected 21d44e53, ok (upper half off by 0, lower by 0)
+s31amo_k4_f4   sfence next code page      A x 4000, B 16-bit store x 24019: upper half 21d4, expected 21d4, ok; lower half 5dd3, expected 5dd3, ok
+s31amo_k4_f4   sfence data page           A x 4000, B amoadd x 16061: word 21d43ebd, expected 21d43ebd, ok (upper half off by 0, lower by 0)
+s31amo_k4_f4   icache sync next code page A x 4000, B amoadd x 438733: word 21dab1cd, expected 21dab1cd, ok (upper half off by 0, lower by 0)
+c0016ffa
+s31amo_k4_f2   no flush                   A x 4000, B amoadd x 16041: word 21d43ea9, expected 21d43ea9, ok (upper half off by 0, lower by 0)
+s31amo_k4_f2   sfence next code page      A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k4_f2   sfence next code page      A x 4000, B 16-bit store x 24055: upper half 21d4, expected 21d4, ok; lower half 5df7, expected 5df7, ok
+s31amo_k4_f2   sfence data page           A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k4_f2   icache sync next code page A x 4000, B amoadd x 438756: word 21dab1e4, expected 21dab1e4, ok (upper half off by 0, lower by 0)
+c0018ff8
+s31amo_k6_f4   no flush                   A x 4000, B amoadd x 12322: word 21d43022, expected 21d43022, ok (upper half off by 0, lower by 0)
+s31amo_k6_f4   sfence next code page      A x 4000, B amoadd x 20015: word 21d44e2f, expected 21d44e2f, ok (upper half off by 0, lower by 0)
+s31amo_k6_f4   sfence next code page      A x 4000, B 16-bit store x 24070: upper half 21d4, expected 21d4, ok; lower half 5e06, expected 5e06, ok
+s31amo_k6_f4   sfence data page           A x 4000, B amoadd x 20009: word 21d44e29, expected 21d44e29, ok (upper half off by 0, lower by 0)
+s31amo_k6_f4   icache sync next code page A x 4000, B amoadd x 438732: word 21dab1cc, expected 21dab1cc, ok (upper half off by 0, lower by 0)
+c001aff8
+s31amo_k6_f2   no flush                   A x 4000, B amoadd x 16041: word 21d43ea9, expected 21d43ea9, ok (upper half off by 0, lower by 0)
+s31amo_k6_f2   sfence next code page      A x 4000, B amoadd x 20040: word 21d44e48, expected 21d44e48, ok (upper half off by 0, lower by 0)
+s31amo_k6_f2   sfence next code page      A x 4000, B 16-bit store x 24034: upper half 21d4, expected 21d4, ok; lower half 5de2, expected 5de2, ok
+s31amo_k6_f2   sfence data page           A x 4000, B amoadd x 20018: word 21d44e32, expected 21d44e32, ok (upper half off by 0, lower by 0)
+s31amo_k6_f2   icache sync next code page A x 4000, B amoadd x 439049: word 21dab309, expected 21dab309, ok (upper half off by 0, lower by 0)
+c001cff6
+s31amo_k8_f4   no flush                   A x 4000, B amoadd x 12042: word 21d42f0a, expected 21d42f0a, ok (upper half off by 0, lower by 0)
+s31amo_k8_f4   sfence next code page      A x 4000, B amoadd x 20004: word 21d44e24, expected 21d44e24, ok (upper half off by 0, lower by 0)
+s31amo_k8_f4   sfence next code page      A x 4000, B 16-bit store x 24004: upper half 21d4, expected 21d4, ok; lower half 5dc4, expected 5dc4, ok
+s31amo_k8_f4   sfence data page           A x 4000, B amoadd x 16008: word 21d43e88, expected 21d43e88, ok (upper half off by 0, lower by 0)
+s31amo_k8_f4   icache sync next code page A x 4000, B amoadd x 438089: word 21daaf49, expected 21daaf49, ok (upper half off by 0, lower by 0)
+c001eff6
+s31amo_k8_f2   no flush                   A x 4000, B amoadd x 16052: word 21d43eb4, expected 21d43eb4, ok (upper half off by 0, lower by 0)
+s31amo_k8_f2   sfence next code page      A x 4000, B amoadd x 20006: word 21d44e26, expected 21d44e26, ok (upper half off by 0, lower by 0)
+s31amo_k8_f2   sfence next code page      A x 4000, B 16-bit store x 24006: upper half 21d4, expected 21d4, ok; lower half 5dc6, expected 5dc6, ok
+s31amo_k8_f2   sfence data page           A x 4000, B amoadd x 20025: word 21d44e39, expected 21d44e39, ok (upper half off by 0, lower by 0)
+s31amo_k8_f2   icache sync next code page A x 4000, B amoadd x 440048: word 21dab6f0, expected 21dab6f0, ok (upper half off by 0, lower by 0)
+c0020ff4
+s31amo_k10_f4  no flush                   A x 4000, B amoadd x 12305: word 21d43011, expected 21d43011, ok (upper half off by 0, lower by 0)
+s31amo_k10_f4  sfence next code page      A x 4000, B amoadd x 20001: word 21d44e21, expected 21d44e21, ok (upper half off by 0, lower by 0)
+s31amo_k10_f4  sfence next code page      A x 4000, B 16-bit store x 24050: upper half 21d4, expected 21d4, ok; lower half 5df2, expected 5df2, ok
+s31amo_k10_f4  sfence data page           A x 4000, B amoadd x 20053: word 21d44e55, expected 21d44e55, ok (upper half off by 0, lower by 0)
+s31amo_k10_f4  icache sync next code page A x 4000, B amoadd x 440064: word 21dab700, expected 21dab700, ok (upper half off by 0, lower by 0)
+c0022ff4
+s31amo_k10_f2  no flush                   A x 4000, B amoadd x 16041: word 21d43ea9, expected 21d43ea9, ok (upper half off by 0, lower by 0)
+s31amo_k10_f2  sfence next code page      A x 4000, B amoadd x 20019: word 21d44e33, expected 21d44e33, ok (upper half off by 0, lower by 0)
+s31amo_k10_f2  sfence next code page      A x 4000, B 16-bit store x 24006: upper half 21d4, expected 21d4, ok; lower half 5dc6, expected 5dc6, ok
+s31amo_k10_f2  sfence data page           A x 4000, B amoadd x 20029: word 21d44e3d, expected 21d44e3d, ok (upper half off by 0, lower by 0)
+s31amo_k10_f2  icache sync next code page A x 4000, B amoadd x 440089: word 21dab719, expected 21dab719, ok (upper half off by 0, lower by 0)
+c0024ff2
+s31amo_k12_f4  no flush                   A x 4000, B amoadd x 12044: word 21d42f0c, expected 21d42f0c, ok (upper half off by 0, lower by 0)
+s31amo_k12_f4  sfence next code page      A x 4000, B amoadd x 20032: word 21d44e40, expected 21d44e40, ok (upper half off by 0, lower by 0)
+s31amo_k12_f4  sfence next code page      A x 4000, B 16-bit store x 24069: upper half 21d4, expected 21d4, ok; lower half 5e05, expected 5e05, ok
+s31amo_k12_f4  sfence data page           A x 4000, B amoadd x 16044: word 21d43eac, expected 21d43eac, ok (upper half off by 0, lower by 0)
+s31amo_k12_f4  icache sync next code page A x 4000, B amoadd x 436130: word 21daa7a2, expected 21daa7a2, ok (upper half off by 0, lower by 0)
+c0026ff2
+s31amo_k12_f2  no flush                   A x 4000, B amoadd x 16040: word 21d43ea8, expected 21d43ea8, ok (upper half off by 0, lower by 0)
+s31amo_k12_f2  sfence next code page      A x 4000, B amoadd x 20005: word 21d44e25, expected 21d44e25, ok (upper half off by 0, lower by 0)
+s31amo_k12_f2  sfence next code page      A x 4000, B 16-bit store x 24066: upper half 21d4, expected 21d4, ok; lower half 5e02, expected 5e02, ok
+s31amo_k12_f2  sfence data page           A x 4000, B amoadd x 20025: word 21d44e39, expected 21d44e39, ok (upper half off by 0, lower by 0)
+s31amo_k12_f2  icache sync next code page A x 4000, B amoadd x 438048: word 21daaf20, expected 21daaf20, ok (upper half off by 0, lower by 0)
+c0028ff0
+s31amo_k14_f4  no flush                   A x 4000, B amoadd x 12308: word 21d43014, expected 21d43014, ok (upper half off by 0, lower by 0)
+s31amo_k14_f4  sfence next code page      A x 4000, B amoadd x 20027: word 21d44e3b, expected 21d44e3b, ok (upper half off by 0, lower by 0)
+s31amo_k14_f4  sfence next code page      A x 4000, B 16-bit store x 24018: upper half 21d4, expected 21d4, ok; lower half 5dd2, expected 5dd2, ok
+s31amo_k14_f4  sfence data page           A x 4000, B amoadd x 20001: word 21d44e21, expected 21d44e21, ok (upper half off by 0, lower by 0)
+s31amo_k14_f4  icache sync next code page A x 4000, B amoadd x 436736: word 21daaa00, expected 21daaa00, ok (upper half off by 0, lower by 0)
+c002aff0
+s31amo_k14_f2  no flush                   A x 4000, B amoadd x 16041: word 21d43ea9, expected 21d43ea9, ok (upper half off by 0, lower by 0)
+s31amo_k14_f2  sfence next code page      A x 4000, B amoadd x 20019: word 21d44e33, expected 21d44e33, ok (upper half off by 0, lower by 0)
+s31amo_k14_f2  sfence next code page      A x 4000, B 16-bit store x 24071: upper half 21d4, expected 21d4, ok; lower half 5e07, expected 5e07, ok
+s31amo_k14_f2  sfence data page           A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k14_f2  icache sync next code page A x 4000, B amoadd x 436078: word 21daa76e, expected 21daa76e, ok (upper half off by 0, lower by 0)
+c002cfee
+s31amo_k16_f4  no flush                   A x 4000, B amoadd x 12040: word 21d42f08, expected 21d42f08, ok (upper half off by 0, lower by 0)
+s31amo_k16_f4  sfence next code page      A x 4000, B amoadd x 20001: word 21d44e21, expected 21d44e21, ok (upper half off by 0, lower by 0)
+s31amo_k16_f4  sfence next code page      A x 4000, B 16-bit store x 24054: upper half 21d4, expected 21d4, ok; lower half 5df6, expected 5df6, ok
+s31amo_k16_f4  sfence data page           A x 4000, B amoadd x 16054: word 21d43eb6, expected 21d43eb6, ok (upper half off by 0, lower by 0)
+s31amo_k16_f4  icache sync next code page A x 4000, B amoadd x 434068: word 21da9f94, expected 21da9f94, ok (upper half off by 0, lower by 0)
+c002efee
+s31amo_k16_f2  no flush                   A x 4000, B amoadd x 16040: word 21d43ea8, expected 21d43ea8, ok (upper half off by 0, lower by 0)
+s31amo_k16_f2  sfence next code page      A x 4000, B amoadd x 20052: word 21d44e54, expected 21d44e54, ok (upper half off by 0, lower by 0)
+s31amo_k16_f2  sfence next code page      A x 4000, B 16-bit store x 24072: upper half 21d4, expected 21d4, ok; lower half 5e08, expected 5e08, ok
+s31amo_k16_f2  sfence data page           A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k16_f2  icache sync next code page A x 4000, B amoadd x 434074: word 21da9f9a, expected 21da9f9a, ok (upper half off by 0, lower by 0)
+c0030fea
+s31amo_k20_f4  no flush                   A x 4000, B amoadd x 12043: word 21d42f0b, expected 21d42f0b, ok (upper half off by 0, lower by 0)
+s31amo_k20_f4  sfence next code page      A x 4000, B amoadd x 20042: word 21d44e4a, expected 21d44e4a, ok (upper half off by 0, lower by 0)
+s31amo_k20_f4  sfence next code page      A x 4000, B 16-bit store x 24021: upper half 21d4, expected 21d4, ok; lower half 5dd5, expected 5dd5, ok
+s31amo_k20_f4  sfence data page           A x 4000, B amoadd x 16060: word 21d43ebc, expected 21d43ebc, ok (upper half off by 0, lower by 0)
+s31amo_k20_f4  icache sync next code page A x 4000, B amoadd x 438089: word 21daaf49, expected 21daaf49, ok (upper half off by 0, lower by 0)
+c0032fea
+s31amo_k20_f2  no flush                   A x 4000, B amoadd x 16036: word 21d43ea4, expected 21d43ea4, ok (upper half off by 0, lower by 0)
+s31amo_k20_f2  sfence next code page      A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k20_f2  sfence next code page      A x 4000, B 16-bit store x 24055: upper half 21d4, expected 21d4, ok; lower half 5df7, expected 5df7, ok
+s31amo_k20_f2  sfence data page           A x 4000, B amoadd x 20038: word 21d44e46, expected 21d44e46, ok (upper half off by 0, lower by 0)
+s31amo_k20_f2  icache sync next code page A x 4000, B amoadd x 440064: word 21dab700, expected 21dab700, ok (upper half off by 0, lower by 0)
+c0034fe6
+s31amo_k24_f4  no flush                   A x 4000, B amoadd x 12041: word 21d42f09, expected 21d42f09, ok (upper half off by 0, lower by 0)
+s31amo_k24_f4  sfence next code page      A x 4000, B amoadd x 20001: word 21d44e21, expected 21d44e21, ok (upper half off by 0, lower by 0)
+s31amo_k24_f4  sfence next code page      A x 4000, B 16-bit store x 24062: upper half 21d4, expected 21d4, ok; lower half 5dfe, expected 5dfe, ok
+s31amo_k24_f4  sfence data page           A x 4000, B amoadd x 16008: word 21d43e88, expected 21d43e88, ok (upper half off by 0, lower by 0)
+s31amo_k24_f4  icache sync next code page A x 4000, B amoadd x 440063: word 21dab6ff, expected 21dab6ff, ok (upper half off by 0, lower by 0)
+c0036fe6
+s31amo_k24_f2  no flush                   A x 4000, B amoadd x 16010: word 21d43e8a, expected 21d43e8a, ok (upper half off by 0, lower by 0)
+s31amo_k24_f2  sfence next code page      A x 4000, B amoadd x 20002: word 21d44e22, expected 21d44e22, ok (upper half off by 0, lower by 0)
+s31amo_k24_f2  sfence next code page      A x 4000, B 16-bit store x 24055: upper half 21d4, expected 21d4, ok; lower half 5df7, expected 5df7, ok
+s31amo_k24_f2  sfence data page           A x 4000, B amoadd x 20003: word 21d44e23, expected 21d44e23, ok (upper half off by 0, lower by 0)
+s31amo_k24_f2  icache sync next code page A x 4000, B amoadd x 440086: word 21dab716, expected 21dab716, ok (upper half off by 0, lower by 0)
+c0038ff4
+s31lrsc_k2     no flush                   A x 4000, B amoadd x 12033: word 21d42f01, expected 21d42f01, ok (upper half off by 0, lower by 0)
+s31lrsc_k2     sfence next code page      A x 4000, B amoadd x 16007: word 21d43e87, expected 21d43e87, ok (upper half off by 0, lower by 0)
+s31lrsc_k2     sfence next code page      A x 4000, B 16-bit store x 20076: upper half 21d4, expected 21d4, ok; lower half 4e6c, expected 4e6c, ok
+s31lrsc_k2     sfence data page           A x 4000, B amoadd x 16032: word 21d43ea0, expected 21d43ea0, ok (upper half off by 0, lower by 0)
+s31lrsc_k2     icache sync next code page A x 4000, B amoadd x 400069: word 21da1ac5, expected 21da1ac5, ok (upper half off by 0, lower by 0)
+c003aff2
+s31lrsc_k4     no flush                   A x 4000, B amoadd x 12042: word 21d42f0a, expected 21d42f0a, ok (upper half off by 0, lower by 0)
+s31lrsc_k4     sfence next code page      A x 4000, B amoadd x 16028: word 21d43e9c, expected 21d43e9c, ok (upper half off by 0, lower by 0)
+s31lrsc_k4     sfence next code page      A x 4000, B 16-bit store x 20066: upper half 21d4, expected 21d4, ok; lower half 4e62, expected 4e62, ok
+s31lrsc_k4     sfence data page           A x 4000, B amoadd x 16003: word 21d43e83, expected 21d43e83, ok (upper half off by 0, lower by 0)
+s31lrsc_k4     icache sync next code page A x 4000, B amoadd x 438733: word 21dab1cd, expected 21dab1cd, ok (upper half off by 0, lower by 0)
+c003cff0
+s31lrsc_k6     no flush                   A x 4000, B amoadd x 12041: word 21d42f09, expected 21d42f09, ok (upper half off by 0, lower by 0)
+s31lrsc_k6     sfence next code page      A x 4000, B amoadd x 16052: word 21d43eb4, expected 21d43eb4, ok (upper half off by 0, lower by 0)
+s31lrsc_k6     sfence next code page      A x 4000, B 16-bit store x 20006: upper half 21d4, expected 21d4, ok; lower half 4e26, expected 4e26, ok
+s31lrsc_k6     sfence data page           A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k6     icache sync next code page A x 4000, B amoadd x 440063: word 21dab6ff, expected 21dab6ff, ok (upper half off by 0, lower by 0)
+c003efee
+s31lrsc_k8     no flush                   A x 4000, B amoadd x 12041: word 21d42f09, expected 21d42f09, ok (upper half off by 0, lower by 0)
+s31lrsc_k8     sfence next code page      A x 4000, B amoadd x 16028: word 21d43e9c, expected 21d43e9c, ok (upper half off by 0, lower by 0)
+s31lrsc_k8     sfence next code page      A x 4000, B 16-bit store x 20025: upper half 21d4, expected 21d4, ok; lower half 4e39, expected 4e39, ok
+s31lrsc_k8     sfence data page           A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k8     icache sync next code page A x 4000, B amoadd x 440106: word 21dab72a, expected 21dab72a, ok (upper half off by 0, lower by 0)
+c0040fec
+s31lrsc_k10    no flush                   A x 4000, B amoadd x 12037: word 21d42f05, expected 21d42f05, ok (upper half off by 0, lower by 0)
+s31lrsc_k10    sfence next code page      A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k10    sfence next code page      A x 4000, B 16-bit store x 20074: upper half 21d4, expected 21d4, ok; lower half 4e6a, expected 4e6a, ok
+s31lrsc_k10    sfence data page           A x 4000, B amoadd x 16029: word 21d43e9d, expected 21d43e9d, ok (upper half off by 0, lower by 0)
+s31lrsc_k10    icache sync next code page A x 4000, B amoadd x 440088: word 21dab718, expected 21dab718, ok (upper half off by 0, lower by 0)
+c0042fea
+s31lrsc_k12    no flush                   A x 4000, B amoadd x 12042: word 21d42f0a, expected 21d42f0a, ok (upper half off by 0, lower by 0)
+s31lrsc_k12    sfence next code page      A x 4000, B amoadd x 16021: word 21d43e95, expected 21d43e95, ok (upper half off by 0, lower by 0)
+s31lrsc_k12    sfence next code page      A x 4000, B 16-bit store x 20007: upper half 21d4, expected 21d4, ok; lower half 4e27, expected 4e27, ok
+s31lrsc_k12    sfence data page           A x 4000, B amoadd x 16040: word 21d43ea8, expected 21d43ea8, ok (upper half off by 0, lower by 0)
+s31lrsc_k12    icache sync next code page A x 4000, B amoadd x 438065: word 21daaf31, expected 21daaf31, ok (upper half off by 0, lower by 0)
+c0044fe8
+s31lrsc_k14    no flush                   A x 4000, B amoadd x 12041: word 21d42f09, expected 21d42f09, ok (upper half off by 0, lower by 0)
+s31lrsc_k14    sfence next code page      A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k14    sfence next code page      A x 4000, B 16-bit store x 20074: upper half 21d4, expected 21d4, ok; lower half 4e6a, expected 4e6a, ok
+s31lrsc_k14    sfence data page           A x 4000, B amoadd x 16039: word 21d43ea7, expected 21d43ea7, ok (upper half off by 0, lower by 0)
+s31lrsc_k14    icache sync next code page A x 4000, B amoadd x 437295: word 21daac2f, expected 21daac2f, ok (upper half off by 0, lower by 0)
+c0046fe6
+s31lrsc_k16    no flush                   A x 4000, B amoadd x 12040: word 21d42f08, expected 21d42f08, ok (upper half off by 0, lower by 0)
+s31lrsc_k16    sfence next code page      A x 4000, B amoadd x 16041: word 21d43ea9, expected 21d43ea9, ok (upper half off by 0, lower by 0)
+s31lrsc_k16    sfence next code page      A x 4000, B 16-bit store x 20051: upper half 21d4, expected 21d4, ok; lower half 4e53, expected 4e53, ok
+s31lrsc_k16    sfence data page           A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k16    icache sync next code page A x 4000, B amoadd x 436067: word 21daa763, expected 21daa763, ok (upper half off by 0, lower by 0)
+c0048fe4
+s31lrsc_k18    no flush                   A x 4000, B amoadd x 12041: word 21d42f09, expected 21d42f09, ok (upper half off by 0, lower by 0)
+s31lrsc_k18    sfence next code page      A x 4000, B amoadd x 16052: word 21d43eb4, expected 21d43eb4, ok (upper half off by 0, lower by 0)
+s31lrsc_k18    sfence next code page      A x 4000, B 16-bit store x 20006: upper half 21d4, expected 21d4, ok; lower half 4e26, expected 4e26, ok
+s31lrsc_k18    sfence data page           A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k18    icache sync next code page A x 4000, B amoadd x 437069: word 21daab4d, expected 21daab4d, ok (upper half off by 0, lower by 0)
+c004afe2
+s31lrsc_k20    no flush                   A x 4000, B amoadd x 12041: word 21d42f09, expected 21d42f09, ok (upper half off by 0, lower by 0)
+s31lrsc_k20    sfence next code page      A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k20    sfence next code page      A x 4000, B 16-bit store x 20056: upper half 21d4, expected 21d4, ok; lower half 4e58, expected 4e58, ok
+s31lrsc_k20    sfence data page           A x 4000, B amoadd x 16004: word 21d43e84, expected 21d43e84, ok (upper half off by 0, lower by 0)
+s31lrsc_k20    icache sync next code page A x 4000, B amoadd x 438244: word 21daafe4, expected 21daafe4, ok (upper half off by 0, lower by 0)

@@ -92,3 +92,8 @@ after="$(stat -c %Y "$IMG")"
 ls -l "$IMG"
 ls -l "$BRO/images/s31_full_flash.bin" "$BRO/images/"*.dtb
 grep -E " s31w_| s31k_init" "$KBUILD/System.map" | head
+# The kernel text is mapped with megapages (XIP, and non-XIP since the megapage
+# linear mapping). An atomic instruction just before a megapage boundary inside
+# the text is not atomic on this chip
+# (docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md, 2026-12-14): fail the build.
+"$ROOT/scripts/atomic-edge-scan.py" --objdump "${CROSS}objdump" --page 0x400000 "$KBUILD/vmlinux"

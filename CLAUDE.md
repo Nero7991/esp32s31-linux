@@ -12,7 +12,7 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   flash layout, expected boot log, limitations) and what it leaves out.
 - `CLAUDE.local.md`: which serial ports the boards are on, disk constraints, local tooling.
 
-## Current state (2026-12-13)
+## Current state (2026-12-14)
 
 - **Board: Waveshare ESP32-S31-Zero N32R32** (32 MB flash, 32 MB PSRAM), not Espressif's
   Function-CoreBoard-1. See `docs/hardware/README.md`. No Ethernet, no UART bridge; the only
@@ -26,9 +26,10 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - **The radio image exists in two variants** that differ only in the kernel slot
   (`0x500000`): XIP (`src/out-radio`, `xipImage`, **what the board runs**, build `#59`) and
   non-XIP (`src/out-radio-nonxip`, `fit_kernel.itb`: U-Boot copies the kernel to PSRAM, no
-  boot loader change). **The non-XIP radio kernel is not usable**: it boots and then hangs
-  under fork/exec, tied to the radio's identity windows in the page tables, not root-caused
-  (`docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`). Switch with
+  boot loader change). The non-XIP radio kernel hung under fork/exec until 2026-12-14; that
+  is root-caused and fixed and **the board now runs the non-XIP kernel** (see "Non-XIP radio
+  kernel in use" below; the statement of 2026-12-12 that the hang was tied to the radio's
+  identity windows is withdrawn). On the 16 MB layout switch with
   `BR_OUT=out-radio tools/radio-payload/flash-radio.sh <port> kernel-only` (or
   `BR_OUT=out-radio-nonxip`). Build of the second output: see the result record.
   `src/known-good-59/` holds the images on the board (the thermal guard of 2026-12-13),
@@ -116,12 +117,13 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - Factory flash backup is in `out/backup/` (verified). Records: `docs/debugging/`.
 - **Performance:** plain compute is at full speed; long kernel paths (mmap, page faults, fork,
   exec) are slow because kernel text is fetched from flash through a 32 KB instruction cache.
-  A non-XIP kernel (text in PSRAM) is 3x to 5x faster on those. Not adopted yet. Espressif's
+  A non-XIP kernel (text in PSRAM) is 3x to 5x faster on those. Adopted for the radio image
+  on 2026-12-14 (below). Espressif's
   own non-XIP defconfig does not boot from the published kernel (missing flash driver).
   `configs/nonxip-usb-console.fragment` plus `BR_OUT=out-nonxip` builds it; the rootfs
   mapping was hand-patched for the experiment. Benchmarks: `tools/bench/` (in the radio
-  image's `/usr/bin`, with `s31memprobe`). The radio kernel in PSRAM was tried on 2026-12-12
-  and hangs (see above), so the speed-up is still only measured without the radio.
+  image's `/usr/bin`, with `s31memprobe`). The radio kernel in PSRAM hung on 2026-12-12 and
+  works since 2026-12-14; its figures are in the entry "Non-XIP radio kernel in use".
 - **Wi-Fi/BT:** decided: radio libraries inside the kernel, from ESP-IDF, our own port. Plan
   and status in `docs/radio/README.md`. Stage 0 (Wi-Fi scan under plain ESP-IDF) passed.
   Stage 1a passed: the ESP-IDF PHY library initialises from a Linux kernel thread (branch
@@ -269,6 +271,52 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   4 MiB does not boot on the old SPL. Restore sets: `src/known-good-32m-1/`,
   `src/known-good-59/`. Record: `docs/boot/2026-12-13_flash-32mb.md`.
 
+- **Non-XIP radio kernel in use (2026-12-14):** the kernel slot holds `fit_kernel.itb`,
+  kernel build `#35` of `src/out-radio-nonxip`, branch `esp32s31-zero/nonxip-radio` at
+  `bf1bb2c92` (local: `flash-32mb` plus one commit); device tree and root filesystem are
+  those of the 32 MB layout, unchanged. Restore sets: `src/known-good-32m-nonxip-1/` (this
+  state) and `src/known-good-32m-2/` (the XIP kernel `#18`, kernel slot only).
+  - **Why it hung: a CPU fault (chip revision v0.0).** An atomic instruction (AMO, or the
+    `sc.w` of an LR/SC pair) within 16 bytes of the end of a 4 KiB page is not atomic
+    against the other hart when the instruction prefetch behind it needs a page-table walk
+    for the next page: the other hart's store to the same word is lost. The non-XIP kernel
+    mapped its text with 4 KiB pages, and in the builds that hung the `amoadd.w` of
+    `do_raw_spin_lock` sat 6 bytes before a page boundary (function at `0xc003ffc8`), so both
+    harts could hold one spinlock. Every 4 KiB build has about 16 atomic instructions in
+    such places; which ones depends on the layout, so the windows, the tick mode and every
+    debug change of 2026-12-12 only moved code. Test: `/proc/s31amo` of kernel branch
+    `esp32s31-zero/debug-nonxip` (`CONFIG_S31_DEBUG_AMO_EDGE`, with
+    `CONFIG_S31_DEBUG_LINEAR_4K` to see it fail). Record:
+    `docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`, section of 2026-12-14.
+  - **Fix:** the linear mapping, and with it the kernel text, is mapped with 4 MiB megapages
+    in the non-XIP kernel (as the XIP kernel's text always was). Consequences:
+    `set_memory_*()` on the linear mapping returns `-EOPNOTSUPP`; `STRICT_KERNEL_RWX`,
+    `DEBUG_PAGEALLOC`, `KFENCE`, `SECRETMEM`, modules, BPF JIT and kprobes must stay off (they
+    need 4 KiB kernel mappings or executable 4 KiB pages). `scripts/atomic-edge-scan.py`
+    lists atomic instructions before a page or megapage boundary; `sync-kernel.sh` and
+    `pack-nonxip-32m.sh` fail the build if the kernel has one before a megapage boundary.
+  - **Build and switch:** `BR_OUT=out-radio-nonxip tools/radio-payload/sync-kernel.sh`, then
+    `tools/radio-payload/pack-nonxip-32m.sh` (FIT from that Image and the device tree of
+    `src/out-radio-32m`, into `src/out-radio-32m-nonxip/images`), then
+    `FLASH32=1 BR_OUT=out-radio-32m-nonxip tools/radio-payload/flash-radio.sh <port> kernel-only`.
+    Back to XIP: the same with `BR_OUT=out-radio-32m`. `src/linux` must be on the branch to
+    build; `sync-kernel.sh` leaves files in the build directory that the branch no longer
+    has (delete them by hand after switching from a debug branch).
+  - **Speed against the XIP kernel `#18`, same image, same hour:** 300 x `/bin/true` 5.4 s
+    instead of 15.8 s, `fork` 4.15 ms instead of 15.8, `vfork`+`exec` 15.0 ms instead of
+    47.9, `mmap`+`munmap` 245 us instead of 1171, `python3 -c pass` 1.10 s instead of 1.75.
+    A few samples at one metre: 2 MB download 22 to 30 Mbit/s (XIP 5.4 in the same hour),
+    upload 9 to 10.6 Mbit/s at the 5 dBm cap. Not a measurement series; the throughput,
+    thermal and power figures elsewhere in this file are from the XIP kernel.
+  - **Tested (2026-12-14):** 3 x 300 `/bin/true`, Python, join at boot, 10 scans, passive BLE
+    scan, and 30 minutes of exec loop (36,570 processes) plus traffic (1,253 rounds, none
+    failed) plus scans, no oops or stall, 49.8 to 70.4 C. `dmesg` carries the known
+    `internal SRAM exhausted` notices (570 in that half hour). Not tested: more than 30
+    minutes, the periodic tick with the final layout, heat at 20 dBm on this kernel.
+  - JTAG on the non-XIP kernel: kernel virtual address minus `0x70000000` is the physical
+    address; `riscv set_mem_access progbuf` reads what the CPU sees, the system bus reads the
+    PSRAM die behind the cache (stale for hot lines).
+
 ## Next steps
 
 - Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by
@@ -288,9 +336,14 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   counted; then plan stage 3 (idle frequency step) and stage 4 (PMU light sleep through
   OpenSBI, a boot chain flash). Modem sleep over hours and with the access point lost; a
   current meter (the plan names two).
-- Non-XIP radio kernel: find why it hangs (open list in
-  `docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`; JTAG is available). The
-  packaging is done (`configs/radio-nonxip-usb-console.fragment`).
+- Non-XIP radio kernel (in use since 2026-12-14): push `esp32s31-zero/nonxip-radio` and pin
+  it; a longer soak than 30 minutes; repeat the throughput, thermal and power measurements,
+  which were all made on the XIP kernel; a Buildroot output of its own for the 32 MB layout
+  instead of packing from two outputs; report the atomic instruction fault to Espressif
+  (`/proc/s31amo` shows it in a minute).
+- Atomic instructions before a page boundary in user space (11 in the root filesystem: musl
+  `pthread_barrier_wait` and the `pthread_once` path, libcrypto reference counts, libatomic):
+  decide whether to pad them at build time. Applies to the XIP kernel as well.
 
 - Thermal: repeat the signal baseline and the state table once a heat sink is fitted; a
   current meter and a thermometer; a transmit power policy by signal strength once the
@@ -306,6 +359,15 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 ## Open questions
 
+- The atomic instruction fault of the CPU (2026-12-14): what the hardware does inside is
+  inferred only; whether later chip revisions have it; distance 18 bytes not measured (16
+  fails, 20 passes); user space is exposed on both kernels and nothing was seen there; a
+  megapage boundary inside the kernel text would be exposed again once the text grows past
+  4 MiB (it ends at `0xc03fddc2`; the build check catches an instruction there).
+- After some resets the board stays silent with CPU 0 in the SPL (`pc 0x2f0414ba`) and CPU 1
+  in the ROM; a second esptool reset brings it up. Seen with a good kernel in the slot, so
+  the "silent first reset after a hang" of 2026-12-12 is the SPL, not the kernel. Cause not
+  looked for.
 - Pauses of about 10 s in which nothing passes between the workstation and the board and
   nothing is lost, four in 6 h of soak, each during a download; both CPUs idle. The peer was
   a Wi-Fi station of the same access point, so the board is not shown to be the cause

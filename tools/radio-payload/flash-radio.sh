@@ -13,6 +13,8 @@
 # the two variants (same device tree and root filesystem contents).
 # BR_OUT=out-radio-32m is the image for the whole 32 MB flash (root filesystem of up to
 # 16 MiB at the same offset); it needs FLASH32=1, see below.
+# BR_OUT=out-radio-32m-nonxip is the same image with the non-XIP kernel in the kernel
+# slot (made by pack-nonxip-32m.sh from out-radio-nonxip and out-radio-32m).
 set -euo pipefail
 PORT="${1:?usage: flash-radio.sh <port> [kernel-only|dtb-only]}"
 HERE="$(cd "$(dirname "$0")" && pwd)"

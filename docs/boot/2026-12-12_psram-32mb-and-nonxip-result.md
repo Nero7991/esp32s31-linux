@@ -278,3 +278,40 @@ The whole non-XIP output built in 11 minutes.
   kernel uptime at the prompt.
 - JTAG: OpenOCD with `board/esp32s31-builtin.cfg` works on this board while Linux runs; the
   command line is in the debugging file.
+
+## CORRECTION 2026-12-14: stage 2 is root-caused and fixed
+
+Stage 2 ("fail, not root-caused") is superseded. The hang was a CPU fault that the kernel's
+own page tables exposed, not the radio's identity windows: on this chip (revision v0.0) an
+atomic instruction just before the end of a 4 KiB page loses the other hart's update when
+the prefetch behind it needs a page-table walk, the non-XIP kernel mapped its text with
+4 KiB pages, and in the builds of 2026-12-12 the `amoadd.w` of the spinlock sat in that
+place. With the linear mapping in megapages (kernel commit `bf1bb2c92`, branch
+`esp32s31-zero/nonxip-radio`) the non-XIP radio kernel is stable and is what the board runs.
+Record: `docs/debugging/2026-12-12_nonxip-radio-kernel-hangs.md`, section of 2026-12-14.
+
+Withdrawn from this file: "the outcome depends on which windows exist and how they are
+mapped" (the variants moved one function across a page boundary) and "With the radio
+running, no mapping variant that was tried is stable".
+
+The column that could not be measured, on the 32 MB layout image (kernel `#35` non-XIP
+against `#18` XIP, same device tree and root filesystem, joined to the network, 2026-12-14):
+
+| | XIP `#18` | Non-XIP `#35` |
+|---|---|---|
+| 300 x `/bin/true` from the shell | 15.8 s (52.7 ms each) | 5.4 s (18.0 ms each) |
+| `python3 -c pass`, second and third run | 1.73 and 1.80 s | 1.10 and 1.10 s |
+| `mmap`+`munmap` 4K | 1171 us | 245 us |
+| `mmap`+touch+`munmap` | 2662 us | 502 us |
+| first-touch page fault | 157 us | 108 us |
+| `fork`+exit+wait | 15.8 ms | 4.15 ms |
+| `vfork`+`exec /bin/true` | 47.9 ms | 15.0 ms |
+| pipe write+read 64 B | 12.1 us | 13.5 us |
+| `getppid` | 1.63 us | 2.11 us |
+| `MemTotal` | not read | 25756 kB |
+| 2 MB download, 531 kB upload (5 dBm cap, -18 dBm) | 5.4 Mbit/s down (one sample) | 22 to 30 down, 9.0 to 10.6 up (three each) |
+
+The XIP figures are higher than those of 2026-12-12 (804 us, 11.8 ms, 38.5 ms). Why was not
+examined (another kernel build, another root filesystem with more daemons, the board joined
+to the network); both columns here were measured in the same state, minutes apart.
+Building and switching: `tools/radio-payload/pack-nonxip-32m.sh`.
