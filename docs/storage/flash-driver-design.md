@@ -4,6 +4,12 @@ Date: 2026-12-12. Status: design only. Nothing in this document was run on the b
 serial port was opened, nothing was flashed, built or reset. Every hardware statement carries a
 source; statements that could not be sourced are collected in section 7.
 
+**Update 2026-12-14:** stages 0 and 1 are implemented and stage 0 is built, not yet on the
+board. What changed against this text (kernel in PSRAM, 4-byte addresses, the storage region
+moved to the top 4 MiB at flash `0x1C00000`, function ids, `0Ch` instead of the plain read)
+is in `docs/storage/2026-12-14_flash-write-stage0-prep.md`, section 1. Where the two
+disagree, that record is the current one; this text is left as written.
+
 Question: how do we give Linux a writable, persistent filesystem on the board's own NOR flash
 (Wi-Fi credentials, SSH keys, settings), and what is the smallest safe first step?
 

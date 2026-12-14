@@ -317,6 +317,24 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
     address; `riscv set_mem_access progbuf` reads what the CPU sees, the system bus reads the
     PSRAM die behind the cache (stale for hot lines).
 
+- **Writable flash, stages 0 and 1 prepared (2026-12-14): the new OpenSBI is not written
+  yet.** The board runs kernel `#37` (`src/known-good-32m-nonxip-2/`, branch
+  `esp32s31-zero/flash-write` at `15eb63268`, local): the non-XIP kernel plus
+  `drivers/mtd/devices/esp32s31_flash.c`, which with today's OpenSBI only logs that the flash
+  functions are missing. Design: flash commands run in OpenSBI (M-mode, internal SRAM) with
+  the other hart parked and stalled, the predictor off and the caches suspended; Linux
+  reaches them through vendor SBI functions `0x10..0x1A` and `/proc/s31flash`. Stage 0 is
+  read only (JEDEC ID, status registers, a 4-byte-address read). Storage region: the top
+  4 MiB, flash `0x1C00000..0x1FFFFFF` at `0x41B00000`, 4-byte opcodes only (`0Ch`, `21h`,
+  `12h`); stage 1 (separate commits, in no image) erases and programs one scratch sector at
+  `0x1E00000`. OpenSBI source: `src/opensbi` (clone of the Buildroot download, branch
+  `esp32s31-zero/flash-write`, stage 0 `6b3704ab`, stage 1 `eec19a44`, local). Candidate boot
+  image: `src/flash-write/stage0/u-boot.stage0.itb` with `RESTORE.txt` (same size as the
+  board's, only the OpenSBI blob differs). **Writing `0x100000` needs the owner's decision.**
+  Flash command, risk and the acceptance procedure:
+  `docs/storage/2026-12-14_flash-write-stage0-prep.md`.
+
+## Next steps
 ## Next steps
 
 - Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by
@@ -353,7 +371,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   32 MB layout image (`FLASH32=1 BR_OUT=out-radio-32m tools/radio-payload/flash-radio.sh`);
   pin the U-Boot commit in the fragment once it is pushed. PSRAM is done.
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
-- Writable storage (SD on the 40-pin connector, or JFFS2).
+- Writable storage: write the stage 0 OpenSBI (owner's decision), run the acceptance
+  procedure of `docs/storage/2026-12-14_flash-write-stage0-prep.md`, then stage 1.
 - Offer the QE fix and the ACM console change upstream to Espressif, and report that the
   non-XIP defconfig needs an unpublished kernel driver.
 

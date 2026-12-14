@@ -1,0 +1,141 @@
+Flash write stage 0 preparation, 2026-12-14. Record: docs/storage/2026-12-14_flash-write-stage0-prep.md
+
+==== 1. Registers on the running board (kernel #35, boot chain of known-good-bootchain), read through /proc/s31radio
+s31radio: r 20501000 00000000    SPIMEM1 CMD
+s31radio: r 20501004 00000000            ADDR
+s31radio: r 20501008 012c200c            CTRL (the quad I/O read bits of the cache path are set here too)
+s31radio: r 2050100c 003ff7fc            CTRL1
+s31radio: r 20501010 00000000            CTRL2
+s31radio: r 20501014 80000000            CLOCK (bit 31: the flash core clock undivided, 80 MHz)
+s31radio: r 20501018 00000000            USER
+s31radio: r 2050101c 00000000            USER1
+s31radio: r 20501020 70000099            USER2 (99h: the SPL's flash reset was the last command)
+s31radio: r 20501024 00000000            MOSI_DLEN
+s31radio: r 20501028 00000007            MISO_DLEN
+s31radio: r 2050102c 00000000            RD_STATUS
+s31radio: r 20501034 00000002            MISC
+s31radio: r 2050103c 00000000            CACHE_FCTRL (bit 1 clear: SPIMEM1 has its own address length bit)
+s31radio: r 20501098 00050001            FLASH_WAITI_CTRL (WAITI_EN set, command 05h)
+s31radio: r 2050109c 08002000            FLASH_SUS_CTRL (auto suspend and auto resume off)
+s31radio: r 205010a0 00057575            FLASH_SUS_CMD
+s31radio: r 205010a4 7a7a0000            SUS_STATUS
+s31radio: r 20500008 012c200c    SPIMEM0 CTRL
+s31radio: r 20500018 200000c0            USER
+s31radio: r 2050001c 7c000043            USER1
+s31radio: r 20500020 700000ec            USER2 (ECh, the 4-byte quad I/O read the SPL set)
+s31radio: r 2050002c 0f000000            RD_STATUS
+s31radio: r 2050003c 40000007            CACHE_FCTRL (bit 1 set: 4-byte address for cache reads)
+s31radio: r 20500054 00000200
+s31radio: r 207041ec 00ff0000    PMU_CPU_STALL_SW (hart 1 field ff = released, hart 0 field 00)
+s31radio: r 20586064 00000000    HP_SYSTEM_CPU_CORESTALLED_ST (no hart stalled)
+s31radio: r 20587064 00000ba1    flash core clock control (80 MHz)
+(read again over JTAG below; same values)
+
+==== 2. JTAG, both harts halted for the reads (OpenOCD, board/esp32s31-builtin.cfg), read only
+== esp32s31.hp.cpu0 halted
+pc (/32): 0xc03f800c
+priv (/8): 0x01
+mstatus (/32): 0x000000a0
+mcycle (/32): 0x08eb7be4
+cycle (/32): 0x08ec6c55
+mcountinhibit (/32): 0x7ffffff8
+mcounteren (/32): 0x0003e31f
+scounteren (/32): 0x00000002
+== esp32s31.hp.cpu1 halted
+pc (/32): 0xc03f800c
+priv (/8): 0x01
+mstatus (/32): 0x000000a0
+mcycle (/32): 0xd251439d
+cycle (/32): 0xd2523354
+mcountinhibit (/32): 0x7ffffff8
+mcounteren (/32): 0x0003e31f
+scounteren (/32): 0x00000002
+== again esp32s31.hp.cpu0
+mcycle (/32): 0x08f857e5
+cycle (/32): 0x08f94795
+== again esp32s31.hp.cpu1
+mcycle (/32): 0xd258e9ec
+cycle (/32): 0xd259dda5
+-- spimem1
+0x20501000: 00000000 00000000 012c200c 003ff7fc 00000000 80000000 00000000 00000000 
+0x20501020: 70000099 00000000 00000007 00000000 00000000 00000002 ffffffff 00000000 
+0x20501040: 00000000 00000000 00000000 00000000 00000000 00000000 00000002 00000000 
+0x20501060: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+0x20501080: 00000000 00000000 00000000 00000000 00000000 00000000 00050001 08002000 
+0x205010a0: 00057575 7a7a0000 
+-- spimem0
+0x20500000: 00000000 00000000 012c200c 28c00000 00002c00 80000000 200000c0 7c000043 
+0x20500020: 700000ec 00000000 00000000 0f000000 00000000 00000070 00000000 40000007 
+-- stall
+0x207041ec: 00ff0000 
+0x20586064: 00000000 
+-- romtbl
+0x2f800600: 2130106f 2410106f 26f0106f 6960106f 08f0106f 6b20106f 09d0106f 6d00106f 
+0x2f800620: 0ab0106f 2690106f 2c70106f 2cf0106f 2d70106f 3350106f 33d0106f 3450106f 
+0x2f800640: 3a30106f 3ab0106f 3b30106f 45b0106f 4690106f 4930106f 53b0106f 5490106f 
+0x2f800660: 5730106f 6890106f 6970106f 6d50106f 71f0106f 72d0106f 7770106f 7850106f 
+0x2f800680: 7d70106f 7e50106f 05e0206f 0d80206f 1360206f 1480206f 12e0206f 1a00206f 
+0x2f8006a0: 20c0206f 21e0206f 2040206f 2760206f 2e20206f 2f40206f 2da0206f 1230206f 
+== esp32s31.hp.cpu0
+no csr1985: register csr1985 not found in current target
+no csr_mhcr: register csr_mhcr not found in current target
+mhcr (/32): 0x00001030
+mxstatus (/32): 0xc0008002
+no csr1984: register csr1984 not found in current target
+no csr1986: register csr1986 not found in current target
+== esp32s31.hp.cpu1
+no csr1985: register csr1985 not found in current target
+no csr_mhcr: register csr_mhcr not found in current target
+mhcr (/32): 0x00001030
+mxstatus (/32): 0xc0008002
+no csr1984: register csr1984 not found in current target
+no csr1986: register csr1986 not found in current target
+
+==== 3. Emulator (esp-emu 1.5.0, --psram-size 32M --console usb-jtag), kernel #37 with /chosen esp,s31flash-selftest = <20>
+-- boot chain of the board (OpenSBI 0a3ea693):
+[    6.874248] s31flash: OpenSBI has no flash functions (error -2), flash commands not available
+shell prompts seen: 1
+-- candidate u-boot.stage0.itb (OpenSBI 6b3704ab):
+[    6.880228] s31flash: OpenSBI flash functions 00010003, storage window flash 01c00000 length 00400000
+[    6.896883] s31flash: selftest: 20 info calls asked, ok 20, failed 0 (errno 0, SBI error 0), differing 0
+[    6.897774] s31flash: selftest: id 1840c8 sr 00 02 00 flags 01 step 0, cycles: stall 36 writeback 60 suspend 258 commands 709 resume 50 caches off 1017 call 1153, ns: held after 66938, irqs off max 65125
+[    6.900319] s31flash: selftest: read 01c00000: errno -74, compare 0, first word ffffffff
+[    6.901932] s31flash: selftest: read 01ffffc0: errno -74, compare 0, last word ffffffff
+[    6.903749] s31flash: selftest: 7 of 7 requests outside the window refused
+shell prompts seen: 1
+(ID c8 40 18 and compare 0 are the emulator: it models a 16 MB flash and its SPL image maps 16 MB)
+
+==== 4. esptool, board, before the kernel write
+Verifying 0x9800 (38912) bytes at 0x00002000 in flash against 'src/known-good-bootchain/spl_app.flash32.bin'...
+Verification successful (digest matched).
+Verifying 0x421c8 (270792) bytes at 0x00100000 in flash against 'src/known-good-bootchain/u-boot.board.itb'...
+Verification successful (digest matched).
+Wrote 5449644 bytes (3192480 compressed) at 0x00500000 in 32.1 seconds (1356.7 kbit/s).
+Hash of data verified.
+
+==== 5. Board, kernel #37 (15eb63268) with the unchanged boot chain: driver inert, regression
+#37 SMP Mon Dec 14 06:14:23 MST 2026
+[    2.113330] s31flash: OpenSBI has no flash functions (error -2), flash commands not available
+# cat /proc/s31flash
+OpenSBI has no flash functions: nothing can be done
+# echo "info 3" > /proc/s31flash
+sh: write error: No such device
+/run/s31wifi.status: 11.36 connected <address>
+300 x true: 5.62 s
+300 x true: 5.60 s
+300 x true: 5.65 s
+python3 -c pass: 1.68 s
+python3 -c pass: 1.07 s
+python3 -c pass: 1.09 s          (exit status 0; import ssl, sqlite3, zlib ok)
+scan 1: 17 BSS
+scan 2: 23 BSS
+scan 3: 24 BSS
+scan 4: 26 BSS
+scan 5: 28 BSS
+lescan passive extended 10 s: 523 reports in 523 events (52 per second), 55 advertisers (15 public, 40 random), rssi -94 to -41 dBm, 0 reports in the second after disable
+iw dev wlan0 link: signal -17 dBm
+thermal_zone0: 51970
+MemTotal: 25748 kB   MemAvailable: 19764 kB
+dmesg: no Oops, BUG:, WARNING: or RCU stall line
+httpd /cgi-bin/status from the workstation: 200 0.346 s, 200 0.337 s, 200 0.340 s
+ssh: every command above ran over ssh
