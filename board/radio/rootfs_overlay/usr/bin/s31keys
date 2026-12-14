@@ -1,0 +1,46 @@
+#!/bin/sh
+# Login keys for root over SSH: the image's keys plus those kept on /data.
+#   s31keys rebuild     write the list dropbear reads (done at boot by s31sshd)
+#   s31keys add         read one public key line from standard input, keep it on /data
+#   s31keys list        the keys in use, type and comment only
+#   s31keys clear       forget the keys kept on /data (the image's stay)
+# /root is on the read-only image, so the list lives on a RAM disk mounted over
+# /root/.ssh; the image's own file is kept as /run/s31keys.image.
+IMG=/run/s31keys.image
+DATA=/data/ssh/authorized_keys
+rebuild() {
+	if ! mountpoint -q /root/.ssh; then
+		cat /root/.ssh/authorized_keys > "$IMG" 2>/dev/null
+		chmod 600 "$IMG"
+		mount -t tmpfs -o size=64k,mode=700 tmpfs /root/.ssh || return 1
+	fi
+	{ cat "$IMG" 2>/dev/null; cat "$DATA" 2>/dev/null; } | grep -E '^(ssh-|ecdsa-|sk-)' > /root/.ssh/authorized_keys.new
+	chmod 600 /root/.ssh/authorized_keys.new
+	mv /root/.ssh/authorized_keys.new /root/.ssh/authorized_keys
+}
+case "$1" in
+rebuild)
+	rebuild
+	;;
+add)
+	grep -q " /data jffs2 rw" /proc/mounts || { echo "s31keys: /data is not mounted read-write" >&2; exit 1; }
+	read -r line
+	case "$line" in
+	ssh-*\ *|ecdsa-*\ *|sk-*\ *) ;;
+	*) echo "s31keys: that is not a public key line" >&2; exit 1 ;;
+	esac
+	mkdir -p /data/ssh && chmod 700 /data/ssh
+	if grep -qxF "$line" "$DATA" 2>/dev/null; then echo "already there"; exit 0; fi
+	{ cat "$DATA" 2>/dev/null; echo "$line"; } > "$DATA.new" && chmod 600 "$DATA.new" &&
+		mv "$DATA.new" "$DATA" && sync && rebuild && echo "added"
+	;;
+list)
+	awk '{ print $1, $3 }' /root/.ssh/authorized_keys 2>/dev/null
+	;;
+clear)
+	rm -f "$DATA" && sync && rebuild && echo "cleared"
+	;;
+*)
+	echo "usage: s31keys rebuild | add < key.pub | list | clear" >&2; exit 2
+	;;
+esac

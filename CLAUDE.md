@@ -378,6 +378,13 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
     procedure and its RESULT: `docs/storage/2026-12-14_flash-write-stage2-prep.md`; raw
     output `docs/logs/2026-12-14_hw-flash-write-stage2-acceptance.txt`.
 
+- **Settings on /data (2026-12-14):** the SSH host key (copied from the image at first
+  boot), extra login keys (`s31keys add < key.pub`) and a Wi-Fi network set on the board
+  (`s31wifi-set <name>`, asks for the passphrase, stores the derived key) live on `/data`
+  and survive a new image; the image's copies are the fallback, and a `/data` network that
+  fails six times gives way to the image's. Root filesystem of
+  `src/known-good-32m-nonxip-5/`. Record: `docs/storage/2026-12-14_settings-on-data.md`.
+
 ## Next steps
 ## Next steps
 

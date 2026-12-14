@@ -1,0 +1,63 @@
+#!/usr/bin/python3
+"""s31wifi-set: store the Wi-Fi network the board joins at boot on /data.
+
+  s31wifi-set <network name>   ask for the passphrase (not echoed), store the
+                               name and the derived key in /data/s31wifi.conf
+  s31wifi-set --clear          remove it; the image's network is used again
+  s31wifi-set --status         say which settings exist (no name, no key)
+
+The passphrase itself is never stored or printed: the file holds the 256-bit
+key derived from it (PBKDF2-SHA1, 4096 rounds, as WPA2 defines it), mode 600.
+s31wifi uses the new settings at its next connect: after a reboot, or after
+"iw dev wlan0 disconnect" (which also ends an SSH session over Wi-Fi).
+"""
+import getpass
+import hashlib
+import os
+import sys
+
+CONF = "/data/s31wifi.conf"
+IMAGE = "/etc/s31wifi.conf"
+
+
+def data_rw():
+    with open("/proc/mounts") as f:
+        return any(l.split()[1:3] == ["/data", "jffs2"] and l.split()[3].startswith("rw") for l in f)
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+        sys.exit(__doc__)
+    arg = sys.argv[1]
+    if arg == "--status":
+        print("on /data: %s; in the image: %s" % (
+            "set" if os.path.isfile(CONF) and os.path.getsize(CONF) else "not set",
+            "set" if os.path.isfile(IMAGE) and os.path.getsize(IMAGE) else "not set"))
+        return
+    if not data_rw():
+        sys.exit("s31wifi-set: /data is not mounted read-write (cat /run/s31data.status)")
+    if arg == "--clear":
+        if os.path.exists(CONF):
+            os.remove(CONF)
+            os.sync()
+        print("cleared")
+        return
+    ssid = arg.encode()
+    if not 1 <= len(ssid) <= 32 or b"\n" in ssid:
+        sys.exit("s31wifi-set: a network name has 1 to 32 bytes")
+    phrase = getpass.getpass("Passphrase: ")
+    if not 8 <= len(phrase.encode()) <= 63:
+        sys.exit("s31wifi-set: a WPA2 passphrase has 8 to 63 characters; nothing stored")
+    if getpass.getpass("Again: ") != phrase:
+        sys.exit("s31wifi-set: the two entries differ; nothing stored")
+    psk = hashlib.pbkdf2_hmac("sha1", phrase.encode(), ssid, 4096, 32).hex()
+    del phrase
+    fd = os.open(CONF + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write("ssid=%s\npsk=%s\n" % (arg, psk))
+    os.replace(CONF + ".new", CONF)
+    os.sync()
+    print("stored; used at the next connect (reboot, or iw dev wlan0 disconnect)")
+
+
+main()

@@ -1,8 +1,29 @@
 #!/bin/sh
 # SSH server (dropbear) for the radio image, started from inittab.
-# Public key login as root only; passwords are off (-s). The host key and
-# /root/.ssh/authorized_keys are put into the image by board/radio/post-build.sh.
-[ -s /root/.ssh/authorized_keys ] || { echo "s31sshd: no authorized_keys in the image, not starting"; sleep 3600; exit 1; }
+# Public key login as root only; passwords are off (-s).
+# Keys come from two places:
+#   the image   /etc/dropbear_host_key and /root/.ssh/authorized_keys, put there by
+#               board/radio/post-build.sh
+#   /data/ssh   (JFFS2, survives a new image) dropbear_host_key and authorized_keys
+# The host key of /data wins; on the first boot with a writable /data the image's
+# key is copied there, so the board keeps its identity across images. The login
+# keys are the image's plus those of /data/ssh/authorized_keys (s31keys rebuilds
+# the list; add a key with "s31keys add").
+# /data is mounted in the background by s31data; wait for its verdict, not for ever
+n=0; while [ ! -e /run/s31data.status ] && [ $n -lt 20 ]; do sleep 1; n=$((n + 1)); done
 mkdir -p /dev/pts
 mountpoint -q /dev/pts || mount -t devpts devpts /dev/pts
-exec /usr/sbin/dropbear -F -s -r /etc/dropbear_host_key
+/usr/bin/s31keys rebuild
+[ -s /root/.ssh/authorized_keys ] ||
+	{ echo "s31sshd: no authorized_keys in the image or on /data, not starting"; sleep 3600; exit 1; }
+KEY=/etc/dropbear_host_key
+if grep -q " /data jffs2 rw" /proc/mounts; then
+	if [ ! -s /data/ssh/dropbear_host_key ] && [ -s /etc/dropbear_host_key ]; then
+		mkdir -p /data/ssh && chmod 700 /data/ssh &&
+			cp /etc/dropbear_host_key /data/ssh/dropbear_host_key.new &&
+			chmod 600 /data/ssh/dropbear_host_key.new &&
+			mv /data/ssh/dropbear_host_key.new /data/ssh/dropbear_host_key && sync
+	fi
+fi
+[ -s /data/ssh/dropbear_host_key ] && KEY=/data/ssh/dropbear_host_key
+exec /usr/sbin/dropbear -F -s -r "$KEY"

@@ -1,13 +1,26 @@
 #!/bin/sh
-# Join the network of /etc/s31wifi.conf at boot and keep it joined.
-# The file (ssid=<name>, psk=<64 hex digits>) is put into the image by
-# board/radio/post-build.sh from out/wifi/wifi.conf; without it this script
-# does nothing. Its presence is the owner's approval to join that network.
+# Join the stored network at boot and keep it joined.
+# The settings (ssid=<name>, psk=<64 hex digits>) come from /data/s31wifi.conf
+# (JFFS2, written on the board by s31wifi-set, survives a new image) or, without
+# that file, from /etc/s31wifi.conf, which board/radio/post-build.sh puts into the
+# image from out/wifi/wifi.conf. Without either this script does nothing. The
+# presence of a file is the owner's approval to join that network.
+# If the network of /data cannot be joined six times in a row, the image's is
+# tried once, then /data's again: a wrong entry on /data does not lock the board out.
 # Started from inittab (respawn). Status: /run/s31wifi.status
-CONF=/etc/s31wifi.conf
+DCONF=/data/s31wifi.conf
+ICONF=/etc/s31wifi.conf
 R=/proc/s31radio
-[ -s "$CONF" ] || { sleep 3600; exit 0; }
-SSID=$(sed -n 's/^ssid=//p' "$CONF")
+# /data is mounted in the background by s31data; wait for its verdict, not for ever
+n=0; while [ ! -e /run/s31data.status ] && [ $n -lt 20 ]; do sleep 1; n=$((n + 1)); done
+[ -s "$DCONF" ] || [ -s "$ICONF" ] || { sleep 3600; exit 0; }
+FAILS=0
+pick() {
+	CONF=$ICONF; SRC=image
+	if [ -s "$DCONF" ] && { [ $FAILS -lt 6 ] || [ ! -s "$ICONF" ]; }; then CONF=$DCONF; SRC=data; fi
+	[ $FAILS -ge 6 ] && FAILS=0
+	SSID=$(sed -n 's/^ssid=//p' "$CONF")
+}
 st() { echo "$(cut -d' ' -f1 /proc/uptime) $*" > /run/s31wifi.status; }
 carrier() { [ "$(cat /sys/class/net/wlan0/carrier 2>/dev/null)" = 1 ]; }
 # the driver registers wlan0 a few seconds into the boot
@@ -18,7 +31,8 @@ while :; do
 	if ! carrier; then
 		killall udhcpc 2>/dev/null
 		ip addr flush dev wlan0
-		st "connecting"
+		pick
+		st "connecting ($SRC)"
 		# echo is a shell builtin: the key is not a process argument
 		echo "cfg psk $(sed -n 's/^psk=//p' "$CONF")" > $R
 		iw dev wlan0 connect "$SSID" 2>/dev/null
@@ -26,10 +40,12 @@ while :; do
 		if carrier; then
 			udhcpc -i wlan0 -t 8 -n -q >/dev/null 2>&1
 			udhcpc -i wlan0 -b -S >/dev/null 2>&1
-			st "connected $(ip addr show wlan0 | awk '/inet /{print $2}')"
+			FAILS=0
+			st "connected $(ip addr show wlan0 | awk '/inet /{print $2}') ($SRC)"
 		else
 			iw dev wlan0 disconnect 2>/dev/null
-			st "connect failed, retrying"
+			FAILS=$((FAILS + 1))
+			st "connect failed ($SRC), retrying"
 			sleep 10
 		fi
 	fi
