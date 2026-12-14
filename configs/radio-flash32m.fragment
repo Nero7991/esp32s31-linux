@@ -1,0 +1,22 @@
+# Differences of the radio image for the whole 32 MB flash, merged after
+# configs/radio-xip-usb-console.fragment into its own output (BR_OUT=out-radio-32m):
+#
+#   export BR_OUT=out-radio-32m
+#   export BR_FRAGMENT="configs/radio-xip-usb-console.fragment configs/radio-flash32m.fragment"
+#
+# The image needs an SPL that maps the flash above 16 MB (U-Boot branch
+# esp32s31-zero/flash-32mb, not pinned here yet: the SPL built by this output is the
+# 16 MB one). Record: docs/boot/2026-12-13_flash-32mb.md.
+# $(TOPDIR) is src/buildroot.
+#
+# Root filesystem window of 16 MiB instead of 4 MiB (same start), from the overlay on the
+# kernel branch, and the matching layout with its size checks.
+BR2_LINUX_KERNEL_INTREE_DTSO_NAMES="espressif/esp32s31-zero-flash-32m"
+BR2_ROOTFS_POST_IMAGE_SCRIPT="$(TOPDIR)/../../board/radio/post-image-32m.sh"
+# What the room is for: CPython with zlib, ssl, sqlite3 (ctypes comes with libffi, which
+# Buildroot's python3 always selects).
+BR2_PACKAGE_PYTHON3=y
+BR2_PACKAGE_PYTHON3_PYC_ONLY=y
+BR2_PACKAGE_PYTHON3_ZLIB=y
+BR2_PACKAGE_PYTHON3_SSL=y
+BR2_PACKAGE_PYTHON3_SQLITE=y

@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/*
+ * Test overlay: a second read-only MTD device, "upper", over the upper half
+ * of the flash, 0x1000000..0x1ffffff (16 MiB) at 0x40f00000, next to the
+ * unchanged 4 MiB root filesystem window. The size is a power of two because
+ * physmap rounds a window down to one (15 MiB would become 8 MiB).
+ *
+ * With the SPL that maps only 16 MB the first megabyte of the window reads
+ * flash 0x000000 (3-byte address wrap) and the rest has no valid MMU entries
+ * (it reads 0x0addbad0). scripts/jtag-flash-4b.sh maps it and switches the
+ * cache to 4-byte address reads on the running system; after that a cramfs
+ * written to flash 0x1000000 mounts with
+ *   mount -t cramfs mtd:upper /mnt
+ * See docs/boot/2026-12-13_flash-32mb.md.
+ */
+
+/dts-v1/;
+/plugin/;
+
+&{/soc} {
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	flash@40f00000 {
+		compatible = "mtd-rom";
+		reg = <0x40f00000 0x01000000>;
+		bank-width = <4>;
+		linux,mtd-name = "upper";
+		#address-cells = <1>;
+		#size-cells = <1>;
+	};
+};

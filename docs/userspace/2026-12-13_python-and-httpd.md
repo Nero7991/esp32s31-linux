@@ -59,3 +59,8 @@ packages, long-running scripts.
 The rootfs window is 4 MiB because the SPL maps only the first 16 MB of flash and the kernel
 slot takes 7 MiB of it. Python needs about 4 MB more compressed. That means mapping the rest
 of the 32 MB flash in the SPL and moving the rootfs slot, which changes the boot chain.
+
+Followed up the same day in `docs/boot/2026-12-13_flash-32mb.md`: the limit is in the SPL
+(256 mapped pages and 3-byte address reads), the fix is prepared and was tried on the
+running board over JTAG, and the figures for Python from the flash instead of the RAM disk
+are there.

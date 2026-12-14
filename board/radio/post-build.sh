@@ -39,3 +39,13 @@ rm -f "$TARGET/etc/s31wifi.conf"
 if [ -s "$ROOT/out/wifi/wifi.conf" ]; then
 	install -m 600 "$ROOT/out/wifi/wifi.conf" "$TARGET/etc/s31wifi.conf"
 fi
+
+# CPython (configs/radio-flash32m.fragment): drop what a board with a read-only
+# root filesystem cannot use. ensurepip is two bundled wheels (1.8 MB that do
+# not compress); turtle needs tkinter; config-3.* is for building extensions.
+# The rest of the standard library stays.
+for PYLIB in "$TARGET"/usr/lib/python3.*; do
+	[ -d "$PYLIB" ] || continue
+	rm -rf "$PYLIB/ensurepip" "$PYLIB/turtledemo" "$PYLIB/turtle.pyc" \
+	       "$PYLIB/__phello__" "$PYLIB"/config-3.*
+done

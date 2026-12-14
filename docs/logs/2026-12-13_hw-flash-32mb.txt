@@ -1,0 +1,446 @@
+Flash above 16 MB on the ESP32-S31-Zero N32R32: captures of 2026-12-13.
+Record: docs/boot/2026-12-13_flash-32mb.md. Kernel build #59, SPL and U-Boot of 2026-12-11.
+Addresses, the adapter serial and the port name are replaced. Nothing from the boot chain was
+written. Lines of dmesg that match "stall" here are the word "installed".
+
+==============================================================================
+1. Fresh boot, before any change: flash MMU entries, cache controller registers, the window
+   (test device tree with the "upper" MTD device; /proc/s31radio "w 20500380 <entry>", "r 2050037c")
+==============================================================================
+19.60 20.51
+#59 SMP Sun Dec 13 14:33:36 MST 2026
+dev:    size   erasesize  name
+mtd0: 00800000 00800000 "upper"
+mtd1: 00400000 00400000 "rootfs"
+s31radio: r 20500384 13200010
+s31radio: w 20500380 00000000 readback 00000000
+s31radio: r 2050037c 00001010
+s31radio: w 20500380 00000001 readback 00000001
+s31radio: r 2050037c 00001011
+s31radio: w 20500380 000000af readback 000000af
+s31radio: r 2050037c 000010bf
+s31radio: w 20500380 000000ff readback 000000ff
+s31radio: r 2050037c 0000110f
+s31radio: w 20500380 00000100 readback 00000100
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 00000101 readback 00000101
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 0000017f readback 0000017f
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 00000180 readback 00000180
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 000001ef readback 000001ef
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 000001f0 readback 000001f0
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 000001ff readback 000001ff
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 00000200 readback 00000200
+s31radio: r 2050037c 00000000
+s31radio: w 20500380 000003ff readback 000003ff
+s31radio: r 2050037c 00000000
+s31radio: r 20500008 012c200c
+s31radio: r 20500018 200000c0
+s31radio: r 2050001c 7c000043
+s31radio: r 20500020 700000eb
+s31radio: r 2050002c 00000000
+s31radio: r 2050003c 40000005
+devmem 0x40000000 0xEDFE0DD0
+devmem 0x40f00000 0xFFFFFFFF
+devmem 0x40f02000 0x4F0201E9
+devmem 0x41000000 0x0ADDBAD0
+devmem 0x41700000 0x0ADDBAD0
+devmem 0x41ef0000 0x0ADDBAD0
+physmap-flash 41000000.flash: physmap platform flash device: [mem 0x41000000-0x41efffff]
+physmap-flash 40b00000.flash: physmap platform flash device: [mem 0x40b00000-0x40efffff]
+mount: mounting mtd:upper on /mnt failed: No such file or directory
+mount before the switch: rc 255
+
+==============================================================================
+2. Top megabyte of the 16 MB window against an esptool read of flash 0x000000..0x0FFFFF
+   (s31memprobe sum 40f00000 100000, one FNV-1a hash per 4 KiB page)
+==============================================================================
+alias window pages 256 equal to flash 0x000000..0x0FFFFF: 256
+
+==============================================================================
+3. esptool: test patterns above 16 MB. First 0x1F80000, with flash 0xF80000 (its 24-bit alias)
+   read before and after
+==============================================================================
+Read 65536 bytes from 0x00f80000 in 0.3 seconds (1594.9 kbit/s).
+Wrote 65536 bytes (46515 compressed) at 0x01f80000 in 0.4 seconds (1279.5 kbit/s).
+Hash of data verified.
+Read 65536 bytes from 0x01f80000 in 0.3 seconds (1594.1 kbit/s).
+Read 65536 bytes from 0x00f80000 in 0.3 seconds (1595.3 kbit/s).
+Wrote 65536 bytes (46499 compressed) at 0x01100000 in 0.4 seconds (1277.7 kbit/s).
+Hash of data verified.
+Wrote 65536 bytes (46505 compressed) at 0x01800000 in 0.4 seconds (1273.7 kbit/s).
+Hash of data verified.
+Wrote 65536 bytes (46522 compressed) at 0x01ff0000 in 0.4 seconds (1278.3 kbit/s).
+Hash of data verified.
+pattern at 0x1F80000 read back: equal
+flash 0xF80000 before and after: equal (no wrap in esptool writes)
+flash 0x1000000..0x1FFFFFF before the writes: erased except 0x1000000..0x1004FFF
+  (the last 20 KiB of the hello-python root filesystem written 2026-12-11 at 0x900000)
+
+==============================================================================
+4. Boot chain read back and compared (bytes that differ)
+==============================================================================
+src/out-radio/images/spl_app.bin           38288 bytes, 39 differ (first at 0x70fb, 0x956f: build time strings)
+src/buildroot/output/images/spl_app.bin    38288 bytes, 0 differ
+src/out-radio/images/u-boot.itb            270792 bytes, 8 differ (0x4e, 0x4f, 0x3be02..0x3be09)
+src/buildroot/output/images/u-boot.itb     270792 bytes, 0 differ
+strings: "U-Boot SPL 2024.07 (Dec 11 2026 - 18:40:32 -0700)" on the board,
+         "(Dec 11 2026 - 22:09:24 -0700)" in src/out-radio/images
+
+==============================================================================
+5. ROM: esp_rom_spiflash_cache_mode_config (0x2F80018C -> 0x2F80F39C), the part that sets the
+   address length (0x2F80DFCC), from "esptool dump-mem" of the board's ROM
+==============================================================================
+2f80dfcc: lui a5,0x20 ; addi a5,a5,1280 ; add a0,a0,a5 ; slli a0,a0,0xc     base 0x20500000 + (spi << 12)
+2f80dfd8: lw a5,60(a0)         CACHE_FCTRL
+2f80dfda: li a4,32
+2f80dfde: andi a5,a5,-3        clear bit 1
+2f80dfe0: bne a1,a4,...        address length 32?
+2f80dfe4: ori a5,a5,2          set CACHE_USR_ADDR_4BYTE
+2f80dfe8: sw a5,60(a0)
+2f80dfea: lw a4,24(a0) ... or 0x40000000 ... sw a5,24(a0)       USER: USR_ADDR
+2f80dffc: lw a5,28(a0) ; addi a1,a1,-1 ; slli a1,a1,0x1a ; ... ; sw a1,28(a0)   USER1: address bits - 1
+in 0x2F80F39C..: USER2 low 16 bits = cmd, bits 31:28 = cmd_bit_len - 1;
+  dummy cycles = dummy_bit_len + byte 24 of the ROM flash structure - 2 (quad I/O) or - 4 (dual I/O);
+  for the I/O modes RD_STATUS: bits 23:16 cleared, |= 0x07000000, |= 0x08000000 (8-bit mode phase)
+ROM flash structure on the board (0x2F07F9AC): 00c84019 00200000 00010000 00001000 00000100 0000ffff 00000000 00000040
+
+==============================================================================
+6. Emulator (esp-emu v1.5.0, 32 MB image file with the same patterns, --psram-size 32M --console uart0)
+==============================================================================
+-- SPL on the board today
+U-Boot SPL 2024.07 (Dec 11 2026 - 22:09:24 -0700)
+flash-qio: QIO @ 80 MHz enabled
+~ # devmem 0x40f02000
+0xFFFFFFFF        (the board reads 0x4F0201E9 here: no 3-byte wrap in the emulator)
+~ # devmem 0x41000000
+0x00000000
+-- new SPL as committed: takes the 16 MB path (the emulated flash ID is c84018), boots to the shell
+U-Boot SPL 2024.07 (Dec 13 2026 - 18:35:56 -0700)
+flash-qio: QIO @ 80 MHz enabled
+-- debug SPL (size check forced, prints added), boots to the shell
+U-Boot SPL 2024.07 (Dec 13 2026 - 18:42:39 -0700)
+flash-qio: QIO @ 80 MHz enabled
+dbg chip 2f07f9ac id 00c84018
+dbg before: ctrl 012c200c user 700000c0 user1 7c000003 user2 700000eb rdst 00000000 fctrl 00000005 misc 00000000
+dbg after: ctrl 012c200c user 700080c0 user1 7c000003 user2 700000ec rdst 0f000000 fctrl 00000007 misc 00000000
+dbg up: ffffffff ffffffff ffffffff ffffffff ffffffff
+flash-4b: 32 MB flash, 4-byte address reads, 0x41000000..0x41efffff mapped
+   "dbg up" is 0x40f02000 0x41000000 0x41700004 0x41e80008 0x41ef000c: no data above 16 MB in the emulator
+
+==============================================================================
+7. JTAG probe on the running board, first run (18:46): 4-byte address reads and MMU entries 0x100..0x1ef
+==============================================================================
+jtag start 18:46:08.057157571
+esp32s31.hp.cpu0 halted
+esp32s31.hp.cpu1 halted
+-- before
+ctrl 0x20500008: 012c200c
+user 0x20500018: 200000c0
+user1 0x2050001c: 7c000043
+user2 0x20500020: 700000eb
+rd_status 0x2050002c: 00000000
+cache_fctrl 0x2050003c: 40000005
+-- after
+ctrl 0x20500008: 012c200c
+user 0x20500018: 200000c0
+user1 0x2050001c: 7c000043
+user2 0x20500020: 700000ec
+rd_status 0x2050002c: 0f000000
+cache_fctrl 0x2050003c: 40000007
+mmu 0xff 0x2050037c: 0000110f
+mmu 0x100 0x2050037c: 00001110
+mmu 0x1ef 0x2050037c: 000011ff
+mmu 0x1f0 0x2050037c: 00000000
+shutdown command invoked
+jtag end 18:46:08.421576708
+
+==============================================================================
+8. After the probe, same boot, over ssh
+==============================================================================
+821.96 1535.94                               (/proc/uptime)
+0x40f00000 0xDF23E36A
+0x40f02000 0x4DAC5FF5
+0x41000000 0x46313353
+0x41000004 0x01100000
+0x41700000 0x46313353
+0x41700004 0x01800000
+0x41e80000 0x46313353
+0x41e80004 0x01F80000
+0x41ef0000 0x46313353
+0x41ef0004 0x01FF0000
+0x41effffc 0x3363C17D
+0x41f00000 0x0ADDBAD0
+s31memprobe sum 40000000 f00000 before and after the probe: 3840 page hashes, identical
+s31memprobe sum 40f00000 1000000 after the probe: 4096 pages, 4096 equal to the esptool read of
+  flash 0x1000000..0x1FFFFFF with the patterns (69 pages not erased)
+dmesg Oops|BUG:|WARNING:|stall: only "keys installed"
+
+==============================================================================
+9. Second run on a fresh boot (19:18), scripts/jtag-flash-4b.sh as committed; then the cramfs with CPython
+   (14,958,592 bytes at flash 0x1000000) mounted from the "upper" MTD device (0x40f00000, 16 MiB)
+==============================================================================
+-- before the switch
+19.63 19.78
+dev:    size   erasesize  name
+mtd0: 01000000 01000000 "upper"
+mtd1: 00400000 00400000 "rootfs"
+0xFFFFFFFF
+0x0ADDBAD0
+mount: mounting mtd:upper on /mnt failed: No such file or directory
+mount before the switch: rc 255
+random: crng init done
+cramfs: checking physical address 0x40f00000 for linear cramfs image
+mtd:upper: Can't lookup blockdev
+15.72 connected
+MemAvailable:      24900 kB
+
+-- switch
+jtag start 19:18:13.880508497
+esp32s31.hp.cpu0 halted
+esp32s31.hp.cpu1 halted
+-- before
+ctrl        012c200c
+user        200000c0
+user1       7c000043
+user2       700000eb
+rd_status   00000000
+cache_fctrl 40000005
+-- after
+ctrl        012c200c
+user        200000c0
+user1       7c000043
+user2       700000ec
+rd_status   0f000000
+cache_fctrl 40000007
+mmu entry 0ff = 0000110f
+mmu entry 100 = 00001110
+mmu entry 1ef = 000011ff
+mmu entry 1f0 = 00000000
+shutdown command invoked
+jtag end 19:18:14.260618380
+-- after
+35.98 34.14
+0x28CD3D45
+0x46313353
+mount rc 0
+cramfs: checking physical address 0x40f00000 for linear cramfs image
+cramfs: linear cramfs image on mtd:upper appears to be 14608 KB in size
+mtd:upper                28.9M     28.9M         0 100% /mnt
+/mnt/usr/bin/python3
+/mnt/usr/bin/python3.12
+s31memprobe sum 40000000 f00000 before and after: identical again
+
+==============================================================================
+10. Python from the flash (chroot /mnt), kernel #59, joined to Wi-Fi; times include interpreter start
+==============================================================================
+blob500k
+cgi-bin
+index.html
+== flash: chroot /mnt /usr/bin/python3
+drop caches
+MemAvailable: 24188 kB Cached: 1464 kB 
+pass cold:      3.06 s
+pass warm:      1.73 s
+pass warm:      1.84 s
+pass -S:        1.37 s
+imports 5:      10.23 s
+imports 5 again:9.20 s
+import zlib:    1.92 s
+import ssl:     5.46 s
+import sqlite3: 3.14 s
+import ctypes:  2.25 s
+loop 200k:      4.73 s
+sorted 50k:     4.38 s
+dict 50k:       4.67 s
+sha256 4MB:     3.32 s
+3.12.9 OpenSSL 3.4.1 11 Feb 2025 sqlite 3.48.0 zlib 1.3.1
+MemAvailable: 22548 kB Cached: 10268 kB 
+http.server listening after 18.81 s
+server pid(s): 276
+
+small file: 200 0.221654 s
+small file: 200 0.274184 s
+small file: 200 0.183862 s
+500 kB: 200 500000 bytes 0.939951 s 531942 B/s
+500 kB: 200 500000 bytes 0.865010 s 578027 B/s
+500 kB busybox httpd: 200 500000 bytes 0.667227 s
+VmSize: 16840 kB VmRSS: 10420 kB 
+MemAvailable: 17472 kB Cached: 10676 kB 
+54c8bb89ed3ca1c46e4995bbd36667cc
+57233
+54c8bb89ed3ca1c46e4995bbd36667cc
+
+==============================================================================
+11. The same build from the RAM disk (chroot /tmp/py: a 13.8 MB subset without ssl, sqlite3, ctypes,
+    which therefore fail), then both in turn, then in-Python timings from the flash
+==============================================================================
+== ramdisk: chroot /tmp/py /usr/bin/python3
+drop caches
+MemAvailable: 10180 kB Cached: 15228 kB 
+pass cold:      1.82 s
+pass warm:      1.94 s
+pass warm:      1.94 s
+pass -S:        1.52 s
+imports 5:      8.75 s
+imports 5 again:8.52 s
+import zlib:    2.00 s
+import ssl:     FAILED: chroot /tmp/py /usr/bin/python3 -c import ssl; ssl.create_default_context(); print(ssl.OPENSSL_VERSION)
+3.06 s
+import sqlite3: FAILED: chroot /tmp/py /usr/bin/python3 -c import sqlite3; c=sqlite3.connect(":memory:"); c.execute("create table t(a)"); c.execute("insert into t values (1)"); assert c.execute("select a from t").fetchone()[0]==1
+1.99 s
+import ctypes:  FAILED: chroot /tmp/py /usr/bin/python3 -c import ctypes; l=ctypes.CDLL(None); assert l.getpid()>0
+2.16 s
+loop 200k:      6.97 s
+sorted 50k:     4.89 s
+dict 50k:       4.11 s
+sha256 4MB:     3.52 s
+MemAvailable: 9020 kB Cached: 15272 kB 
+(the http.server start of this run failed: the idna codec needs unicodedata, which the subset lacked; repeated below)
+/mnt loop200k: 6.38  imports5: 10.95  pass: 2.21 
+/tmp/py loop200k: 6.63  imports5: 8.83  pass: 1.98 
+/mnt loop200k: 5.00  imports5: 10.31  pass: 1.99 
+/tmp/py loop200k: 6.51  imports5: 8.81  pass: 1.85 
+in-python loop 200k 3.20 s
+in-python sorted 50k with key 1.43 s
+in-python dict 50k 2.42 s
+in-python sha256 4 MB (OpenSSL) 1.13 s
+ramdisk http.server listening after 23.08 s
+ramdisk small file: 200 0.252183 s
+ramdisk small file: 200 0.235581 s
+ramdisk small file: 200 0.214937 s
+ramdisk 500 kB: 200 500000 bytes 0.990428 s
+ramdisk 500 kB: 200 500000 bytes 1.012170 s
+VmRSS: 8460 kB
+MemAvailable: 3892 kB
+
+==============================================================================
+12. Six resets with the test device tree (scripts/boot-time.py)
+==============================================================================
+run 1: reset to prompt 6.23 s (uptime not read)
+run 2: reset to prompt 5.71 s; kernel uptime at prompt about 3.99 s; before the kernel about 1.72 s
+run 3: reset to prompt 6.22 s; kernel uptime at prompt about 4.30 s; before the kernel about 1.92 s
+run 4: reset to prompt 5.95 s; kernel uptime at prompt about 4.06 s; before the kernel about 1.89 s
+run 5: reset to prompt 5.83 s; kernel uptime at prompt about 3.96 s; before the kernel about 1.87 s
+run 6: reset to prompt 5.78 s; kernel uptime at prompt about 3.89 s; before the kernel about 1.89 s
+(the boot before these, right after writing the test tree and the image at 0x1000000, did not reach the
+ shell: no console input accepted, no network; esptool's reset brought it into download mode, all slots
+ verified, and the next reset booted. Nothing was captured from the hung boot.)
+
+==============================================================================
+13. Restore: device tree of known-good-59, upper half erased, four patterns rewritten, all slots verified
+    (0x2000, 0x100000, 0x300000, 0x500000, 0xC00000 in that order)
+==============================================================================
+Flash will be erased from 0x00300000 to 0x00302fff...
+Wrote 10424 bytes (3050 compressed) at 0x00300000 in 0.1 seconds (920.4 kbit/s).
+Verifying written data...
+Hash of data verified.
+Flash memory region erased successfully in 32.8 seconds.
+Flash will be erased from 0x01100000 to 0x0110ffff...
+Wrote 65536 bytes (46499 compressed) at 0x01100000 in 0.4 seconds (1277.0 kbit/s).
+Verifying written data...
+Hash of data verified.
+Flash will be erased from 0x01800000 to 0x0180ffff...
+Wrote 65536 bytes (46505 compressed) at 0x01800000 in 0.4 seconds (1273.2 kbit/s).
+Verifying written data...
+Hash of data verified.
+Flash will be erased from 0x01f80000 to 0x01f8ffff...
+Wrote 65536 bytes (46515 compressed) at 0x01f80000 in 0.4 seconds (1276.4 kbit/s).
+Verifying written data...
+Hash of data verified.
+Flash will be erased from 0x01ff0000 to 0x01ffffff...
+Wrote 65536 bytes (46522 compressed) at 0x01ff0000 in 0.4 seconds (1276.6 kbit/s).
+Verifying written data...
+Hash of data verified.
+Verifying 0x9590 (38288) bytes at 0x00002000 in flash against 'src/known-good-bootchain/spl_app.board.bin'...
+Verification successful (digest matched).
+Verifying 0x421c8 (270792) bytes at 0x00100000 in flash against 'src/known-good-bootchain/u-boot.board.itb'...
+Verification successful (digest matched).
+Verifying 0x28b8 (10424) bytes at 0x00300000 in flash against 'src/known-good-59/esp32s31-zero.dtb'...
+Verification successful (digest matched).
+Verifying 0x55eb4c (5630796) bytes at 0x00500000 in flash against 'src/known-good-59/xipImage'...
+Verification successful (digest matched).
+Verifying 0x33e000 (3399680) bytes at 0x00c00000 in flash against 'src/known-good-59/rootfs-httpd.cramfs'...
+Verification successful (digest matched).
+upper half read back = erased + the four patterns: True
+
+==============================================================================
+14. Regression on the restored image
+==============================================================================
+== uname
+#59 SMP Sun Dec 13 14:33:36 MST 2026
+20.89 19.90
+== 20 scans
+scan 0: 12 BSS
+scan 1: 14 BSS
+scan 2: 14 BSS
+scan 3: 18 BSS
+scan 4: 18 BSS
+scan 5: 18 BSS
+scan 6: 18 BSS
+scan 7: 18 BSS
+scan 8: 18 BSS
+scan 9: 18 BSS
+scan 10: 18 BSS
+scan 11: 18 BSS
+scan 12: 18 BSS
+scan 13: 18 BSS
+scan 14: 19 BSS
+scan 15: 20 BSS
+scan 16: 20 BSS
+scan 17: 20 BSS
+scan 18: 20 BSS
+scan 19: 20 BSS
+scans with results: 20 of 20
+== disconnect, wpa selftest while disconnected, reconnect
+/tmp/regress.sh: line 8: pgrep: not found
+sh: you need to specify whom to kill
+carrier after disconnect: 0
+selftest write rc 0
+s31radio: selftest: ok  : handshake: the supplicant never asked for a deauthentication
+s31radio: selftest: 44 checks, 0 failed; one PMK derivation 527 ms
+s31radio: wpa: selftest: 44 checks, 0 failed, PMK derivation 527 ms
+sh: you need to specify whom to kill
+carrier back after about 2 s: 1; status: connected
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 24.491/38.119/59.060 ms
+== bluetooth
+hci0 up: ok
+lescan passive extended 10 s: 285 reports in 285 events (28 per second), 42 advertisers (16 public, 26 random), rssi -91 to -43 dBm, 0 reports in the second after disable
+lescan signal: median of the reports -72 dBm; advertisers by their strongest report: median -74 dBm, 5 of 42 below -85 dBm
+== 300 x /bin/true
+300 x /bin/true in 15.9 s
+== dmesg Oops/BUG:/WARNING:/stall
+s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 2, sent 2, keys installed 2, handshakes completed 1
+s31radio: selftest: ok  : handshake: message 3/4 with one MIC bit flipped is dropped, nothing sent or installed
+s31radio: selftest: ok  : handshake: message 3/4 made with another passphrase is dropped, nothing sent or installed
+s31radio: selftest: ok  : handshake: no key installed before 4/4 is on the air
+s31radio: selftest: ok  : handshake: two keys installed after the transmit callback
+s31radio: selftest: ok  : handshake: replayed message 3/4 is dropped, no key reinstalled
+s31radio: selftest: ok  : group rekey: one more key installed
+s31radio: cfg80211: connected: supplicant totals: EAPOL-Key frames received 4, sent 4, keys installed 4, handshakes completed 2
+(end of matches)
+== temperature
+54601
+REGRESSION_DONE
+
+-- repeated when idle
+lescan passive extended 10 s: 299 reports in 299 events (30 per second), 37 advertisers (13 public, 24 random), rssi -92 to -42 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 272 reports in 272 events (27 per second), 38 advertisers (13 public, 25 random), rssi -91 to -42 dBm, 0 reports in the second after disable
+163.76 212.59
+88.71 connected
+2
+1
+
+-- status page from the workstation
+uptime:      164 s
+load:        0.63 0.32 0.13
+memory:      24652 kB available of 30476 kB
+chip:        53.7 C
+wifi signal: -20 dBm
+kernel:      6.18.0 #59

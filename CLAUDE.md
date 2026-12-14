@@ -222,6 +222,27 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   9.6 MB for its HTTP server) but does not fit the 4 MiB rootfs window; having it in the
   image needs the SPL to map all 32 MB of flash. `docs/userspace/2026-12-13_python-and-httpd.md`.
 
+- **Flash above 16 MB (2026-12-13): prepared, the SPL is not written yet.** Two things in
+  the SPL limit the flash window: it maps 256 MMU pages (flash `0x100000..0x10FFFFF`), and
+  the cache reads with a 3-byte address, so the top megabyte of the window is an alias of
+  flash `0x000000` and more pages alone would not help. Fix: U-Boot branch
+  `esp32s31-zero/flash-32mb` (`be761e90`, local, not pushed) switches the cache to `ECh`
+  with a 4-byte address through the ROM call ESP-IDF uses and maps the rest at `0x41000000`,
+  with a fallback to today's state. Only the SPL slot changes; U-Boot, OpenSBI and the kernel
+  code do not. The same register state was set over JTAG on the running board
+  (`scripts/jtag-flash-4b.sh`) and verified: whole flash read through the window, a 14.3 MiB
+  cramfs with CPython, ssl and sqlite3 mounted from above 16 MB. The emulator models a 16 MB
+  flash and cannot test it. Layout for 32 MB: every offset kept, root filesystem slot 16 MiB
+  at `0xC00000` (a power of two: physmap rounds down), 4 MiB unassigned at the top;
+  `board/radio/layout-32m.cfg`, `configs/radio-flash32m.fragment`, output `src/out-radio-32m`,
+  kernel overlay on local branch `esp32s31-zero/flash-32mb` (`b08947b40`).
+  Record with the flash and restore procedure and the risks:
+  `docs/boot/2026-12-13_flash-32mb.md`. The boot chain as read from the board is in
+  `src/known-good-bootchain/` (it equals `src/buildroot/output/images`, not
+  `src/out-radio/images`, which differ in the build time only). New SPL image:
+  `src/flash32/spl_app.flash32.bin`. Flash `0x1000000..0x1FFFFFF` is erased except four test
+  patterns. **Writing the SPL needs the owner's decision.**
+
 ## Next steps
 
 - Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by
@@ -247,7 +268,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   current meter and a thermometer; a transmit power policy by signal strength once the
   measurement at distance exists; a binding document for the `esp,esp32s31-radio` node.
 - Zero device tree: a driver for the WS2812 LED (GPIO60), the same tree for the other images.
-- Use the full 32 MB of flash (the SPL maps 16 MB of it from offset 0x100000). PSRAM is done.
+- Flash: write the prepared SPL (owner's decision), check the window, then flash the
+  32 MB layout image (`FLASH32=1 BR_OUT=out-radio-32m tools/radio-payload/flash-radio.sh`);
+  pin the U-Boot commit in the fragment once it is pushed. PSRAM is done.
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
 - Writable storage (SD on the 40-pin connector, or JFFS2).
 - Offer the QE fix and the ACM console change upstream to Espressif, and report that the
