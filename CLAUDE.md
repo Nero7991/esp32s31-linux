@@ -202,12 +202,29 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   `flash-radio.sh` brings it back). With the guard the same upload stays at 74 to 83.5 C.
   At one metre from the access point lower power is also faster: 8.0 to 8.8 Mbit/s up at
   5 dBm every time, 1.8 to 8 at 20 dBm, changing between boots and within one for no known
-  reason; the default stays 20 dBm. The sensor driver now moves its range like the
+  reason (explained and capped on 2026-12-14, next entry). The sensor driver now moves its range like the
   PHY's ROM code does. `tools/soak/signal-baseline.sh` records what the radio hears, for
   comparing before and after a heat sink. Trips are tested by flashing a device tree with
   lowered values (`dtb-only`), never by heating the chip. Do not load the transmitter at
   20 dBm for minutes on a kernel older than `#59`.
   Record: `docs/thermal/2026-12-13_heat-under-wifi-traffic.md`.
+
+- **Upload at full transmit power, and the cap close to the access point** (2026-12-14,
+  kernel build `#18` of `src/out-radio-32m`, `radio-wip` at `4282c65a5`, local; images in
+  `src/known-good-32m-2/`, **what the board runs**): the upload rate at 20 dBm differs from
+  boot to boot because the PHY library calibrates the crystal duty setting (analog block 97,
+  register 10) at every PHY start and the result varies (39 to 55 in 22 boots): 52 to 55
+  give 1.9 to 2.9 Mbit/s with the rate control at MCS 0, 48 and 51 give 6.2 to 7.4. Writing
+  the register flips it in one boot (52: 2.1, 45: 7.8 to 8.6 Mbit/s). Why the register
+  matters to the transmitter is not known; measured on channel 6 only, one board, one access
+  point. The driver now caps the limit at 5 dBm while the access point is received at
+  -30 dBm or more (off at -40 dBm; `echo "cfg near 0" > /proc/s31radio` disables it): 7.1 to
+  10.6 Mbit/s up in every boot. So `iw dev wlan0 info` shows 5 dBm at the bench.
+  `cfg xtalduty N` writes the register (0: the calibration; not set by default), `wifi stat`
+  prints the calibrated values, `wifi txstat diag`, `caldata`, `anareg`, `anaw` are the
+  probes, `tools/soak/txpower-probe.py` the measurement. Away from the access point the
+  calibration lottery remains. ESP-IDF was not compared (its bootloader needs the SPL slot).
+  Record: `docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md`.
 
 - **SSH (2026-12-12):** the radio image runs dropbear (`s31sshd` from inittab), root login by
   public key only. `board/radio/post-build.sh` bakes in the builder's `~/.ssh/*.pub` (or
@@ -256,7 +273,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 
 - Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by
   retries (`docs/debugging/2026-12-12_wifi-throughput.md`, "Open"): measure ESP-IDF's iperf
-  on the same spot, test at a few metres, find out why 20 dBm costs retries. Also a soak with a wired
+  on the same spot, test at a few metres and on other channels (the crystal duty calibration,
+  `docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md`, "Open"), report it to
+  Espressif. Also a soak with a wired
   peer and longer than 3 h (`docs/radio/soak-wifi-bt-2026-12-13.md`, "Not covered"),
   reconnect after loss of the access point, an open network, PMF and WPA3-mixed networks. Joining real networks still needs
   the owner's approval.
@@ -291,12 +310,13 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   nothing is lost, four in 6 h of soak, each during a download; both CPUs idle. The peer was
   a Wi-Fi station of the same access point, so the board is not shown to be the cause
   (`docs/radio/soak-wifi-bt-2026-12-13.md`). Repeat with a wired peer.
-- Why an upload at 20 dBm runs at anything from 1.8 to 8 Mbit/s one metre from the access
-  point, with nothing moved, while 5 dBm gives 8 to 9 every time, and whether that holds at
-  a distance: the access point's receiver overdriven, this board's transmitter at its upper
-  power steps, or a PHY calibration that differs from start to start. Needs the board at a
-  few metres. Until then the default power stays
-  (`docs/thermal/2026-12-13_heat-under-wifi-traffic.md`).
+- Upload at 20 dBm: the variable between boots is found (the crystal duty calibration,
+  2026-12-14), the mechanism is not: why that register changes the transmitter at full power,
+  why its calibration differs between boots, whether other channels and plain ESP-IDF show
+  it, and whether what is left at the best setting (a retry per frame at 20 dBm, clean below
+  11 dBm) is the access point's receiver or the board's amplifier. Needs the board at a few
+  metres. The drift within one boot seen on 2026-12-13 (8, 6.8, 5 Mbit/s) was not seen again
+  (`docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md`).
 - Thermal: no die temperature limit is published, so the trips (80 and 105 C) are choices.
   Not verified: absolute sensor accuracy (no thermometer), the critical trip at its real
   temperature, the guard in warm surroundings or with a weak signal. Readings scatter by up
@@ -308,9 +328,6 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 - Bluetooth controller task stuck in a wait on a baseband register (`0x2010d01c`) during a
   BLE scan under Wi-Fi traffic, once (`docs/debugging/2026-12-12_wifi-throughput.md`, "What
   failed"). Trigger not known; an exhausted radio heap at that moment is a suspect only.
-- Whether the retries at 20 dBm transmit power near the access point come from the access
-  point's receiver or from the board's transmitter (PHY calibration under Linux).
-
 - BLE reception drops by 8 to 37 % when the other CPU does memory-heavy work (a scan through
   hci0 reports 110 to 125 packets per second, the raw scan with an idle shell 132 to 154).
   Mechanism not determined; it matters for connections.

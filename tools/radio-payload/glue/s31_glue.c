@@ -686,6 +686,35 @@ coex_adapter_funcs_t g_coex_adapter_funcs = {
 	._magic = COEX_ADAPTER_MAGIC,
 };
 
+#ifdef S31_CAL_INJECT
+/*
+ * Experiment (build.sh, CAL_INJECT): phy_init.c is compiled to call this in
+ * place of the library's register_chipv7_phy. The calibration data of an
+ * earlier boot goes in and the mode becomes PHY_RF_CAL_NONE, so the PHY starts
+ * from that data instead of calibrating. Bytes 4 to 9 (the address, set by
+ * phy_init.c) stay as they came.
+ */
+#include "s31_cal_inject.h"
+
+extern int register_chipv7_phy(const esp_phy_init_data_t *init_data,
+			       esp_phy_calibration_data_t *cal_data, int mode);
+
+int s31_register_chipv7_phy(const esp_phy_init_data_t *init_data,
+			    esp_phy_calibration_data_t *cal_data, int mode)
+{
+	uint8_t *c = (uint8_t *)cal_data;
+	int r, same;
+
+	memcpy(c, s31_cal_inject, 4);
+	memcpy(c + 10, s31_cal_inject + 10, sizeof(s31_cal_inject) - 10);
+	r = register_chipv7_phy(init_data, cal_data, PHY_RF_CAL_NONE);
+	same = !memcmp(c + 10, s31_cal_inject + 10, sizeof(s31_cal_inject) - 10);
+	GLOG("calibration data injected: mode asked %d, used %d (none), returned %d, data afterwards %s",
+	     mode, PHY_RF_CAL_NONE, r, same ? "unchanged" : "changed");
+	return r;
+}
+#endif
+
 /* ---------------------------------------------------------- entry points */
 
 /* ROM-owned pointers in internal SRAM (esp32s31.rom.coexist.ld). */
@@ -1264,9 +1293,255 @@ int s31w_txpower(int quarter_dbm, int *now)
 	return r;
 }
 
+/*
+ * The analog registers behind the PHY's internal I2C master, the blocks the
+ * PHY library itself reads and writes (found in libphy.a: block and host
+ * number in front of every phy_i2c_writeReg call), 32 registers each, for a
+ * comparison between boots. Read only. out: S31W_I2C_BLOCKS * 32 bytes.
+ */
+extern uint8_t phy_i2c_readReg(uint8_t block, uint8_t host, uint8_t reg);
+extern uint32_t phy_enter_critical(void);
+extern void phy_exit_critical(uint32_t level);
+
+static const uint8_t s_i2c_blocks[][2] = {
+	{ 97, 1 }, { 98, 1 }, { 99, 1 }, { 103, 1 }, { 106, 1 }, { 107, 1 },
+	{ 102, 0 }, { 105, 0 }, { 109, 0 },
+};
+
+int s31w_i2cdump(uint8_t *out, uint8_t *blocks)
+{
+	int n = sizeof(s_i2c_blocks) / sizeof(s_i2c_blocks[0]);
+
+	for (int b = 0; b < n; b++) {
+		uint32_t level = phy_enter_critical();
+
+		for (int r = 0; r < 32; r++)
+			out[b * 32 + r] = phy_i2c_readReg(s_i2c_blocks[b][0], s_i2c_blocks[b][1], r);
+		phy_exit_critical(level);
+		blocks[b] = s_i2c_blocks[b][0];
+	}
+	return n;
+}
+
+/*
+ * Write one analog register through the PHY's internal I2C master. A probe for
+ * an A/B on a register that a comparison between boots singled out; the PHY
+ * writes many of them again on a channel change. Returns the value read back.
+ */
+extern void phy_i2c_writeReg(uint8_t block, uint8_t host, uint8_t reg, uint8_t val);
+
+int s31w_i2cwrite(int block, int host, int reg, int val)
+{
+	uint32_t level = phy_enter_critical();
+	int back;
+
+	phy_i2c_writeReg(block, host, reg, val);
+	back = phy_i2c_readReg(block, host, reg);
+	phy_exit_critical(level);
+	return back;
+}
+
+/*
+ * The duty cycle setting of the crystal oscillator's output (analog block 97,
+ * register 10). The PHY library calibrates it at every PHY start
+ * (phy_xtal_duty_cal_init: once at 2440 MHz, once at 2480 MHz), keeps the two
+ * results in its calibration data (phy_param[415] and [416]; [414] is the
+ * register's reset value) and writes one of them at every channel change:
+ * the first for 2421 to 2459 MHz, the second elsewhere (phy_get_xtal_duty;
+ * the values are folded into a per-channel register table when the PHY
+ * starts, so changing phy_param later has no effect).
+ * On the board this was found on, the first result came out between 39 and 55
+ * from one boot to the next and decided how clean the transmitter is at full
+ * power (docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md).
+ *
+ * val > 0: write val to the register if it holds the calibrated value for
+ * 2421 to 2459 MHz (or an earlier val) now, that is if the radio is on one of
+ * those channels; the library writes its own value again at the next channel
+ * change, so the caller repeats this. val == 0 puts the calibrated value
+ * back, val < 0 only reads. out: reset value, calibrated result for 2421 to
+ * 2459 MHz, result for the other channels, the value set here (0: none),
+ * register now. Only after the PHY has started.
+ */
+extern uint8_t phy_param[];
+
+int s31w_xtalduty(int val, uint8_t *out)
+{
+	static uint8_t set;
+	uint8_t cal = phy_param[415], reg;
+	uint32_t level;
+
+	if (val > 63)
+		return ESP_ERR_INVALID_ARG;
+	level = phy_enter_critical();
+	reg = phy_i2c_readReg(97, 1, 10);
+	if (val >= 0) {
+		uint8_t want = val ? val : cal;
+
+		if (reg != want && (reg == cal || (set && reg == set))) {
+			phy_i2c_writeReg(97, 1, 10, want);
+			reg = phy_i2c_readReg(97, 1, 10);
+		}
+		set = val;
+	}
+	out[0] = phy_param[414];
+	out[1] = cal;
+	out[2] = phy_param[416];
+	out[3] = set;
+	out[4] = reg;
+	phy_exit_critical(level);
+	return ESP_OK;
+}
+
 int s31w_statis_dump(uint32_t modules)
 {
 	return esp_wifi_statis_dump(modules);
+}
+
+/*
+ * "wifi txstat diag": where transmissions fail (the library's failure matrix:
+ * state of the exchange, what came back, hardware error code), trigger based
+ * transmissions, the receive counters by frame format (which include the
+ * access point's retransmissions to us) and the library's own print of the
+ * transmit power per rate and of the power of immediate responses. For
+ * docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md. The
+ * receive counters are cleared by every call.
+ */
+extern void dbg_read_tx_power(void);
+extern void dbg_read_imrsp_power(void);
+extern const void *phy_debug_get_track_result(void);
+
+/*
+ * The rate the library's rate control stands at, sampled once per frame handed
+ * to the library (s31w_tx). Read from the library's own state, whose layout
+ * is not documented: rc_get_sta_trc(interface) returns the rate control block
+ * of the station's connection, the word at offset 100 points at the current
+ * entry of the rate schedule (rc11AXSchedTbl and its relatives, 12 bytes per
+ * entry: rate and tries, four times), bytes 0 and 1 are the signal of the last
+ * acknowledgement and its average. Found by disassembling libpp.a of ESP-IDF
+ * 2ef4b3a9 (rcUpSched, rcLowerSched, rcUpdateAckSnr); a debug probe, valid for
+ * that library only. Rates are wifi_phy_rate_t.
+ */
+extern void *rc_get_sta_trc(int ifx);
+extern int read_hw_noisefloor(void);
+
+#define RATE_HIST 48
+static uint32_t s_rate_hist[RATE_HIST], s_rate_other;
+static bool s_rate_on;
+
+static void rate_sample(void)
+{
+	const uint8_t *trc, *e;
+
+	if (!s_rate_on)
+		return;
+	trc = rc_get_sta_trc(WIFI_IF_STA);
+	if (!trc)
+		return;
+	memcpy(&e, trc + 100, sizeof(e));
+	if (e && e[0] < RATE_HIST)
+		s_rate_hist[e[0]]++;
+	else
+		s_rate_other++;
+}
+
+static void rate_report(void)
+{
+	const uint8_t *trc = rc_get_sta_trc(WIFI_IF_STA), *e = NULL;
+
+	for (int i = 0; i < RATE_HIST; i++)
+		if (s_rate_hist[i])
+			GLOG("txdiag: rate 0x%02x: %u", i, (unsigned)s_rate_hist[i]);
+	if (s_rate_other)
+		GLOG("txdiag: rate unknown: %u", (unsigned)s_rate_other);
+	if (!trc)
+		return;
+	memcpy(&e, trc + 100, sizeof(e));
+	GLOG("txdiag: rc: ack signal last %d average %d, noise floor %d (quarter dB), bytes 2..7 %02x %02x %02x %02x %02x %02x, schedule entry %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x",
+	     (int8_t)trc[0], (int8_t)trc[1], read_hw_noisefloor(),
+	     trc[2], trc[3], trc[4], trc[5], trc[6], trc[7],
+	     e ? e[0] : 0, e ? e[1] : 0, e ? e[2] : 0, e ? e[3] : 0, e ? e[4] : 0, e ? e[5] : 0,
+	     e ? e[6] : 0, e ? e[7] : 0, e ? e[8] : 0, e ? e[9] : 0, e ? e[10] : 0, e ? e[11] : 0);
+}
+
+static void txdiag(void)
+{
+	static const char *const state[TEST_TX_FAIL_MAX] = {
+		"success", "fail-rts", "wait-cts", "fail-cts", "fail-data", "wait-ack" };
+	static const char *const match[TEST_TX_WAIT_MAX] = {
+		"match", "not-to-self", "mismatch", "timeout" };
+	static const char *const err[TEST_TX_FAIL_ERROR_MAX] = {
+		"h00", "h53", "h63", "h75", "h41", "h42", "h47", "h80", "h5a", "hxx" };
+	static esp_test_tx_statistics_t st;
+	static esp_test_tx_fail_statistics_t fail[TEST_TX_FAIL_MAX];
+	static esp_test_tx_tb_statistics_t tb;
+	static esp_test_hw_tb_statistics_t hwtb;
+	static esp_test_hw_rx_statistics_t hw;
+	static esp_test_rx_statistics_t rx;
+	int r;
+
+	memset(&st, 0, sizeof(st));
+	memset(fail, 0, sizeof(fail));
+	r = esp_wifi_get_tx_statistics(ESP_WIFI_ACI_BE, &st, fail);
+	GLOG("txdiag: get %d, enable %u, complete %u, tb_times %u, tb_last %u, retry_tb %u, tb_rx_ba %u, rx_dump_ba %u, muedca enable %u times %u",
+	     r, (unsigned)st.tx_enable, (unsigned)st.tx_complete, (unsigned)st.tb_times,
+	     (unsigned)st.tb_last, (unsigned)st.retry_tb, (unsigned)st.tb_rx_ba,
+	     (unsigned)st.rx_dump_ba, (unsigned)st.tx_muedca_enable, (unsigned)st.muedca_times);
+	GLOG("txdiag: states: success %u, fail-rts %u, wait-cts %u, fail-cts %u, fail-data %u, wait-ack %u",
+	     (unsigned)fail[0].count, (unsigned)fail[1].count, (unsigned)fail[2].count,
+	     (unsigned)fail[3].count, (unsigned)fail[4].count, (unsigned)fail[5].count);
+	for (int h = 0; h < TEST_TX_FAIL_MAX; h++)
+		for (int j = 0; j < TEST_TX_WAIT_MAX; j++)
+			for (int k = 0; k < TEST_TX_FAIL_ERROR_MAX; k++)
+				if (fail[h].match[j][k])
+					GLOG("txdiag: %s %s %s: %u", state[h], match[j], err[k],
+					     (unsigned)fail[h].match[j][k]);
+	memset(&tb, 0, sizeof(tb));
+	esp_wifi_get_tx_tb_statistics(ESP_WIFI_ACI_BE, &tb);
+	memset(&hwtb, 0, sizeof(hwtb));
+	esp_test_get_hw_tb_statistics(&hwtb);
+	GLOG("txdiag: tb: suc %u ack %u err %u, frames suc %u ack %u err %u tot %u sent %u; hw: triggers %u, tb_times %u, qos null %u, cca cancel %u, sifs abort %u, power out of range %u",
+	     (unsigned)tb.complete_suc_tb, (unsigned)tb.complete_ack_tb, (unsigned)tb.complete_err_tb,
+	     (unsigned)tb.complete_tb_suc_count, (unsigned)tb.complete_tb_ack_count,
+	     (unsigned)tb.complete_tb_err_count, (unsigned)tb.complete_tb_tot_count,
+	     (unsigned)tb.complete_tb_pack_sent, hwtb.rx_trig, hwtb.tb_times, hwtb.tb_qos_null,
+	     hwtb.tb_cca_cancel, hwtb.tb_sifs_abort, hwtb.tb_pwr_outof_range);
+	memset(&hw, 0, sizeof(hw));
+	esp_test_get_hw_rx_statistics(&hw);
+	GLOG("txdiag: hw rx: fcs %u abort %u abort_fcs_pass %u pwrdrop %u samebm %u mpdu %u end %u datasuc %u lastunmatch %u other_ucast %u btblock %u freqhop %u ack_int %u rts_int %u",
+	     hw.rx_fcs_err, hw.rx_abort, hw.rx_abort_fcs_pass, hw.nrx_err_pwrdrop, hw.rx_samebm_errcnt,
+	     hw.rx_mpdu, hw.rx_end_cnt, hw.rx_datasuc, hw.rx_lastunmatch_err, hw.rx_other_ucast,
+	     hw.rx_btblock_err, hw.rx_freqhop_err, hw.rx_ack_int_cnt, hw.rx_rts_int_cnt);
+	GLOG("txdiag: hw rx errors: brx_agc %u brx %u nrx %u abort %u agcexit %u bboff %u fdm_wdg %u restart %u serv %u txover %u unsupport %u htsig %u hesiga_crc %u rxhung %u txhung %u",
+	     hw.brx_err_agc, hw.brx_err, hw.nrx_err, hw.nrx_err_abort, hw.nrx_err_agcexit,
+	     hw.nrx_err_bboff, hw.nrx_err_fdm_wdg, hw.nrx_err_restart, hw.nrx_err_serv,
+	     hw.nrx_err_txover, hw.nrx_err_unsupport, hw.nrx_htsig_err, hw.nrx_hesiga_crc,
+	     hw.rxhung_statis, hw.txhung_statis);
+	esp_test_clr_hw_statistics();
+	memset(&rx, 0, sizeof(rx));
+	r = esp_wifi_get_rx_statistics(0, &rx);
+	GLOG("txdiag: rx tid 0 (%d): legacy %u, ht %u retry %u, su %u retry %u txbf %u, ersu %u, mu %u retry %u, isr %u, blocks %u",
+	     r, (unsigned)rx.legacy, (unsigned)rx.ht, (unsigned)rx.ht_retry, (unsigned)rx.su,
+	     (unsigned)rx.su_retry, (unsigned)rx.su_txbf, (unsigned)rx.ersu, (unsigned)rx.mu,
+	     (unsigned)rx.mu_retry, (unsigned)rx.rx_isr, (unsigned)rx.rx_nblks);
+	GLOG("txdiag: rx rssi min/max by class: %d/%d %d/%d %d/%d %d/%d",
+	     rx.rx_min_rssi[0], rx.rx_max_rssi[0], rx.rx_min_rssi[1], rx.rx_max_rssi[1],
+	     rx.rx_min_rssi[2], rx.rx_max_rssi[2], rx.rx_min_rssi[3], rx.rx_max_rssi[3]);
+	esp_wifi_clr_rx_statistics(8);
+	rate_report();
+	{
+		/* What the PHY's once-a-second tracking last did, and at which temperature. */
+		const struct {
+			int16_t temp_curr, temp_rfpll, temp_wifi_power, temp_bt_power, temp_rxcal, temp_txcal;
+			uint16_t flag;
+		} *t = (const void *)phy_debug_get_track_result();
+
+		if (t)
+			GLOG("txdiag: phy track: now %d, rfpll %d, wifi power %d, bt power %d, rxcal %d, txcal %d, flag 0x%x",
+			     t->temp_curr, t->temp_rfpll, t->temp_wifi_power, t->temp_bt_power,
+			     t->temp_rxcal, t->temp_txcal, t->flag);
+	}
+	dbg_read_tx_power();
+	dbg_read_imrsp_power();
 }
 
 int s31w_txstat(int op, uint32_t *out)
@@ -1280,10 +1555,21 @@ int s31w_txstat(int op, uint32_t *out)
 		r = esp_wifi_enable_tx_statistics(ESP_WIFI_ACI_BE, true);
 		if (r == ESP_OK)
 			r = esp_wifi_clr_tx_statistics(ESP_WIFI_ACI_BE);
+		esp_wifi_enable_rx_statistics(true, false);
+		esp_wifi_clr_rx_statistics(8);
+		memset(s_rate_hist, 0, sizeof(s_rate_hist));
+		s_rate_other = 0;
+		s_rate_on = true;
 		return r;
 	}
-	if (op == 0)
+	if (op == 0) {
+		s_rate_on = false;
 		return esp_wifi_enable_tx_statistics(ESP_WIFI_ACI_BE, false);
+	}
+	if (op == 3) {
+		txdiag();
+		return ESP_OK;
+	}
 	memset(&st, 0, sizeof(st));
 	memset(fail, 0, sizeof(fail));
 	r = esp_wifi_get_tx_statistics(ESP_WIFI_ACI_BE, &st, fail);
@@ -1321,6 +1607,7 @@ int s31w_tx(const void *frame, uint32_t len)
 	r = s31s_eapol_flush();
 	if (r != ESP_OK)
 		return r;
+	rate_sample();
 	return esp_wifi_internal_tx(WIFI_IF_STA, (void *)frame, (uint16_t)len);
 }
 

@@ -32,6 +32,10 @@
 #   IDF_BUILD_BT  build directory of an ESP-IDF esp32s31 controller-only
 #                 Bluetooth app, for the Bluetooth sources
 #                 (default: src/idf-apps/bt-hci-ref/build, from tools/idf-bt-hci-ref)
+#   CAL_INJECT    a file of 1904 bytes: PHY calibration data that every PHY
+#                 start uses in place of a calibration (experiment for
+#                 docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md;
+#                 the data belongs to one board, never for an image that is kept)
 #   BT=0          leave Bluetooth out (the stage 2 to 4 payload)
 #   BT_LP_DEBUG=1 add glue/bt/debug/s31_bt_lp_debug.c: measurements around the
 #                 Bluetooth controller's wake from sleep and a probe of the
@@ -84,6 +88,10 @@ while read -r src; do
 	set -- $src
 	o="$WORK/obj/$(basename "$1" .c).o"
 	src1="$1"; shift
+	# CAL_INJECT: phy_init.c calls the glue's wrapper instead of the library.
+	if [ -n "${CAL_INJECT:-}" ] && [ "$(basename "$src1")" = phy_init.c ]; then
+		set -- "$@" -Dregister_chipv7_phy=s31_register_chipv7_phy
+	fi
 	python3 "$HERE/idfcc.py" "$CCJ" "$src1" "$o" "$@"
 	objs+=("$o")
 done < "$HERE/idf-sources.txt"
@@ -117,10 +125,17 @@ for src in "$HERE"/glue/supp/*.c; do
 		-I"$HERE/glue" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch
 	objs+=("$o")
 done
+GLUE_FLAGS=()
+if [ -n "${CAL_INJECT:-}" ]; then
+	[ "$(stat -c %s "$CAL_INJECT")" = 1904 ] || { echo "CAL_INJECT: not 1904 bytes" >&2; exit 1; }
+	{ echo "static const uint8_t s31_cal_inject[1904] = {"; od -An -v -tx1 "$CAL_INJECT" |
+		sed 's/ \([0-9a-f][0-9a-f]\)/0x\1,/g'; echo "};"; } > "$WORK/s31_cal_inject.h"
+	GLUE_FLAGS=(-DS31_CAL_INJECT -I"$WORK")
+fi
 for src in "$HERE"/glue/*.c; do
 	o="$WORK/obj/$(basename "$src" .c).o"
 	python3 "$HERE/idfcc.py" "$CCJ" "like:esp_wifi/src/wifi_init.c=$src" "$o" \
-		-I"$HERE/glue" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch
+		-I"$HERE/glue" -Wall -Wno-unused-parameter -Wno-builtin-declaration-mismatch "${GLUE_FLAGS[@]}"
 	objs+=("$o")
 done
 if [ "$BT" = 1 ]; then

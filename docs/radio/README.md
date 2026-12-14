@@ -202,10 +202,26 @@ Record: `docs/thermal/2026-12-13_heat-under-wifi-traffic.md`.
   `echo "wifi stat" > /proc/s31radio` prints the state and the number of changes.
 - At the critical trip (105 C) `wlan0` is closed and stays closed until the next boot
   (opening it returns "Resource busy"), then the system powers off.
-- One metre from the access point a TCP upload carries 8.0 to 8.8 Mbit/s at 5 dBm every
-  time and anything from 1.8 to 8 at 20 dBm (it changes between boots and within one), and
-  heats the chip past 90 C at 20 dBm without the guard. Whether that is this spot or this
-  board is open. Compare transmit settings by alternating them, never across sessions.
+- One metre from the access point a TCP upload carries 7 to 10.6 Mbit/s at 5 dBm every
+  time and anything from 1.9 to 8.6 at 20 dBm, and heats the chip past 90 C at 20 dBm
+  without the guard. The variable between boots is the crystal duty setting the PHY library
+  calibrates at every PHY start (analog block 97, register 10; 2026-12-14,
+  `docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md`). Compare transmit
+  settings by alternating them in one boot, never across boots.
+- Since kernel `#18` of the 32 MB output the driver caps the limit at 5 dBm while the access
+  point is received at -30 dBm or more and lifts the cap at -40 dBm (three readings two
+  seconds apart). `echo "cfg near 0|1" > /proc/s31radio` switches it; `wifi stat` prints its
+  state. The lowest of this cap, the thermal cap and the `iw` setting is in force.
+- `echo "cfg xtalduty N" > /proc/s31radio` (1 to 63, `wlan0` up) writes the crystal duty
+  register in place of the calibrated value and keeps it across channel changes; 0 goes
+  back to the calibration. `wifi stat` prints what the PHY calibrated at this boot. On this
+  board on channel 6, 45 is good and 50 and 52 to 56 are bad at 20 dBm. Not set by default.
+- Probes: `wifi txstat diag` (after `wifi txstat on`: where transmit exchanges failed, the
+  rate the rate control stood at per frame, receive counters; it clears the library's
+  hardware counters), `caldata`, `anareg`, `anaw <block> <host> <register> <value>`.
+  `tools/soak/txpower-probe.py` on the board runs upload steps at given limits against
+  `scripts/soak-server.py` and prints them with signal, temperature and cooling state.
+  A payload built with `CAL_INJECT=<file>` starts the PHY with stored calibration data.
 - `tools/soak/signal-baseline.sh <host:port>` prints signal, scan, transmit statistics and
   Bluetooth reception in one block, for comparing antenna situations.
 - `echo "wpa selftest" > /proc/s31radio` is refused with "Resource busy" while joined; run

@@ -20,6 +20,10 @@ s31w_tx
 s31w_rssi
 s31w_statis_dump
 s31w_txstat
+s31w_caldata
+s31w_i2cdump
+s31w_i2cwrite
+s31w_xtalduty
 s31w_txpower
 s31w_rx_enable
 s31w_set_ps

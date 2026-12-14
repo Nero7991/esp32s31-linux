@@ -194,14 +194,46 @@ void vTaskDelay(uint32_t ticks)
 
 /* ------------------------------------------- stubs for unused IDF services */
 
-esp_err_t nvs_open(const char *name, int mode, uint32_t *h) { return ESP_ERR_NVS_NOT_INIT; }
+/*
+ * NVS as phy_init.c uses it: nothing can be read (so every PHY start is a full
+ * calibration, as before), and the calibration data it wants to store after
+ * the calibration is kept here, for "caldata" in /proc/s31radio
+ * (docs/debugging/2026-12-14_wifi-upload-varies-at-full-tx-power.md).
+ */
+#define ESP_ERR_NVS_NOT_FOUND	0x1102
+
+int strcmp(const char *a, const char *b);	/* mask ROM */
+void *memcpy(void *d, const void *s, size_t n);
+
+static uint8_t s_cal[1904];
+static uint32_t s_cal_len, s_cal_count;
+
+esp_err_t nvs_open(const char *name, int mode, uint32_t *h) { *h = 1; return ESP_OK; }
 void nvs_close(uint32_t h) { }
-esp_err_t nvs_commit(uint32_t h) { return ESP_ERR_NVS_NOT_INIT; }
-esp_err_t nvs_erase_all(uint32_t h) { return ESP_ERR_NVS_NOT_INIT; }
-esp_err_t nvs_get_blob(uint32_t h, const char *k, void *v, size_t *l) { return ESP_ERR_NVS_NOT_INIT; }
-esp_err_t nvs_set_blob(uint32_t h, const char *k, const void *v, size_t l) { return ESP_ERR_NVS_NOT_INIT; }
-esp_err_t nvs_get_u32(uint32_t h, const char *k, uint32_t *v) { return ESP_ERR_NVS_NOT_INIT; }
-esp_err_t nvs_set_u32(uint32_t h, const char *k, uint32_t v) { return ESP_ERR_NVS_NOT_INIT; }
+esp_err_t nvs_commit(uint32_t h) { return ESP_OK; }
+esp_err_t nvs_erase_all(uint32_t h) { return ESP_OK; }
+esp_err_t nvs_get_blob(uint32_t h, const char *k, void *v, size_t *l) { return ESP_ERR_NVS_NOT_FOUND; }
+esp_err_t nvs_set_blob(uint32_t h, const char *k, const void *v, size_t l)
+{
+	if (!strcmp(k, "cal_data") && l <= sizeof(s_cal)) {
+		memcpy(s_cal, v, l);
+		s_cal_len = l;
+		s_cal_count++;
+	}
+	return ESP_OK;
+}
+esp_err_t nvs_get_u32(uint32_t h, const char *k, uint32_t *v) { return ESP_ERR_NVS_NOT_FOUND; }
+esp_err_t nvs_set_u32(uint32_t h, const char *k, uint32_t v) { return ESP_OK; }
+
+/* Copies the last calibration data out; returns its length, *count how often it was stored. */
+int s31w_caldata(uint8_t *out, int max, uint32_t *count)
+{
+	int n = (int)s_cal_len < max ? (int)s_cal_len : max;
+
+	memcpy(out, s_cal, n);
+	*count = s_cal_count;
+	return n;
+}
 
 esp_err_t esp_sleep_pd_config(int domain, int option) { return ESP_OK; }
 esp_err_t esp_deep_sleep_register_phy_hook(void *hook) { return ESP_OK; }
