@@ -64,3 +64,25 @@ Followed up the same day in `docs/boot/2026-12-13_flash-32mb.md`: the limit is i
 (256 mapped pages and 3-byte address reads), the fix is prepared and was tried on the
 running board over JTAG, and the figures for Python from the flash instead of the RAM disk
 are there.
+
+## RESULT: Python in the root filesystem (2026-12-14)
+
+With the SPL that maps the whole flash (`docs/boot/2026-12-13_flash-32mb.md`) the radio image
+built in `src/out-radio-32m` carries CPython 3.12.9 with `ssl` (OpenSSL 3.4.1), `sqlite3`,
+`zlib` and `ctypes`, and boots as `/`. Measured over ssh on that image:
+
+| Measure | Result |
+|---|---|
+| `python3 -c pass` | 2.92 s first run after boot, then 1.70 and 1.83 s |
+| `import json, socket, http.server, re, struct` | 10.3 s including startup |
+| `import ssl` and print the OpenSSL version | 4.7 s |
+| `sqlite3`: in-memory table, insert, select | 3.0 s |
+| `zlib` compress and a `ctypes` call into libc | 2.5 s |
+| `urllib.request` fetch of the board's own `/cgi-bin/status` | 10.6 s including startup (after the loopback fix) |
+| MemAvailable after these runs | 23.9 MB |
+
+The first try of the `urllib` fetch failed after 20 s: `lo` was down in this image. Fixed in
+the inittab.
+
+Not measured: TLS connections to outside hosts (the image has no CA certificates checked),
+`pip` (ensurepip is removed to make the image fit), long-running scripts.

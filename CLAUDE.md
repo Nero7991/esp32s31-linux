@@ -243,6 +243,15 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   `src/flash32/spl_app.flash32.bin`. Flash `0x1000000..0x1FFFFFF` is erased except four test
   patterns. **Writing the SPL needs the owner's decision.**
 
+- **32 MB flash in use (2026-12-14):** the board carries an SPL that switches the cache to
+  4-byte address reads and maps the whole flash (U-Boot branch `esp32s31-zero/flash-32mb`,
+  previous SPL saved in `src/known-good-bootchain/` with RESTORE.txt). It runs the 32 MB layout
+  image from `src/out-radio-32m` (`configs/radio-flash32m.fragment`): same offsets, rootfs slot
+  16 MiB, CPython 3.12 with ssl, sqlite3, zlib and ctypes in the image. Flash it with
+  `FLASH32=1 BR_OUT=out-radio-32m tools/radio-payload/flash-radio.sh <port>`. A rootfs over
+  4 MiB does not boot on the old SPL. Restore sets: `src/known-good-32m-1/`,
+  `src/known-good-59/`. Record: `docs/boot/2026-12-13_flash-32mb.md`.
+
 ## Next steps
 
 - Radio: throughput is 9 Mbit/s down and 5 up, limited by CPU again and at full power by
