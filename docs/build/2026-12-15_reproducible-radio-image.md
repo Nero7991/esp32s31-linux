@@ -383,3 +383,18 @@ mounted in the emulator because its flash ends at 16 MB and the window lies abov
   from GitHub by this build (new archives in the cache); everything else came from the cache.
 - `scripts/fetch.sh` for a new clone was tested only as far as fetching one of the two
   pinned commits by hash into a scratch directory; the existing clones were left alone.
+
+## RESULT (2026-12-15): the pinned build runs on the board
+
+With the owner's approval the device tree, kernel and root filesystem of
+`src/out-radio-32m-pinned` were written (`flash-radio.sh`, boot chain not written; the
+board keeps the SPL and stage 2 boot FIT it had). Copies: `src/known-good-32m-pinned-1/`.
+
+| Check | Result |
+|---|---|
+| Boot | kernel `#1 SMP Mon Dec 14 19:17:30 UTC 2026`; `mtd1 "data"` writable; `/data` mounted (region was jffs2), boot counter continued |
+| Settings | joined from the image's network; dropbear with the host key of `/data` (the same key, so ssh clients saw no change) |
+| Python | `import ssl, sqlite3, json, zlib, ctypes` in 4.7 s, OpenSSL 3.4.1 (the hash-based `.pyc` files work) |
+| Regression | 300 x `/bin/true`; three scans 18, 23, 24 BSS; passive BLE scan 50 reports per second; httpd `/cgi-bin/status` 200 |
+| /data | `data-accept.sh files`, `check` (102 files), `clean`: ok |
+| Kernel log | no JFFS2 warning or error, no Oops, BUG, WARNING or RCU stall |

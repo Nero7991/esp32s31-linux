@@ -411,8 +411,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   boot), extra login keys (`s31keys add < key.pub`) and a Wi-Fi network set on the board
   (`s31wifi-set <name>`, asks for the passphrase, stores the derived key) live on `/data`
   and survive a new image; the image's copies are the fallback, and a `/data` network that
-  fails six times gives way to the image's. Root filesystem of
-  `src/known-good-32m-nonxip-5/`. Record: `docs/storage/2026-12-14_settings-on-data.md`.
+  fails six times gives way to the image's. The board now runs the pinned build
+  (`src/known-good-32m-pinned-1/`, see `docs/build/2026-12-15_reproducible-radio-image.md`). Record: `docs/storage/2026-12-14_settings-on-data.md`.
 
 ## Next steps
 ## Next steps
