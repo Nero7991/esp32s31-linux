@@ -15,6 +15,10 @@
 # Environment: BR_OUT=<name> uses the Buildroot output directory src/<name>
 # (as scripts/build.sh does) instead of src/buildroot/output. The radio image
 # has two: out-radio (XIP) and out-radio-nonxip.
+#
+# This is the development path: the kernel that results depends on the local
+# checkout. The image the board runs is built from pinned commits by
+# scripts/build-radio-32m.sh, which does not use src/linux.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -24,6 +28,9 @@ BASE="${BASE:-esp32s31-zero/v6.18}"
 BR="$ROOT/src/buildroot"
 BRO="$BR/output"
 [ -n "${BR_OUT:-}" ] && BRO="$ROOT/src/$BR_OUT"
+# The output of scripts/build-radio-32m.sh is built from pinned commits only: no local
+# kernel tree goes into it.
+[ ! -e "$BRO/.s31-pinned" ] || { echo "$BRO is the pinned build (scripts/build-radio-32m.sh): use a development output" >&2; exit 1; }
 KBUILD="$(ls -d "$BRO"/build/linux-[0-9a-f]*/ | head -1)"
 KBUILD="${KBUILD%/}"
 PAYLOAD="${PAYLOAD:-$ROOT/src/radio-payload/esp32s31-radio-payload.o}"

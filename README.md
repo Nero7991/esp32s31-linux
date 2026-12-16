@@ -24,6 +24,10 @@ bash scripts/flash.sh <port>   # write s31_full_flash.bin at 0x0
 
 Console is 115200 baud.
 
+The image for the Waveshare ESP32-S31-Zero (32 MB flash, Wi-Fi, Bluetooth, writable `/data`)
+is built from pinned commits with `scripts/build-radio-32m.sh`; prerequisites and the
+manifest are in `docs/build/2026-12-15_reproducible-radio-image.md`.
+
 ## Layout
 
 | Path | Contents |

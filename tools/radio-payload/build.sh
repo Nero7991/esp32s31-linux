@@ -24,7 +24,10 @@
 # Usage: build.sh [output.o]
 # Environment:
 #   CROSS         binutils prefix (default: Buildroot host toolchain)
-#   LIBS          directory with wifi/ phy/ coex/ library trees (default: src/ref/libs)
+#   LIBS          directory with wifi/ phy/ coex/ bt/ library trees, clones of
+#                 esp32-wifi-lib, esp-phy-lib, esp-coex-lib and esp32s31-bt-lib
+#                 (default: the submodules of the ESP-IDF tree, which is where
+#                 prepare-idf.sh checks their commits)
 #   IDF_PATH_S31  ESP-IDF tree with esp32s31 support (default: ~/esp/s31-master)
 #   IDF_BUILD     build directory of an ESP-IDF esp32s31 Wi-Fi app, for
 #                 compile_commands.json and sdkconfig.h
@@ -46,8 +49,15 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 CROSS="${CROSS:-$ROOT/src/buildroot/output/host/bin/riscv64-esp-linux-musl-}"
-LIBS="${LIBS:-$ROOT/src/ref/libs}"
 IDF="${IDF_PATH_S31:-$HOME/esp/s31-master}"
+if [ -n "${LIBS:-}" ]; then
+	LIB_WIFI="$LIBS/wifi/esp32s31" LIB_PHY="$LIBS/phy/esp32s31" LIB_COEX="$LIBS/coex/esp32s31" LIB_BT="$LIBS/bt"
+else
+	LIB_WIFI="$IDF/components/esp_wifi/lib/esp32s31"
+	LIB_PHY="$IDF/components/esp_phy/lib/esp32s31"
+	LIB_COEX="$IDF/components/esp_coex/lib/esp32s31"
+	LIB_BT="$IDF/components/bt/controller/lib_esp32s31/esp32s31-bt-lib"
+fi
 IDF_BUILD="${IDF_BUILD:-$ROOT/src/idf-apps/radio-ref/build}"
 CCJ="$IDF_BUILD/compile_commands.json"
 IDF_BUILD_BT="${IDF_BUILD_BT:-$ROOT/src/idf-apps/bt-hci-ref/build}"
@@ -57,19 +67,19 @@ OUT="${1:-$ROOT/src/radio-payload/esp32s31-radio-payload.o}"
 WORK="$(dirname "$OUT")/work"
 
 ARCHIVES=(
-	"$LIBS/wifi/esp32s31/libcore.a"
-	"$LIBS/wifi/esp32s31/libnet80211.a"
-	"$LIBS/wifi/esp32s31/libpp.a"
-	"$LIBS/wifi/esp32s31/libmesh.a"
-	"$LIBS/wifi/esp32s31/libespnow.a"
-	"$LIBS/phy/esp32s31/libphy.a"
-	"$LIBS/coex/esp32s31/libcoexist.a"
+	"$LIB_WIFI/libcore.a"
+	"$LIB_WIFI/libnet80211.a"
+	"$LIB_WIFI/libpp.a"
+	"$LIB_WIFI/libmesh.a"
+	"$LIB_WIFI/libespnow.a"
+	"$LIB_PHY/libphy.a"
+	"$LIB_COEX/libcoexist.a"
 )
 if [ "$BT" = 1 ]; then
 	ARCHIVES+=(
-		"$LIBS/bt/libble_app.a"
-		"$LIBS/bt/libbtdm_common.a"
-		"$LIBS/phy/esp32s31/libbtbb.a"
+		"$LIB_BT/libble_app.a"
+		"$LIB_BT/libbtdm_common.a"
+		"$LIB_PHY/libbtbb.a"
 	)
 	[ -e "$CCJ_BT" ] || { echo "missing: $CCJ_BT" >&2; exit 1; }
 fi

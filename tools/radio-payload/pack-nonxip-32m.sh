@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Pack the non-XIP radio kernel for the 32 MB flash layout.
+# Pack the non-XIP radio kernel for the 32 MB flash layout from two development
+# outputs. scripts/build-radio-32m.sh builds the same image in one output from pinned
+# commits; this stays for trying a kernel from the local src/linux.
 #
 # The non-XIP and the XIP radio image differ only in the kernel slot (0x500000):
 # a FIT image (kernel Image plus device tree) that U-Boot copies to PSRAM instead

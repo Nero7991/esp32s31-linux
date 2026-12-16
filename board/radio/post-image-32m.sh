@@ -1,10 +1,12 @@
 #!/bin/bash
 # Buildroot post-image script of the radio image for a 32 MB flash
-# (configs/radio-flash32m.fragment).
+# (configs/radio-flash32m.fragment, configs/radio-32m-nonxip.fragment).
 #
-# Runs the BSP's post-image.sh with the layout board/radio/layout-32m.cfg, then
-# checks what the BSP tools do not: that kernel and root filesystem fit their
-# slots, that the image ends inside the flash, and that the device tree's
+# Runs the packager with the layout board/radio/layout-32m.cfg: the BSP's
+# post-image.sh for an XIP kernel, board/radio/post-image-nonxip.sh for a
+# non-XIP one (kernel target "Image": a FIT in the kernel slot, cramfs root).
+# Then checks what the BSP tools do not: that kernel and root filesystem fit
+# their slots, that the image ends inside the flash, and that the device tree's
 # rootfs window is as large as the root filesystem image.
 #
 # $1 is the images directory; Buildroot exports HOST_DIR, BR2_CONFIG and
@@ -17,7 +19,10 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 : "${BR2_EXTERNAL_ESP_LINUX_BSP_PATH:?not set (run from Buildroot)}"
 
 export ESP_LAYOUT_CFG="$HERE/layout-32m.cfg"
-"$BR2_EXTERNAL_ESP_LINUX_BSP_PATH/board/espressif/esp32s31/post-image.sh" "$@"
+case "$(sed -n 's/^BR2_LINUX_KERNEL_IMAGE_TARGET_NAME="\(.*\)"$/\1/p' "${BR2_CONFIG:-$IMAGES_DIR/../.config}")" in
+Image)	"$HERE/post-image-nonxip.sh" "$@" ;;
+*)	"$BR2_EXTERNAL_ESP_LINUX_BSP_PATH/board/espressif/esp32s31/post-image.sh" "$@" ;;
+esac
 
 export ESP_LAYOUT_BASE="$HOST_DIR/share/esp-linux-bsp/configs/esp32s31-layout.cfg"
 # shellcheck disable=SC1090

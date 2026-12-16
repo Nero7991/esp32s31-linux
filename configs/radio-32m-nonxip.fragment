@@ -1,0 +1,61 @@
+# Buildroot config fragment of the image the Waveshare ESP32-S31-Zero N32R32 runs:
+# 32 MB flash layout, SPL that maps the whole flash, OpenSBI with the flash erase and
+# program functions, non-XIP kernel with the radio payload, cramfs root with CPython.
+#
+# Complete by itself: applied alone on top of
+# espressif_esp32s31_function_core_board_1_xip_nor_defconfig, into its own output.
+# Do not build it with scripts/build.sh directly: the kernel needs the radio payload
+# object in its build directory before it is compiled. scripts/build-radio-32m.sh runs
+# the whole sequence and writes the manifest. Record:
+# docs/build/2026-12-15_reproducible-radio-image.md.
+#
+# Every source is a commit that exists on GitHub (checked with git ls-remote). The
+# tools of esp-linux-bsp have no option here; build-radio-32m.sh pins them on the make
+# command line (ESP_LINUX_BSP_VERSION).
+# $(TOPDIR) is src/buildroot.
+
+# Fixed build times: U-Boot, the FIT images and the kernel take their date from
+# SOURCE_DATE_EPOCH (build-radio-32m.sh sets it), the kernel is "#1" built by
+# buildroot@buildroot, TZ is UTC.
+BR2_REPRODUCIBLE=y
+
+# Kernel: Nero7991/linux, branch esp32s31-zero/flash-write (v6.18 base, console, radio
+# driver, megapage linear mapping for non-XIP, 32 MB flash overlay, flash MTD device).
+BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://github.com/Nero7991/linux.git"
+BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="9da1a38387d087e7ce1ca3e3a70164804fc78136"
+# Non-XIP: an Image inside a FIT that U-Boot copies to PSRAM. The last file is the
+# radio, Bluetooth, thermal and flash storage configuration that
+# tools/radio-payload/sync-kernel.sh applies by hand in the development outputs.
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../board/radio/linux-nonxip-cramfs.fragment $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1.config $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1-test-generic.config $(TOPDIR)/../../board/usb-console/linux.fragment $(TOPDIR)/../../tools/radio-payload/kernel.config"
+BR2_LINUX_KERNEL_IMAGE_TARGET_NAME="Image"
+# Device tree of the board, with the 16 MiB root filesystem window.
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="espressif/esp32s31-zero"
+BR2_LINUX_KERNEL_INTREE_DTSO_NAMES="espressif/esp32s31-zero-flash-32m"
+
+# U-Boot: Nero7991/u-boot, branch esp32s31-zero/flash-32mb (ttyGS1 console, SPL flash
+# QE fix, SPL that reads the flash with 4-byte addresses and maps all 32 MB).
+BR2_TARGET_UBOOT_CUSTOM_REPO_URL="https://github.com/Nero7991/u-boot.git"
+BR2_TARGET_UBOOT_CUSTOM_REPO_VERSION="be761e90cbec7a0dc04144a42d72447be5b681d8"
+
+# OpenSBI: Nero7991/opensbi, branch esp32s31-zero/flash-write (Espressif 0a3ea693 plus
+# the flash read, erase and program functions for the storage window).
+BR2_TARGET_OPENSBI_CUSTOM_REPO_URL="https://github.com/Nero7991/opensbi.git"
+BR2_TARGET_OPENSBI_CUSTOM_REPO_VERSION="5864772a9ff5b637be8c64c19808df91221c31bc"
+
+# Root filesystem: as in radio-xip-usb-console.fragment and radio-flash32m.fragment.
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_ESP_LINUX_BSP_PATH)/board/espressif/esp32s31/rootfs_overlay $(TOPDIR)/../../board/usb-console-base/rootfs_overlay $(TOPDIR)/../../board/radio/rootfs_overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(TOPDIR)/../../board/radio/post-build.sh"
+# Packs the kernel FIT and checks the 32 MB layout (board/radio/layout-32m.cfg).
+BR2_ROOTFS_POST_IMAGE_SCRIPT="$(TOPDIR)/../../board/radio/post-image-32m.sh"
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../board/radio/busybox.fragment"
+BR2_PACKAGE_IW=y
+BR2_PACKAGE_DROPBEAR=y
+# BR2_PACKAGE_DROPBEAR_CLIENT is not set
+BR2_PACKAGE_PYTHON3=y
+BR2_PACKAGE_PYTHON3_PYC_ONLY=y
+BR2_PACKAGE_PYTHON3_ZLIB=y
+BR2_PACKAGE_PYTHON3_SSL=y
+BR2_PACKAGE_PYTHON3_SQLITE=y
+# mkimage for the kernel FIT.
+BR2_PACKAGE_HOST_UBOOT_TOOLS=y
+BR2_PACKAGE_HOST_UBOOT_TOOLS_FIT_SUPPORT=y

@@ -5,8 +5,10 @@
 #   export BR_FRAGMENT="configs/radio-xip-usb-console.fragment configs/radio-flash32m.fragment"
 #
 # The image needs an SPL that maps the flash above 16 MB (U-Boot branch
-# esp32s31-zero/flash-32mb, not pinned here yet: the SPL built by this output is the
-# 16 MB one). Record: docs/boot/2026-12-13_flash-32mb.md.
+# esp32s31-zero/flash-32mb). This output still builds the 16 MB SPL of the old pin: it is
+# a development output. The image the board runs, with that SPL, is built from pinned
+# commits by scripts/build-radio-32m.sh (configs/radio-32m-nonxip.fragment).
+# Record: docs/boot/2026-12-13_flash-32mb.md.
 # $(TOPDIR) is src/buildroot.
 #
 # Root filesystem window of 16 MiB instead of 4 MiB (same start), from the overlay on the

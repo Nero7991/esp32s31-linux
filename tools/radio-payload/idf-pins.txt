@@ -1,0 +1,9 @@
+# What the radio payload is built from, besides this repository: ESP-IDF and the
+# submodules of it that hold Espressif's binary radio libraries for esp32s31.
+# <name> <commit> <path inside the ESP-IDF tree>
+# Checked by prepare-idf.sh (and through it by scripts/build-radio-32m.sh).
+esp-idf           2ef4b3a9efb42740056f535aa2ff3312f8434c38 .
+esp32-wifi-lib    b24ed8ad3ff6fdc332a2576ea0b60276ee273696 components/esp_wifi/lib
+esp-phy-lib       65cc4d05b72ed6ae99beecd64950474054a09764 components/esp_phy/lib
+esp-coex-lib      5c9ffdeae3c0ec601c59cf740c950ab558dfe1ab components/esp_coex/lib
+esp32s31-bt-lib   0db451f4dd1e89d4e90d365cad5b6b3fbce0f6d3 components/bt/controller/lib_esp32s31/esp32s31-bt-lib

@@ -102,13 +102,42 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   - `Nero7991/u-boot` `esp32s31-zero/v2024.07`: `console=ttyGS1`, and the SPL flash QE fix
     (without it this board's flash stays in DIO and everything runs about 4x slow).
   - Local clones: `src/linux`, `src/u-boot` (shallow, remotes `origin` = fork, `upstream`).
-- Build: `BR_FRAGMENT=configs/hello-python-usb-console.fragment scripts/build.sh`. The fragment
-  pins the fork commits and the OpenSBI commit. After pushing a fork change, update the hash
-  in the fragment and run `make -C src/buildroot linux-dirclean` (or `uboot-dirclean`).
-  For quick iteration, edit under `src/buildroot/output/build/<pkg>/` and use
-  `make -C src/buildroot <pkg>-rebuild`, then copy the change into the fork clone.
-- Other trees: `esp-buildroot-external` `a87fc32`, Espressif Buildroot fork `9bdc6fa`,
-  esp-linux-bsp `0b3cbe2` (not pinned, set inside the external tree).
+- **Build of what the board runs (2026-12-15): `scripts/fetch.sh`, then
+  `scripts/build-radio-32m.sh`.** One Buildroot output, `src/out-radio-32m-pinned`, from
+  `configs/radio-32m-nonxip.fragment` alone: SPL for the 32 MB flash, boot FIT with the
+  flash-write OpenSBI, device tree, non-XIP kernel FIT with the radio payload, root
+  filesystem, and `images/MANIFEST.txt` (file, offset, size, sha256, source commits).
+  Every source is a commit on GitHub: kernel `Nero7991/linux` `9da1a3838`
+  (`esp32s31-zero/flash-write`), U-Boot `Nero7991/u-boot` `be761e90`
+  (`esp32s31-zero/flash-32mb`), OpenSBI `Nero7991/opensbi` `5864772a`
+  (`esp32s31-zero/flash-write`), Buildroot `9bdc6fa` and `esp-buildroot-external` `a87fc32`
+  (pinned by `scripts/fetch.sh`), esp-linux-bsp `0b3cbe2` (a branch inside the external
+  tree; the script pins it with `ESP_LINUX_BSP_VERSION` on the make command line, so do not
+  run a bare `make` in that output), ESP-IDF and its four radio library submodules
+  (`tools/radio-payload/idf-pins.txt`, checked by `prepare-idf.sh`). The kernel source is
+  the pinned commit as Buildroot downloads it, never `src/linux`; `sync-kernel.sh` refuses
+  that output. Build times come from `SOURCE_DATE_EPOCH` (default: commit time of this
+  repository's HEAD), so the kernel there is `#1 SMP <that time> UTC` by
+  `buildroot@buildroot`: identify a kernel by the manifest, not by a build number.
+  Flash: `FLASH32=1 BR_OUT=out-radio-32m-pinned tools/radio-payload/flash-radio.sh <port>`
+  (device tree, kernel, root filesystem; `--dry-run` lists; `--bootchain` adds SPL and boot
+  FIT and is the owner's decision). `scripts/emu-boot.py` boots an output in the emulator.
+  Compared with the board's images on 2026-12-15: device tree and OpenSBI identical, SPL
+  and boot FIT differ in the build time only, kernel `#44` reproduced except the time of
+  its built-in initramfs entries; **the output has not been flashed**. Record, with what is
+  not reproducible: `docs/build/2026-12-15_reproducible-radio-image.md`.
+  To change the image: push the fork branch, move the hash in the fragment, run the
+  script again (it builds what changed).
+- Development outputs (not pinned, kernel from the local `src/linux` through
+  `tools/radio-payload/sync-kernel.sh`): `out-radio`, `out-radio-nonxip`, `out-radio-32m`
+  and the packed `out-radio-32m-nonxip`, from `radio-xip-usb-console.fragment`,
+  `radio-nonxip-usb-console.fragment` and `radio-flash32m.fragment`. They still build; their
+  fragments pin the base commits of 2026-12-11 (kernel `0f36d6c5`, U-Boot `0144404e`,
+  Espressif's OpenSBI) and are history as far as the board's image goes. For quick
+  iteration, edit under `src/<output>/build/<pkg>/` and use `make -C src/buildroot
+  O=<output> <pkg>-rebuild`, then copy the change into the fork clone.
+- The hello-python image: `BR_FRAGMENT=configs/hello-python-usb-console.fragment
+  scripts/build.sh` (same old pins; it and `nonxip-usb-console.fragment` are historical).
 - esptool 5.7.0 is in `.venv/`. It can reset the board into download mode while Linux runs,
   and partial writes work (`write-flash 0x2000 spl_app.bin`, `0x500000 xipImage`); offsets are
   in `src/buildroot/output/images/flash_args`.
@@ -405,11 +434,15 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   counted; then plan stage 3 (idle frequency step) and stage 4 (PMU light sleep through
   OpenSBI, a boot chain flash). Modem sleep over hours and with the access point lost; a
   current meter (the plan names two).
-- Non-XIP radio kernel (in use since 2026-12-14): push `esp32s31-zero/nonxip-radio` and pin
-  it; a longer soak than 30 minutes; repeat the throughput, thermal and power measurements,
-  which were all made on the XIP kernel; a Buildroot output of its own for the 32 MB layout
-  instead of packing from two outputs; report the atomic instruction fault to Espressif
-  (`/proc/s31amo` shows it in a minute).
+- Non-XIP radio kernel (in use since 2026-12-14; pinned and in one Buildroot output since
+  2026-12-15): a longer soak than 30 minutes; repeat the throughput, thermal and power
+  measurements, which were all made on the XIP kernel; report the atomic instruction fault
+  to Espressif (`/proc/s31amo` shows it in a minute).
+- Reproducible build: flash the device tree, kernel and root filesystem of
+  `src/out-radio-32m-pinned` and run the acceptance of the storage record on it (not done:
+  the board still runs the hand-assembled set); whether to write its SPL and boot FIT is
+  the owner's decision (they differ from the board's in the build time string only). Open
+  in the record: a build in another directory or on another machine, the ESP-IDF tools.
 - Atomic instructions before a page boundary in user space (11 in the root filesystem: musl
   `pthread_barrier_wait` and the `pthread_once` path, libcrypto reference counts, libatomic):
   decide whether to pad them at build time. Applies to the XIP kernel as well.
@@ -418,9 +451,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   current meter and a thermometer; a transmit power policy by signal strength once the
   measurement at distance exists; a binding document for the `esp,esp32s31-radio` node.
 - Zero device tree: a driver for the WS2812 LED (GPIO60), the same tree for the other images.
-- Flash: write the prepared SPL (owner's decision), check the window, then flash the
-  32 MB layout image (`FLASH32=1 BR_OUT=out-radio-32m tools/radio-payload/flash-radio.sh`);
-  pin the U-Boot commit in the fragment once it is pushed. PSRAM is done.
+- Flash and PSRAM: done (the 32 MB SPL is on the board and pinned in
+  `configs/radio-32m-nonxip.fragment`).
 - Early boot output (SPL, OpenSBI, U-Boot) over USB.
 - Writable storage: decide stage 5 (host key, `authorized_keys`, Wi-Fi settings on
   `/data`) and stage 4 (real power cuts with a switchable supply, the reset hook inside an
@@ -493,8 +525,8 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
 ## Conventions
 
 - Upstream trees and build output live in `src/` (gitignored). Never commit them. Kernel and
-  U-Boot changes go on the `esp32s31-zero/*` branches of our forks, pinned by commit in the
-  Buildroot fragment. Debug-only code goes on a separate `debug-*` branch.
+  U-Boot and OpenSBI changes go on the `esp32s31-zero/*` branches of our forks, pinned by
+  commit in `configs/radio-32m-nonxip.fragment` once pushed. Debug-only code goes on a separate `debug-*` branch.
 - Scripts in `scripts/` take the serial port as an argument; no hardcoded ports.
 - Root-caused problems get `docs/debugging/YYYY-MM-DD_<slug>.md`: question, answer, procedure,
   raw evidence, rejected hypotheses, measurement traps, open items.

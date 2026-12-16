@@ -17,10 +17,13 @@ IMAGES_DIR="$1"
 CONFIG_FILE="${BR2_CONFIG:-$IMAGES_DIR/../.config}"
 BSP_DIR="$HOST_DIR/share/esp-linux-bsp"
 BSP_TOOLS="$BSP_DIR/tools"
-LAYOUT="$BSP_DIR/configs/esp32s31-layout.cfg"
+BASE_LAYOUT="$BSP_DIR/configs/esp32s31-layout.cfg"
+# ESP_LAYOUT_CFG: another layout that sources the BSP's (board/radio/layout-32m.cfg,
+# set by post-image-32m.sh).
+LAYOUT="${ESP_LAYOUT_CFG:-$BASE_LAYOUT}"
 export HOST_DIR
 export PATH="$HOST_DIR/bin:$PATH"
-export ESP_LAYOUT_BASE="$LAYOUT"
+export ESP_LAYOUT_BASE="$BASE_LAYOUT"
 
 config_string() {
 	sed -n "s/^$1=\"\\(.*\\)\"\$/\\1/p" "$CONFIG_FILE"
