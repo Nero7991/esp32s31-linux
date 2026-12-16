@@ -1,0 +1,8 @@
+# Kernel options of configs/radio-32m-isa.fragment (kernel branch esp32s31-zero/isa-ext).
+# The device tree declares Zba, Zbb, Zbs and Zcb, so the kernel's Zbb alternatives
+# (string functions, bitops, checksums) are patched in at boot.
+# CONFIG_RISCV_ISA_EXTRA_MARCH="_zba_zbb_zbs_zcb" (the whole kernel compiled for the
+# extensions) was measured and left out: pipe round trips 64 % slower, mmap 13 %
+# slower, nothing faster (docs/perf/2026-12-15_isa-extensions.md).
+CONFIG_RISCV_ISA_ZBA=y
+CONFIG_RISCV_ISA_ZBB=y

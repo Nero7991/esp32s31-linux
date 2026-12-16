@@ -32,6 +32,10 @@
 #   SOURCE_DATE_EPOCH  the build time written into U-Boot, the FIT images and the
 #                      kernel (default: the commit time of this repository's HEAD)
 #   IDF_PATH_S31       ESP-IDF tree (default ~/esp/s31-master)
+#   S31_FRAGMENT       fragment files, applied in order (default
+#                      configs/radio-32m-nonxip.fragment). A line "# make: VAR=value"
+#                      in one of them is passed on every make command line, for what
+#                      a fragment cannot set (configs/radio-32m-isa.fragment)
 #   S31_UNPINNED=1     go on when Buildroot or the external tree are not at the
 #                      pinned commits (the manifest says so)
 # The root filesystem takes the stored Wi-Fi network and the SSH keys from out/ and
@@ -41,7 +45,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export BR_OUT="${BR_OUT:-out-radio-32m-pinned}"
 OUT="$ROOT/src/$BR_OUT"
 IMG="$OUT/images"
-FRAGMENT="configs/radio-32m-nonxip.fragment"
+FRAGMENT="${S31_FRAGMENT:-configs/radio-32m-nonxip.fragment}"
 DEFCONFIG=espressif_esp32s31_function_core_board_1_xip_nor_defconfig
 # Not settable from a fragment: the trees the fragment is applied to, and the BSP
 # tools, which the external tree takes from a branch.
@@ -53,7 +57,12 @@ BSP_ARG="ESP_LINUX_BSP_VERSION=$PIN_BSP"
 [ "$(id -u)" != 0 ] || { echo "do not build as root" >&2; exit 1; }
 case "$ROOT" in *" "*) echo "the path must not contain spaces" >&2; exit 1 ;; esac
 
-pin() { sed -n "s/^$1=\"\\(.*\\)\"\$/\\1/p" "$ROOT/$FRAGMENT"; }
+FRAGFILES=()
+for f in $FRAGMENT; do FRAGFILES+=("$ROOT/$f"); done
+# The last fragment that sets an option wins, as in merge_config.sh.
+pin() { sed -n "s/^$1=\"\\(.*\\)\"\$/\\1/p" "${FRAGFILES[@]}" | tail -1; }
+MAKEVARS=()
+while read -r v; do [ -n "$v" ] && MAKEVARS+=("$v"); done < <(sed -n 's/^# make: //p' "${FRAGFILES[@]}")
 PIN_LINUX="$(pin BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION)"
 PIN_UBOOT="$(pin BR2_TARGET_UBOOT_CUSTOM_REPO_VERSION)"
 PIN_OPENSBI="$(pin BR2_TARGET_OPENSBI_CUSTOM_REPO_VERSION)"
@@ -79,7 +88,7 @@ check_tree() { # <directory> <commit> <name>
 check_tree buildroot "$PIN_BUILDROOT" buildroot
 check_tree esp-buildroot-external "$PIN_EXTERNAL" esp-buildroot-external
 
-br() { BR_FRAGMENT="$FRAGMENT" "$ROOT/scripts/build.sh" "$DEFCONFIG" "$BSP_ARG" "$@"; }
+br() { BR_FRAGMENT="$FRAGMENT" "$ROOT/scripts/build.sh" "$DEFCONFIG" "$BSP_ARG" ${MAKEVARS[@]+"${MAKEVARS[@]}"} "$@"; }
 
 step_toolchain() {
 	mkdir -p "$OUT"
@@ -129,15 +138,21 @@ step_manifest() {
 		{ echo "$OUT/build holds more than one version of a pinned package" >&2; bad=1; }
 	cmp -s "$PAYLOAD" "$SHIPPED" || { echo "the kernel was not built with $PAYLOAD" >&2; bad=1; }
 	[ "$SHIPPED" -ot "$KBUILD/vmlinux" ] || { echo "the payload is newer than vmlinux" >&2; bad=1; }
-	# The kernel configuration holds every option of tools/radio-payload/kernel.config.
-	while read -r opt; do
+	# The kernel configuration holds every option of tools/radio-payload/kernel.config
+	# and of the other kernel fragments of this repository that the configuration names.
+	local kfrags
+	kfrags="$(sed -n 's/^BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="\(.*\)"$/\1/p' "$OUT/.config" |
+		tr ' ' '\n' | sed -n 's|^$(TOPDIR)/../../|'"$ROOT"'/|p')"
+	echo "$kfrags" | grep -qx "$ROOT/tools/radio-payload/kernel.config" ||
+		{ echo "kernel: tools/radio-payload/kernel.config is not a fragment" >&2; bad=1; }
+	cat $kfrags | { rc=0; while read -r opt; do
 		case "$opt" in ''|'#'*) continue ;; esac
 		name="${opt%%=*}"
 		case "$opt" in
-		*=n)	! grep -q "^$name=" "$KBUILD/.config" || { echo "kernel: $name is on" >&2; bad=1; } ;;
-		*)	grep -q -x "$opt" "$KBUILD/.config" || { echo "kernel: $opt did not stick" >&2; bad=1; } ;;
+		*=n)	! grep -q "^$name=" "$KBUILD/.config" || { echo "kernel: $name is on" >&2; rc=1; } ;;
+		*)	grep -q -x "$opt" "$KBUILD/.config" || { echo "kernel: $opt did not stick" >&2; rc=1; } ;;
 		esac
-	done < "$ROOT/tools/radio-payload/kernel.config"
+	done; exit $rc; } || bad=1
 	! grep -q '^CONFIG_XIP_KERNEL=y' "$KBUILD/.config" || { echo "kernel: XIP is on" >&2; bad=1; }
 	cmp -s "$KBUILD/arch/riscv/boot/Image" "$IMG/Image" || { echo "images/Image is not the kernel in the build directory" >&2; bad=1; }
 	[ "$bad" = 0 ] || exit 1
@@ -180,6 +195,8 @@ step_manifest() {
 		echo "  https://github.com/espressif/buildroot.git  $(git -C "$ROOT/src/buildroot" rev-parse HEAD)"
 		echo "  https://github.com/espressif/esp-buildroot-external.git  $(git -C "$ROOT/src/esp-buildroot-external" rev-parse HEAD)"
 		echo "  https://github.com/espressif/esp-linux-bsp.git  $PIN_BSP"
+		echo "fragments: $FRAGMENT"
+		[ ${#MAKEVARS[@]} = 0 ] || echo "make variables: ${MAKEVARS[*]}"
 		echo "  toolchain  $(sed -n 's/^BR2_TOOLCHAIN_EXTERNAL_URL="\(.*\)"$/\1/p' "$OUT/.config" | sed 's/\$(HOSTARCH)/'"$(uname -m)"'/')"
 		while read -r name want path; do
 			case "$name" in ''|'#'*) continue ;; esac

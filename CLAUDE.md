@@ -414,6 +414,18 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   fails six times gives way to the image's. The board now runs the pinned build
   (`src/known-good-32m-pinned-1/`, see `docs/build/2026-12-15_reproducible-radio-image.md`). Record: `docs/storage/2026-12-14_settings-on-data.md`.
 
+- **ISA extensions (2026-12-15): the board runs user space built for
+  `rv32imac_zicsr_zifencei_zba_zbb_zbs_zcb`** and a device tree that declares them (kernel
+  code stays rv32imac; its Zbb alternatives patch in at boot). Output
+  `src/out-radio-32m-isa` from `configs/radio-32m-nonxip.fragment` plus
+  `configs/radio-32m-isa.fragment`; restore sets `src/known-good-32m-isa-1/` (this state)
+  and `src/known-good-32m-pinned-1/`. The chip ran every Zba, Zbb, Zbs, Zcb and Zcmp
+  instruction correctly (`tools/isa/s31isatest`); Zcmp is out because this toolchain's
+  binutils cannot assemble it. Python imports 10 % faster, CoreMark 4 %, nothing slower;
+  the whole kernel built with the extensions made pipe and mmap slower and was rejected.
+  Kernel branch `esp32s31-zero/isa-ext` is local, so this image is not pinned yet. Record:
+  `docs/perf/2026-12-15_isa-extensions.md`.
+
 ## Next steps
 ## Next steps
 

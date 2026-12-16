@@ -1,0 +1,27 @@
+# Layered on configs/radio-32m-nonxip.fragment: the same image, with every target
+# package compiled for Zba, Zbb, Zbs and Zcb, and a device tree that declares them.
+#
+#   S31_FRAGMENT="configs/radio-32m-nonxip.fragment configs/radio-32m-isa.fragment" \
+#   BR_OUT=out-radio-32m-isa scripts/build-radio-32m.sh
+#
+# Record: docs/perf/2026-12-15_isa-extensions.md.
+#
+# User space. Buildroot derives -march from BR2_RISCV_ISA_* (I, M, A, F, D, C, V only)
+# and the toolchain wrapper adds it after BR2_TARGET_OPTIMIZATION, so a -march there
+# is overridden. build-radio-32m.sh passes the line below on every make command line
+# instead: the wrapper's -march, and the flags Buildroot uses to ask the external
+# toolchain for its sysroot, both come from GCC_TARGET_ARCH. The prebuilt musl,
+# libgcc, libatomic and libstdc++ of the external toolchain stay rv32imac.
+# Zcmp is left out: binutils 2.42 of this toolchain cannot assemble it.
+# make: GCC_TARGET_ARCH=rv32imac_zicsr_zifencei_zba_zbb_zbs_zcb
+
+# Kernel: branch esp32s31-zero/isa-ext of the local clone src/linux (not pushed),
+# commit ef154f845 on 9da1a3838 (the pin of radio-32m-nonxip). The device tree declares
+# the extensions, so the kernel's Zbb alternatives are patched in at boot. The kernel
+# code itself stays rv32imac: the branch's CONFIG_RISCV_ISA_EXTRA_MARCH (whole kernel
+# compiled for the extensions) made pipe and mmap slower and is left empty
+# (board/radio/linux-isa-ext.fragment). Before this can be the board's pinned image
+# the branch must be pushed and the URL set back to the fork.
+BR2_LINUX_KERNEL_CUSTOM_REPO_URL="$(TOPDIR)/../linux"
+BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="ef154f845dd5046eaf1213b09f389c10fc5f6a84"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../board/radio/linux-nonxip-cramfs.fragment $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1.config $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1-test-generic.config $(TOPDIR)/../../board/usb-console/linux.fragment $(TOPDIR)/../../tools/radio-payload/kernel.config $(TOPDIR)/../../board/radio/linux-isa-ext.fragment"
