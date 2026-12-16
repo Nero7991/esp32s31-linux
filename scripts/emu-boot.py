@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Boot the images of a Buildroot output in the emulator, up to init and the shell.
 
-Usage: emu-boot.py --work DIR [--out NAME] [--timeout SECONDS]
+Usage: emu-boot.py --work DIR [--out NAME] [--timeout SECONDS] [--emu-arg ARG ...] [--hold]
 
 Takes SPL, boot FIT (OpenSBI and U-Boot), device tree and kernel from
 src/NAME/images (default out-radio-32m-pinned, the output of
@@ -48,6 +48,7 @@ sed 's/^/EMUBOOT mtd: /' /proc/mtd
 grep -E '^(sbi|write|mtd):' /proc/s31flash 2> /dev/null | sed 's/^/EMUBOOT s31flash: /'
 echo "EMUBOOT data: $(cat /run/s31data.status 2> /dev/null)"
 echo "EMUBOOT wlan0: $(ip link show wlan0 > /dev/null 2>&1 && echo present || echo absent)"
+dmesg | grep "s31radio: mem:" | sed 's/^/EMUBOOT radio heap: /'
 ps | sed 's/^/EMUBOOT-ps: /'
 echo "EMUBOOT shells: $(ps | grep -c '/bin/sh --$')"
 echo "EMUBOOT DONE"
@@ -58,6 +59,11 @@ ap.add_argument("--work", required=True)
 ap.add_argument("--out", default="out-radio-32m-pinned")
 ap.add_argument("--timeout", type=int, default=600)
 ap.add_argument("--uart-port", type=int, default=5597)
+ap.add_argument("--emu-arg", action="append", default=[],
+                help="extra esp-emu argument, repeatable (e.g. --emu-arg=--gdb --emu-arg=3333)")
+ap.add_argument("--hold", action="store_true",
+                help="after the job, keep the emulator running until WORK/stop exists "
+                     "(for a debugger attached with --emu-arg=--gdb)")
 args = ap.parse_args()
 OUT = os.path.join(ROOT, "src", args.out)
 IMG = os.path.join(OUT, "images")
@@ -147,7 +153,7 @@ open(uartlog, "wb").close()
 with open(log, "wb") as lf:
     p = subprocess.Popen([EMU, "--chip", "esp32s31", "--firmware", flash, "--psram-size", "32M",
                           "--console", "usb-jtag", "--uart-tcp", "127.0.0.1:%d" % args.uart_port,
-                          "--timeout", "%ds" % args.timeout],
+                          "--timeout", "%ds" % args.timeout] + args.emu_arg,
                          stdin=subprocess.PIPE, stdout=lf, stderr=subprocess.STDOUT)
     threading.Thread(target=uart_reader, daemon=True).start()
     t0 = time.time()
@@ -156,6 +162,9 @@ with open(log, "wb") as lf:
             time.sleep(0.5)
             if b"EMUBOOT DONE" in open(log, "rb").read():
                 time.sleep(2)
+                while args.hold and not os.path.exists(os.path.join(args.work, "stop")) \
+                        and time.time() - t0 < args.timeout:
+                    time.sleep(0.5)
                 break
     finally:
         p.send_signal(signal.SIGKILL)

@@ -418,13 +418,28 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   `rv32imac_zicsr_zifencei_zba_zbb_zbs_zcb`** and a device tree that declares them (kernel
   code stays rv32imac; its Zbb alternatives patch in at boot). Output
   `src/out-radio-32m-isa` from `configs/radio-32m-nonxip.fragment` plus
-  `configs/radio-32m-isa.fragment`; restore sets `src/known-good-32m-isa-1/` (this state)
+  `configs/radio-32m-isa.fragment`; restore sets `src/known-good-32m-isa-1/` (this state until 2026-12-16)
   and `src/known-good-32m-pinned-1/`. The chip ran every Zba, Zbb, Zbs, Zcb and Zcmp
   instruction correctly (`tools/isa/s31isatest`); Zcmp is out because this toolchain's
   binutils cannot assemble it. Python imports 10 % faster, CoreMark 4 %, nothing slower;
   the whole kernel built with the extensions made pipe and mmap slower and was rejected.
   Kernel branch `esp32s31-zero/isa-ext` is local, so this image is not pinned yet. Record:
   `docs/perf/2026-12-15_isa-extensions.md`.
+
+- **Radio heap 177.5 KiB (2026-12-16): the board runs the kernel of
+  `src/out-radio-32m-sram`** (kernel slot only; device tree and root filesystem of the
+  ISA image). The heap is `0x2f050000..0x2f07c600`: above `0x2f070000` the rev 0 ROM keeps
+  only download buffers and the CPU 0 boot stack, unused after boot; the CPU 1 boot stack
+  (`0x2f07c600..`) and the ROM data (`0x2f07e600..`) stay out. Under traffic with a BLE scan
+  the 128 KiB heap refused 1,190 to 5,599 allocations per 3 minutes, the new one none (peak
+  about 144 KB). Sending ordinary requests to PSRAM instead costs 15 to 19 % of the
+  transfers. `echo mem > /proc/s31radio` prints the heap by kind and the refused call
+  sites. Prepared, not flashed (boot chain, owner's decision): OpenSBI without the FDT PMU
+  table, a 16-entry PMU event map and a 24 KiB heap ends at `0x2f02c000` and gives
+  `0x2f02c000..0x2f030000` to S-mode (block B, 16 KiB more). Branches
+  `esp32s31-zero/sram-heap` in `src/linux`, `src/opensbi`, `src/u-boot` (local), fragment
+  `configs/radio-32m-sram.fragment`, restore set `src/known-good-32m-sram-1/`. Record with
+  the boot FIT procedure: `docs/perf/2026-12-16_sram-for-radio-heap.md`.
 
 ## Next steps
 ## Next steps
