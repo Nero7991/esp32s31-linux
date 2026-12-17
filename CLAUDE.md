@@ -133,7 +133,9 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   and the packed `out-radio-32m-nonxip`, from `radio-xip-usb-console.fragment`,
   `radio-nonxip-usb-console.fragment` and `radio-flash32m.fragment`. They still build; their
   fragments pin the base commits of 2026-12-11 (kernel `0f36d6c5`, U-Boot `0144404e`,
-  Espressif's OpenSBI) and are history as far as the board's image goes. For quick
+  Espressif's OpenSBI) and are history as far as the board's image goes. The outputs
+  `out-radio`, `out-nonxip`, `out-radio-nonxip` and `out-radio-32m` were deleted on
+  2026-12-17 for disk space; rebuild them from their fragments if needed. For quick
   iteration, edit under `src/<output>/build/<pkg>/` and use `make -C src/buildroot
   O=<output> <pkg>-rebuild`, then copy the change into the fork clone.
 - The hello-python image: `BR_FRAGMENT=configs/hello-python-usb-console.fragment
@@ -434,11 +436,12 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   the 128 KiB heap refused 1,190 to 5,599 allocations per 3 minutes, the new one none (peak
   about 144 KB). Sending ordinary requests to PSRAM instead costs 15 to 19 % of the
   transfers. `echo mem > /proc/s31radio` prints the heap by kind and the refused call
-  sites. Prepared, not flashed (boot chain, owner's decision): OpenSBI without the FDT PMU
+  sites. Since 2026-12-17 also on the board (boot FIT at `0x100000`, heap 198,144 bytes, PMP works, storage acceptance passed; restore set `src/known-good-32m-sram-2/`): OpenSBI without the FDT PMU
   table, a 16-entry PMU event map and a 24 KiB heap ends at `0x2f02c000` and gives
   `0x2f02c000..0x2f030000` to S-mode (block B, 16 KiB more). Branches
   `esp32s31-zero/sram-heap` of the three forks (pushed 2026-12-16), fragment
-  `configs/radio-32m-sram.fragment`, restore set `src/known-good-32m-sram-1/`. Record with
+  `configs/radio-32m-sram.fragment`, restore set of the kernel-only state `src/known-good-32m-sram-1/`. 3 h soak on 177.5 KiB:
+  0 faults, 0 heap refusals. Record with
   the boot FIT procedure: `docs/perf/2026-12-16_sram-for-radio-heap.md`.
 
 ## Next steps

@@ -592,3 +592,39 @@ State left: board not reset or flashed, uptime 1 day 3 h 36 min, joined, ssh and
 `GET /cgi-bin/status` (200) answer, `/data` mounted (`boots` 19), `hci0` up as before the
 run and not scanning (no `s31bt` process), soak files removed from `/tmp`. Workstation: the
 tmux session, its unit and every helper stopped.
+
+## RESULT: boot chain step on the board (2026-12-17)
+
+Approved by the owner ("write it after the soak"), done after the soak above passed.
+
+- Before the write, `verify-flash 0x100000 src/flash-write/stage2/u-boot.stage2.itb`:
+  digest matched (the restore image is what was on the board).
+- Wrote `src/out-radio-32m-sram/images/u-boot.itb` (sha256 `9263ba94...`) at `0x100000`,
+  270,792 bytes, hash verified. SPL not touched.
+- First boot: ssh after 10 s, no BOOT button. `dmesg`:
+  ```
+  s31flash: OpenSBI flash functions 00010007, storage window flash 01c00000 length 00400000
+  s31radio: mem: block B 2f02c000..2f030000 added (OpenSBI ends at 2f02c000), pool 198144 bytes
+  ```
+  So PMP gives S-mode block B on the chip (block B is searched first; the radio started
+  and ran from it without a fault). Answers the first open item.
+- Load, `memload.sh <peer> 180 ble` (downloads and uploads back to back, passive BLE scan):
+  ```
+  transfers ok 252 failed 0
+  ble: 42 42 40 41 41 40 41 39 47 per second
+  after: sram pool 198144 bytes, used 70464, peak 144240, allocs 279207, misses 0; kmalloc overflow 0 allocs, 0 bytes live
+  after: tx queued 67806, sent 67806 (56299 in batches), errors 0 (last 0x0), waits for a buffer 16084, queue stops 1346
+  max temperature 61619
+  mem: free 127680, peak in use 144240; held by internal requests 57088 (peak 116176), by ordinary 13376 (peak 63920)
+  ```
+  With 198 KiB the ordinary requests no longer overflow to `kmalloc` (0, against 576,609
+  on the 177.5 KiB heap over its first 26 minutes, where the reserve for internal requests
+  sent them to PSRAM).
+- Storage, because OpenSBI's flash code moved: `data-accept.sh files`, `rewrites 50`,
+  `check`, `clean` all ok; `/proc/s31flash`: 35,171 calls, 0 failed, 309 erases (interrupts
+  off mean 25.1 ms, max 30.0 ms), 34,890 programs (mean 0.12 ms, max 0.38 ms).
+- `reboot`: ssh after about 18 s, `/data` mounted (boots 21), block B added again, joined.
+- Restore set of this state: `src/known-good-32m-sram-2/` (RESTORE.txt).
+
+Not done: a soak on 198 KiB (the 177.5 KiB soak above stands for the kernel; the change is
+16 KiB more pool and the OpenSBI trim), the OpenSBI HSM paths (CPU hotplug) on the board.
