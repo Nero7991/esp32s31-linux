@@ -1,0 +1,1227 @@
+# Power stage 3 (idle frequency step) A/B on the board, 2026-12-17
+# Kernel esp32s31-zero/idle-freq e1d59d702 (src/known-good-32m-idlefreq-1), boot FIT of src/known-good-32m-sram-2.
+# Host times are the workstation's clock. Addresses replaced: <board>, <host>. Driver: tools as described in the RESULT section.
+
+## driver log
+01:31:07 driver start
+01:31:08 === phase 1A step off power_save off
+Power save: off
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+01:44:01 ping 50 packets transmitted, 50 received, 0% packet loss, time 49060ms rtt min/avg/max/mdev = 4.847/7.875/35.546/4.830 ms 
+01:44:42 soak rc 0
+01:45:09 func rc 0
+01:45:13 console ok
+01:45:13 === phase 1B step on power_save off
+Power save: off
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 4
+cpu1 state1_disable no  state1_entries 5
+01:58:06 ping 50 packets transmitted, 50 received, 0% packet loss, time 49060ms rtt min/avg/max/mdev = 4.810/6.830/14.334/1.860 ms 
+01:58:47 soak rc 0
+01:59:14 func rc 0
+01:59:18 console ok
+01:59:18 === phase 1A2 step off power_save off
+Power save: off
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+02:12:11 ping 50 packets transmitted, 50 received, 0% packet loss, time 49067ms rtt min/avg/max/mdev = 4.840/7.082/13.741/2.036 ms 
+02:12:52 soak rc 0
+02:13:20 func rc 0
+02:13:24 console ok
+02:13:24 === phase 1B2 step on power_save off
+Power save: off
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 9
+cpu1 state1_disable no  state1_entries 0
+02:26:17 ping 50 packets transmitted, 50 received, 0% packet loss, time 49055ms rtt min/avg/max/mdev = 4.280/6.297/12.758/1.994 ms 
+02:26:58 soak rc 0
+02:27:25 func rc 0
+02:27:29 console ok
+02:27:29 === phase 1Aps step off power_save on
+Power save: on
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+02:40:22 ping 50 packets transmitted, 50 received, 0% packet loss, time 49058ms rtt min/avg/max/mdev = 9.057/225.620/596.742/156.732 ms 
+02:41:04 soak rc 0
+02:41:32 func rc 0
+02:41:36 console ok
+02:41:36 === phase 1Bps step on power_save on
+Power save: on
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 5
+cpu1 state1_disable no  state1_entries 3
+02:54:29 ping 50 packets transmitted, 50 received, 0% packet loss, time 49057ms rtt min/avg/max/mdev = 16.058/219.061/600.833/145.945 ms 
+02:55:11 soak rc 0
+02:55:38 func rc 0
+02:55:42 console ok
+02:55:43 reboot
+Linux version 6.18.0+ (buildroot@buildroot) (riscv64-esp-linux-musl-gcc (esp-linux-14.1.1_20260922) 14.1.1 20240710, GNU ld (esp-linux-14.1.1_20260922) 2.42.0.20240618) #5 SMP Wed Dec 16 22:52:10 MST 2026
+[    1.954988] s31idle: 2 states, low clock 40 MHz, state 1 off until enabled
+[    2.119768] s31radio: mem: block B 2f02c000..2f030000 added (OpenSBI ends at 2f02c000), pool 198144 bytes
+[   47.525414] s31idle: selftest ok 1, loop at high clock 1876687 ns, at 40 MHz 15009188 ns
+02:56:37 === phase 2A step off power_save off
+Power save: off
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+03:09:30 ping 50 packets transmitted, 50 received, 0% packet loss, time 49043ms rtt min/avg/max/mdev = 4.880/15.197/437.985/60.437 ms 
+03:10:11 soak rc 0
+03:10:38 func rc 0
+03:10:42 console ok
+03:10:42 === phase 2B step on power_save off
+Power save: off
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 0
+cpu1 state1_disable no  state1_entries 4
+03:23:35 ping 50 packets transmitted, 50 received, 0% packet loss, time 49064ms rtt min/avg/max/mdev = 4.583/7.341/17.272/2.998 ms 
+03:24:17 soak rc 0
+03:24:44 func rc 0
+03:24:48 console ok
+03:24:52 console-stress on tx: RESULT tx lines=2000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=0.4 bytes_per_s=407934 expected_bytes=144000 counters[rx+137 tx+144309] OK
+03:24:55 console-stress on rx: RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.5 total_seconds=1.1 bytes_per_s=259408 counters[rx+142132 tx+285] OK
+03:25:03 console-stress off tx: RESULT tx lines=2000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=0.4 bytes_per_s=407085 expected_bytes=144000 counters[rx+137 tx+144315] OK
+03:25:06 console-stress off rx: RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.5 total_seconds=1.1 bytes_per_s=260043 counters[rx+142131 tx+286] OK
+03:25:09 regression: step on, soak-mixed 20 5 5
+[ 1763.061983] s31radio: bt: lp timer: wake waits 4, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on; last miss: target 000000 counter 000000
+03:56:36 driver done
+
+## per phase: analysis (temp C mean and range of the 2 min window, settle first->last, low-clock fraction, switches/s, timer irq/s cpu0/cpu1, beacon irq 122/s, idle share, switch ns down avg/max up avg/max, ping loss %, ping min/avg/max ms, TCP down/up kbit/s (cycles), BLE reports per 10 s scan)
+1A 49.96 49.3-51.1 50.2->50.7 low 0.000 sw/s 0.0 tmr 16.5/9.6 s122 9.8 idle 0.989 sw_ns 0 0 0 0 loss 0 ping 4.847/7.875/35.546 down 29125 (4) up 14286 (4) ble 549,0,516,0
+1B 45.43 45.4-45.8 52.0->44.5 low 0.957 sw/s 33.8 tmr 16.0/9.1 s122 9.8 idle 0.988 sw_ns 9603 14125 9426 15063 loss 0 ping 4.810/6.830/14.334 down 29779 (4) up 14172 (4) ble 509,0,501,0
+1A2 50.84 50.7-51.1 48.5->49.8 low 0.000 sw/s 0.0 tmr 16.3/9.8 s122 9.8 idle 0.988 sw_ns 0 0 0 0 loss 0 ping 4.840/7.082/13.741 down 29248 (4) up 14701 (4) ble 552,0,533,0
+1B2 45.39 45.0-45.8 53.3->45.0 low 0.955 sw/s 35.2 tmr 17.0/10.1 s122 9.8 idle 0.988 sw_ns 9596 14125 9445 14875 loss 0 ping 4.280/6.297/12.758 down 27327 (4) up 14661 (4) ble 503,0,551,0
+1Aps 39.76 38.4-41.4 47.1->41.0 low 0.000 sw/s 0.0 tmr 16.0/12.2 s122 15.6 idle 0.985 sw_ns 0 0 0 0 loss 0 ping 9.057/225.620/596.742 down 20998 (4) up 14294 (4) ble 1177,0,1185,0
+1Bps 35.67 34.9-37.1 45.0->34.9 low 0.950 sw/s 32.2 tmr 15.7/12.3 s122 15.6 idle 0.986 sw_ns 9366 14375 9618 15563 loss 0 ping 16.058/219.061/600.833 down 24596 (4) up 14448 (4) ble 1188,0,1148,0
+2A 51.02 50.7-51.1 48.5->50.7 low 0.000 sw/s 0.0 tmr 16.6/9.4 s122 9.8 idle 0.988 sw_ns 0 0 0 0 loss 0 ping 4.880/15.197/437.985 down 26968 (4) up 14530 (4) ble 447,0,456,0
+2B 45.54 45.0-46.7 52.4->46.3 low 0.956 sw/s 34.4 tmr 16.4/9.6 s122 9.8 idle 0.988 sw_ns 9456 14375 9444 15375 loss 0 ping 4.583/7.341/17.272 down 28513 (4) up 12875 (4) ble 482,0,488,0
+
+## bt stat after each phase (boot 1: 1A 1B 1A2 1B2 1Aps 1Bps; boot 2: 2A 2B; after the regression)
+[ 1037.769637] s31radio: bt: lp timer: wake waits 2, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+[ 1883.001062] s31radio: bt: lp timer: wake waits 4, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+[ 2728.215346] s31radio: bt: lp timer: wake waits 6, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+[ 3573.582828] s31radio: bt: lp timer: wake waits 8, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+[ 4420.313738] s31radio: bt: lp timer: wake waits 10, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+[ 5266.762360] s31radio: bt: lp timer: wake waits 12, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+[  887.778287] s31radio: bt: lp timer: wake waits 2, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+[ 1733.213051] s31radio: bt: lp timer: wake waits 4, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on
+
+## window 1A
+S 199.47 50215
+S 259.54 49777
+S 319.61 50215
+S 379.67 50215
+S 439.74 50215
+S 499.81 50654
+S 559.88 51092
+S 619.94 50654
+S 680.01 51092
+S 740.07 50654
+== start uptime 800.14
+ 11:      14191       8733 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0          4 esp-intmtx 127 Level     s31radio
+ 28:          0          0 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0       7742 esp-intmtx 122 Level     s31radio
+ 34:          0      12649 esp-intmtx 120 Level     s31radio
+IPI0:       300        387  Rescheduling interrupts
+IPI1:      4516       6095  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  731 0 2163 155558 0 0 2 0 0 0
+cpu0 364 0 1092 78080 0 0 2 0 0 0
+cpu1 367 0 1070 77478 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 13513 739022982
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 570 38815756
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 26546 732395064
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 1191 38167042
+0.02 0.03 0.00 1/52 617
+T 800.48 51092
+T 810.55 50654
+T 820.62 50654
+T 830.69 50654
+T 840.75 50215
+T 850.82 49777
+T 860.89 49777
+T 870.95 49338
+T 881.01 49338
+T 891.08 49338
+T 901.15 49338
+T 911.21 49338
+== end uptime 921.28
+ 11:      16185       9894 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0          5 esp-intmtx 127 Level     s31radio
+ 28:          0          0 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0       8925 esp-intmtx 122 Level     s31radio
+ 34:          0      14224 esp-intmtx 120 Level     s31radio
+IPI0:       354        441  Rescheduling interrupts
+IPI1:      5065       6998  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  770 0 2396 179287 0 0 2 0 0 0
+cpu0 388 0 1220 89971 0 0 2 0 0 0
+cpu1 382 0 1176 89315 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 15601 857706034
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 570 38815756
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 30698 850198155
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 1191 38167042
+0.05 0.05 0.01 1/52 714
+## soak 1A
+cycle 1 ping 10/10 avg/max 6.612/12.702 down rc=0 28571kbit/s up rc=0 14164kbit/s carrier 1 free 18588kB
+cycle 2 ping 10/10 avg/max 6.013/9.682 down rc=0 28070kbit/s up rc=0 14653kbit/s carrier 1 free 18040kB
+cycle 3 ping 10/10 avg/max 6.119/11.643 down rc=0 30769kbit/s up rc=0 14164kbit/s carrier 1 free 17552kB
+cycle 4 ping 10/10 avg/max 5.708/11.571 down rc=0 29090kbit/s up rc=0 14164kbit/s carrier 1 free 17512kB
+soak done
+## ble and counters 1A
+lescan passive extended 10 s: 549 reports in 549 events (55 per second), 57 advertisers (19 public, 38 random), rssi -96 to -47 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 516 reports in 516 events (52 per second), 62 advertisers (19 public, 43 random), rssi -95 to -48 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+selftest ok 1  loop_ns high 1877312 low 15009125
+## window 1B
+S 1044.71 51970
+S 1104.78 48022
+S 1164.85 47145
+S 1224.91 47145
+S 1284.98 46706
+S 1345.05 46268
+S 1405.11 46268
+S 1465.19 46268
+S 1525.25 45391
+S 1585.32 44513
+== start uptime 1645.39
+ 11:      28038      18435 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0          9 esp-intmtx 127 Level     s31radio
+ 28:          0       1266 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      15991 esp-intmtx 122 Level     s31radio
+ 34:          0      30155 esp-intmtx 120 Level     s31radio
+IPI0:       710        851  Rescheduling interrupts
+IPI1:     10537      13191  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  1263 0 4202 320272 0 0 12 0 0 0
+cpu0 664 0 2190 160660 0 0 12 0 0 0
+cpu1 599 0 2012 159612 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 8322
+cpu1 state1_disable no  state1_entries 17926
+last_in 20010  inhibited 0  down 20010  up 20010  up_by_cpu0 5913  up_by_cpu1 14097
+low_time_us 579133575
+switch_down_ns avg 9598 max 14000  switch_up_ns avg 9422 max 15063  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 20919 971493083
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 8899 630290971
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 40536 962672491
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 19122 624450687
+0.00 0.00 0.00 1/52 1138
+T 1645.77 45829
+T 1655.84 45391
+T 1665.90 45391
+T 1675.97 45391
+T 1686.03 45391
+T 1696.10 45391
+T 1706.17 45391
+T 1716.23 45391
+T 1726.30 45391
+T 1736.36 45391
+T 1746.43 45391
+T 1756.50 45391
+== end uptime 1766.56
+ 11:      29980      19539 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         10 esp-intmtx 127 Level     s31radio
+ 28:          0       1266 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      17173 esp-intmtx 122 Level     s31radio
+ 34:          0      31784 esp-intmtx 120 Level     s31radio
+IPI0:       771        902  Rescheduling interrupts
+IPI1:     11155      14040  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  1308 0 4435 343997 0 0 12 0 0 0
+cpu0 692 0 2318 172550 0 0 12 0 0 0
+cpu1 616 0 2116 171447 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 10164
+cpu1 state1_disable no  state1_entries 21644
+last_in 24110  inhibited 0  down 24110  up 24110  up_by_cpu0 7134  up_by_cpu1 16976
+low_time_us 695089214
+switch_down_ns avg 9603 max 14125  switch_up_ns avg 9426 max 15063  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 21132 971739613
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 10744 748701821
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 40864 962951871
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 22840 741934577
+0.19 0.05 0.01 1/52 1235
+## soak 1B
+cycle 1 ping 10/10 avg/max 5.211/8.117 down rc=0 29629kbit/s up rc=0 14164kbit/s carrier 1 free 17768kB
+cycle 2 ping 10/10 avg/max 4.900/6.699 down rc=0 30769kbit/s up rc=0 13708kbit/s carrier 1 free 17420kB
+cycle 3 ping 10/10 avg/max 5.814/11.695 down rc=0 29629kbit/s up rc=0 14164kbit/s carrier 1 free 18028kB
+cycle 4 ping 10/10 avg/max 4.936/8.080 down rc=0 29090kbit/s up rc=0 14653kbit/s carrier 1 free 17856kB
+soak done
+## ble and counters 1B
+lescan passive extended 10 s: 509 reports in 509 events (51 per second), 57 advertisers (18 public, 39 random), rssi -95 to -47 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 501 reports in 501 events (50 per second), 52 advertisers (19 public, 33 random), rssi -95 to -47 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 14324
+cpu1 state1_disable no  state1_entries 27980
+last_in 29154  inhibited 0  down 29154  up 29154  up_by_cpu0 8060  up_by_cpu1 21094
+low_time_us 797353950
+switch_down_ns avg 9649 max 14125  switch_up_ns avg 9496 max 15063  (systimer ticks: x16/1000)
+readback  cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+selftest ok 1  loop_ns high 1877312 low 15009125
+## window 1A2
+S 1889.90 48461
+S 1949.97 49777
+S 2010.04 50654
+S 2070.10 50654
+S 2130.17 51092
+S 2190.24 50215
+S 2250.30 49777
+S 2310.37 49338
+S 2370.43 49338
+S 2430.50 49777
+== start uptime 2490.57
+ 11:      42228      27885 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         14 esp-intmtx 127 Level     s31radio
+ 28:          0       2477 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      24238 esp-intmtx 122 Level     s31radio
+ 34:          0      47514 esp-intmtx 120 Level     s31radio
+IPI0:      1150       1270  Rescheduling interrupts
+IPI1:     16518      20615  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  1778 0 6283 484971 0 0 24 0 0 0
+cpu0 987 0 3292 243228 0 0 24 0 0 0
+cpu1 790 0 2991 241743 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 30753 1564675494
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 15041 860854470
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 62119 1552944594
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 29432 850705886
+0.03 0.05 0.02 1/52 1656
+T 2490.91 51092
+T 2500.97 50654
+T 2511.04 50654
+T 2521.10 50654
+T 2531.17 50654
+T 2541.24 50654
+T 2551.30 50654
+T 2561.37 50654
+T 2571.44 51092
+T 2581.50 51092
+T 2591.57 51092
+T 2601.64 51092
+== end uptime 2611.70
+ 11:      44207      29075 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         15 esp-intmtx 127 Level     s31radio
+ 28:          0       2477 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      25422 esp-intmtx 122 Level     s31radio
+ 34:          0      49117 esp-intmtx 120 Level     s31radio
+IPI0:      1203       1332  Rescheduling interrupts
+IPI1:     17127      21523  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  1830 0 6517 508697 0 0 24 0 0 0
+cpu0 1019 0 3419 255116 0 0 24 0 0 0
+cpu1 810 0 3098 253581 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 32855 1683331753
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 15041 860854470
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 66344 1670732099
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 29432 850705886
+0.02 0.04 0.01 2/52 1753
+## soak 1A2
+cycle 1 ping 10/10 avg/max 4.267/5.178 down rc=0 25806kbit/s up rc=0 13279kbit/s carrier 1 free 18680kB
+cycle 2 ping 10/10 avg/max 6.056/11.581 down rc=0 31372kbit/s up rc=0 15176kbit/s carrier 1 free 18212kB
+cycle 3 ping 10/10 avg/max 4.353/4.953 down rc=0 29629kbit/s up rc=0 15176kbit/s carrier 1 free 17856kB
+cycle 4 ping 10/10 avg/max 5.127/8.038 down rc=0 30188kbit/s up rc=0 15176kbit/s carrier 1 free 17764kB
+soak done
+## ble and counters 1A2
+lescan passive extended 10 s: 552 reports in 552 events (55 per second), 55 advertisers (17 public, 38 random), rssi -95 to -48 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 533 reports in 533 events (53 per second), 57 advertisers (18 public, 39 random), rssi -95 to -47 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+selftest ok 1  loop_ns high 1877312 low 15009125
+## window 1B2
+S 2735.16 53285
+S 2795.23 48899
+S 2855.29 47145
+S 2915.36 45391
+S 2975.42 45391
+S 3035.49 45391
+S 3095.56 45391
+S 3155.63 45391
+S 3215.69 45391
+S 3275.75 44952
+== start uptime 3335.82
+ 11:      56366      37552 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         19 esp-intmtx 127 Level     s31radio
+ 28:          0       3761 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      32483 esp-intmtx 122 Level     s31radio
+ 34:          0      65187 esp-intmtx 120 Level     s31radio
+IPI0:      1522       1716  Rescheduling interrupts
+IPI1:     22645      28004  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  2296 0 8350 649665 0 0 33 0 0 0
+cpu0 1247 0 4406 325836 0 0 33 0 0 0
+cpu1 1049 0 3944 323829 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 8573
+cpu1 state1_disable no  state1_entries 18277
+last_in 20482  inhibited 0  down 20482  up 20482  up_by_cpu0 6294  up_by_cpu1 14188
+low_time_us 579881533
+switch_down_ns avg 9598 max 14125  switch_up_ns avg 9440 max 14875  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 38364 1796983781
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 23617 1452715777
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 76183 1782122726
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 47713 1437541889
+0.00 0.03 0.02 1/52 2176
+T 3336.17 45829
+T 3346.24 45391
+T 3356.30 45391
+T 3366.37 45391
+T 3376.43 45391
+T 3386.50 45391
+T 3396.57 45391
+T 3406.63 45391
+T 3416.70 45391
+T 3426.77 45391
+T 3436.83 45391
+T 3446.90 44952
+== end uptime 3456.96
+ 11:      58423      38775 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         20 esp-intmtx 127 Level     s31radio
+ 28:          0       3761 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      33665 esp-intmtx 122 Level     s31radio
+ 34:          0      66805 esp-intmtx 120 Level     s31radio
+IPI0:      1578       1768  Rescheduling interrupts
+IPI1:     23215      28958  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  2337 0 8589 673385 0 0 33 0 0 0
+cpu0 1277 0 4543 337714 0 0 33 0 0 0
+cpu1 1060 0 4045 335670 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 10494
+cpu1 state1_disable no  state1_entries 22130
+last_in 24751  inhibited 0  down 24751  up 24751  up_by_cpu0 7641  up_by_cpu1 17110
+low_time_us 695593460
+switch_down_ns avg 9596 max 14125  switch_up_ns avg 9445 max 14875  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 38546 1797172085
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 25536 1571087846
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 76634 1782659728
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 51567 1554784347
+0.00 0.02 0.01 1/52 2273
+## soak 1B2
+cycle 1 ping 10/10 avg/max 7.313/22.412 down rc=0 28070kbit/s up rc=0 14653kbit/s carrier 1 free 18408kB
+cycle 2 ping 10/10 avg/max 6.169/11.101 down rc=0 25806kbit/s up rc=0 15176kbit/s carrier 1 free 18036kB
+cycle 3 ping 10/10 avg/max 5.081/8.329 down rc=0 29629kbit/s up rc=0 14653kbit/s carrier 1 free 18116kB
+cycle 4 ping 10/10 avg/max 5.700/9.088 down rc=0 25806kbit/s up rc=0 14164kbit/s carrier 1 free 17936kB
+soak done
+## ble and counters 1B2
+lescan passive extended 10 s: 503 reports in 503 events (50 per second), 51 advertisers (16 public, 35 random), rssi -94 to -48 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 551 reports in 551 events (55 per second), 55 advertisers (17 public, 38 random), rssi -95 to -47 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 14565
+cpu1 state1_disable no  state1_entries 28693
+last_in 30039  inhibited 0  down 30039  up 30039  up_by_cpu0 8698  up_by_cpu1 21341
+low_time_us 797956895
+switch_down_ns avg 9634 max 14437  switch_up_ns avg 9501 max 15750  (systimer ticks: x16/1000)
+readback  cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+selftest ok 1  loop_ns high 1877312 low 15009125
+## window 1Aps
+S 3580.55 47145
+S 3640.62 42320
+S 3700.69 41443
+S 3760.75 40566
+S 3820.82 40566
+S 3880.89 40127
+S 3940.96 40566
+S 4001.03 41005
+S 4061.09 40127
+S 4121.16 41005
+== start uptime 4181.24
+ 11:      70030      49068 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         24 esp-intmtx 127 Level     s31radio
+ 28:          0       5017 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      44216 esp-intmtx 122 Level     s31radio
+ 34:          0      78352 esp-intmtx 120 Level     s31radio
+IPI0:      1921       2142  Rescheduling interrupts
+IPI1:     29599      34974  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  2827 0 10720 813940 0 0 44 0 0 0
+cpu0 1528 0 5512 408433 0 0 44 0 0 0
+cpu1 1299 0 5209 405506 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 48606 2389835681
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 29792 1683861367
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 97463 2367979455
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 58348 1663467051
+0.03 0.04 0.00 1/54 2700
+T 4181.59 41443
+T 4191.65 39689
+T 4201.72 39689
+T 4211.78 39689
+T 4221.85 40127
+T 4231.91 38812
+T 4241.98 39689
+T 4252.05 40127
+T 4262.12 38373
+T 4272.19 40127
+T 4282.26 39689
+T 4292.32 39689
+== end uptime 4302.39
+ 11:      71972      50545 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         25 esp-intmtx 127 Level     s31radio
+ 28:          0       5017 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      46106 esp-intmtx 122 Level     s31radio
+ 34:          0      79019 esp-intmtx 120 Level     s31radio
+IPI0:      1970       2203  Rescheduling interrupts
+IPI1:     30361      35785  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  2868 0 11028 837576 0 0 44 0 0 0
+cpu0 1557 0 5644 420316 0 0 44 0 0 0
+cpu1 1311 0 5384 417260 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 50790 2508425030
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 29792 1683861367
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 101469 2484915213
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 58348 1663467051
+0.00 0.02 0.00 1/54 2798
+## soak 1Aps
+cycle 1 ping 10/10 avg/max 6.000/9.532 down rc=0 14414kbit/s up rc=0 13708kbit/s carrier 1 free 18528kB
+cycle 2 ping 10/10 avg/max 5.935/9.854 down rc=0 15094kbit/s up rc=0 14653kbit/s carrier 1 free 17796kB
+cycle 3 ping 10/10 avg/max 4.757/5.536 down rc=0 25396kbit/s up rc=0 14653kbit/s carrier 1 free 17208kB
+cycle 4 ping 10/10 avg/max 5.912/12.020 down rc=0 29090kbit/s up rc=0 14164kbit/s carrier 1 free 17848kB
+soak done
+## ble and counters 1Aps
+lescan passive extended 10 s: 1177 reports in 1177 events (118 per second), 61 advertisers (19 public, 42 random), rssi -95 to -47 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 1185 reports in 1185 events (118 per second), 58 advertisers (19 public, 39 random), rssi -95 to -47 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+selftest ok 1  loop_ns high 1877312 low 15009125
+## window 1Bps
+S 4427.68 44952
+S 4487.75 38812
+S 4547.82 37496
+S 4607.88 36619
+S 4667.95 35741
+S 4728.02 35741
+S 4788.09 35741
+S 4848.16 33987
+S 4908.23 34426
+S 4968.30 34864
+== start uptime 5028.36
+ 11:      84592      62036 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         29 esp-intmtx 127 Level     s31radio
+ 28:          0       7580 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      57263 esp-intmtx 122 Level     s31radio
+ 34:          0      89207 esp-intmtx 120 Level     s31radio
+IPI0:      2309       2604  Rescheduling interrupts
+IPI1:     39125      43115  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  3357 0 13446 977963 0 0 52 0 0 0
+cpu0 1823 0 6724 490971 0 0 52 0 0 0
+cpu1 1534 0 6721 486991 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 8878
+cpu1 state1_disable no  state1_entries 17301
+last_in 19138  inhibited 0  down 19138  up 19138  up_by_cpu0 5679  up_by_cpu1 13459
+low_time_us 575824293
+switch_down_ns avg 9368 max 14125  switch_up_ns avg 9616 max 15563  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 59075 2621204169
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 38672 2275375844
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 113993 2594738326
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 75656 2246145262
+0.00 0.02 0.00 1/53 3223
+T 5028.71 37057
+T 5038.77 35741
+T 5048.84 35741
+T 5058.91 34864
+T 5068.98 35741
+T 5079.05 35303
+T 5089.12 36619
+T 5099.19 35303
+T 5109.26 35303
+T 5119.32 35303
+T 5129.39 35303
+T 5139.46 35741
+== end uptime 5149.52
+ 11:      86499      63528 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0         30 esp-intmtx 127 Level     s31radio
+ 28:          0       7580 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      59150 esp-intmtx 122 Level     s31radio
+ 34:          0      89866 esp-intmtx 120 Level     s31radio
+IPI0:      2371       2657  Rescheduling interrupts
+IPI1:     39853      43975  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  3398 0 13749 1001605 0 0 52 0 0 0
+cpu0 1849 0 6844 502865 0 0 52 0 0 0
+cpu1 1548 0 6904 498740 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 10853
+cpu1 state1_disable no  state1_entries 20855
+last_in 23041  inhibited 0  down 23041  up 23041  up_by_cpu0 6835  up_by_cpu1 16206
+low_time_us 690913334
+switch_down_ns avg 9366 max 14375  switch_up_ns avg 9618 max 15563  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 59285 2621433158
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 40652 2393871511
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 114404 2595116628
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 79205 2362627658
+0.02 0.02 0.00 1/54 3322
+## soak 1Bps
+cycle 1 ping 10/10 avg/max 6.289/10.936 down rc=0 14159kbit/s up rc=0 15176kbit/s carrier 1 free 18692kB
+cycle 2 ping 10/10 avg/max 5.619/9.267 down rc=0 28070kbit/s up rc=0 15176kbit/s carrier 1 free 17708kB
+cycle 3 ping 10/10 avg/max 5.863/14.460 down rc=0 27586kbit/s up rc=0 13279kbit/s carrier 1 free 17836kB
+cycle 4 ping 10/10 avg/max 19.271/138.007 down rc=0 28571kbit/s up rc=0 14164kbit/s carrier 1 free 17624kB
+soak done
+## ble and counters 1Bps
+lescan passive extended 10 s: 1188 reports in 1188 events (119 per second), 61 advertisers (19 public, 42 random), rssi -96 to -47 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 1148 reports in 1148 events (115 per second), 59 advertisers (19 public, 40 random), rssi -95 to -48 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 17401
+cpu1 state1_disable no  state1_entries 29082
+last_in 29106  inhibited 0  down 29106  up 29106  up_by_cpu0 7788  up_by_cpu1 21318
+low_time_us 789357209
+switch_down_ns avg 9433 max 14437  switch_up_ns avg 9729 max 15563  (systimer ticks: x16/1000)
+readback  cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+selftest ok 1  loop_ns high 1877312 low 15009125
+## window 2A
+S 49.29 48461
+S 109.36 49338
+S 169.43 50215
+S 229.49 50215
+S 289.56 49338
+S 349.62 49777
+S 409.69 49777
+S 469.75 49777
+S 529.82 50215
+S 589.89 50654
+== start uptime 649.95
+ 11:      11026       6130 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0          3 esp-intmtx 127 Level     s31radio
+ 28:          0          0 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0       6277 esp-intmtx 122 Level     s31radio
+ 34:          0       8673 esp-intmtx 120 Level     s31radio
+IPI0:       133        152  Rescheduling interrupts
+IPI1:      2730       4605  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  362 0 1549 126911 0 0 0 0 0 0
+cpu0 246 0 880 63547 0 0 0 0 0 0
+cpu1 115 0 668 63364 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 10249 633000872
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 0 0
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 22086 630347814
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 0 0
+0.00 0.00 0.00 1/52 449
+T 650.30 51092
+T 660.37 51092
+T 670.43 51092
+T 680.49 50654
+T 690.56 51092
+T 700.63 50654
+T 710.69 51092
+T 720.75 51092
+T 730.82 51092
+T 740.89 51092
+T 750.95 51092
+T 761.02 51092
+== end uptime 771.09
+ 11:      13038       7264 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0          4 esp-intmtx 127 Level     s31radio
+ 28:          0          0 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0       7460 esp-intmtx 122 Level     s31radio
+ 34:          0      10270 esp-intmtx 120 Level     s31radio
+IPI0:       188        213  Rescheduling interrupts
+IPI1:      3299       5550  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  402 0 1787 150640 0 0 0 0 0 0
+cpu0 275 0 1014 75433 0 0 0 0 0 0
+cpu1 127 0 773 75206 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 12331 751639073
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 0 0
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 26256 748167685
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 0 0
+0.02 0.01 0.00 1/52 546
+## soak 2A
+cycle 1 ping 10/10 avg/max 7.198/21.776 down rc=0 25000kbit/s up rc=0 14653kbit/s carrier 1 free 18076kB
+cycle 2 ping 10/10 avg/max 5.412/10.041 down rc=0 24615kbit/s up rc=0 14653kbit/s carrier 1 free 17656kB
+cycle 3 ping 10/10 avg/max 6.032/10.396 down rc=0 28070kbit/s up rc=0 14164kbit/s carrier 1 free 17596kB
+cycle 4 ping 10/10 avg/max 5.196/9.152 down rc=0 30188kbit/s up rc=0 14653kbit/s carrier 1 free 18080kB
+soak done
+## ble and counters 2A
+lescan passive extended 10 s: 447 reports in 447 events (45 per second), 45 advertisers (16 public, 29 random), rssi -93 to -48 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 456 reports in 456 events (46 per second), 46 advertisers (17 public, 29 random), rssi -93 to -47 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable yes  state1_entries 0
+cpu1 state1_disable yes  state1_entries 0
+last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+low_time_us 0
+switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+selftest ok 1  loop_ns high 1876687 low 15009188
+## window 2B
+S 894.75 52408
+S 954.82 47145
+S 1014.88 45391
+S 1074.95 44952
+S 1135.01 44952
+S 1195.08 45391
+S 1255.15 46268
+S 1315.22 46268
+S 1375.28 46706
+S 1435.34 46268
+== start uptime 1495.41
+ 11:      25217      15570 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0          8 esp-intmtx 127 Level     s31radio
+ 28:          0       1104 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      14528 esp-intmtx 122 Level     s31radio
+ 34:          0      26364 esp-intmtx 120 Level     s31radio
+IPI0:       517        599  Rescheduling interrupts
+IPI1:      8486      12005  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  877 0 3597 291685 0 0 8 0 0 0
+cpu0 510 0 1992 146187 0 0 8 0 0 0
+cpu1 367 0 1605 145498 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 8539
+cpu1 state1_disable no  state1_entries 18400
+last_in 20446  inhibited 0  down 20446  up 20446  up_by_cpu0 6235  up_by_cpu1 14211
+low_time_us 579840232
+switch_down_ns avg 9459 max 14375  switch_up_ns avg 9447 max 15375  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 17577 865800396
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 8546 591731769
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 35830 859989094
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 18401 586864359
+0.00 0.00 0.00 1/52 969
+T 1495.76 46706
+T 1505.82 45829
+T 1515.89 45829
+T 1525.95 45829
+T 1536.02 45829
+T 1546.09 45829
+T 1556.16 45391
+T 1566.22 45391
+T 1576.29 44952
+T 1586.35 44952
+T 1596.42 44952
+T 1606.48 44952
+== end uptime 1616.55
+ 11:      27203      16732 esp-intmtx-percpu  33 Level     esp32s31-systimer
+ 26:          0          9 esp-intmtx 127 Level     s31radio
+ 28:          0       1104 esp-intmtx 124 Level     s31radio
+ 30:          0          0 esp-intmtx 133 Level     s31radio
+ 32:          0      15710 esp-intmtx 122 Level     s31radio
+ 34:          0      27955 esp-intmtx 120 Level     s31radio
+IPI0:       574        653  Rescheduling interrupts
+IPI1:      9054      12872  Function call interrupts
+IPI2:         0          0  CPU stop interrupts
+IPI3:         0          0  CPU stop (for crash dump) interrupts
+IPI4:         0          0  IRQ work interrupts
+IPI5:         0          0  Timer broadcast interrupts
+IPI6:         0          0  CPU backtrace interrupts
+IPI7:         0          0  KGDB roundup interrupts
+cpu  921 0 3830 315411 0 0 8 0 0 0
+cpu0 538 0 2116 158079 0 0 8 0 0 0
+cpu1 383 0 1714 157331 0 0 0 0 0 0
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 10408
+cpu1 state1_disable no  state1_entries 22152
+last_in 24613  inhibited 0  down 24613  up 24613  up_by_cpu0 7502  up_by_cpu1 17111
+low_time_us 695661298
+switch_down_ns avg 9456 max 14375  switch_up_ns avg 9444 max 15375  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state0 17795 866035154
+cpuidle /sys/devices/system/cpu/cpu0/cpuidle/state1 10409 710183213
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state0 36193 860464283
+cpuidle /sys/devices/system/cpu/cpu1/cpuidle/state1 22159 704162170
+0.07 0.03 0.01 1/52 1066
+## soak 2B
+cycle 1 ping 10/10 avg/max 7.095/11.139 down rc=0 27118kbit/s up rc=0 13279kbit/s carrier 1 free 18484kB
+cycle 2 ping 10/10 avg/max 5.908/13.617 down rc=0 30188kbit/s up rc=0 12877kbit/s carrier 1 free 18232kB
+cycle 3 ping 10/10 avg/max 5.586/12.708 down rc=0 27118kbit/s up rc=0 11182kbit/s carrier 1 free 17728kB
+cycle 4 ping 10/10 avg/max 6.384/14.349 down rc=0 29629kbit/s up rc=0 14164kbit/s carrier 1 free 17576kB
+soak done
+## ble and counters 2B
+lescan passive extended 10 s: 482 reports in 482 events (48 per second), 55 advertisers (19 public, 36 random), rssi -95 to -47 dBm, 0 reports in the second after disable
+lescan passive extended 10 s: 488 reports in 488 events (49 per second), 53 advertisers (19 public, 34 random), rssi -96 to -47 dBm, 0 reports in the second after disable
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 14304
+cpu1 state1_disable no  state1_entries 28677
+last_in 29905  inhibited 0  down 29905  up 29905  up_by_cpu0 8536  up_by_cpu1 21369
+low_time_us 797966961
+switch_down_ns avg 9504 max 14625  switch_up_ns avg 9488 max 15875  (systimer ticks: x16/1000)
+readback  cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+selftest ok 1  loop_ns high 1876687 low 15009188
+
+## console-stress
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.5 total_seconds=1.1 bytes_per_s=260043 counters[rx+142131 tx+286] OK
+RESULT tx lines=2000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=0.4 bytes_per_s=407085 expected_bytes=144000 counters[rx+137 tx+144315] OK
+RESULT rx sink=cat hold=0 lines=2000 width=70 chunk=4096 delay=0.0 sent_bytes=142000 board_bytes=142000 lost=0 board_lines=2000 bad_lines=0 send_seconds=0.5 total_seconds=1.1 bytes_per_s=259408 counters[rx+142132 tx+285] OK
+RESULT tx lines=2000 width=70 mode=cat missing=0 duplicated=0 corrupted=0 kernel_lines=0 seconds=0.4 bytes_per_s=407934 expected_bytes=144000 counters[rx+137 tx+144309] OK
+
+## regression (soak-mixed.sh 20 5 5, step on), board log
+mixed start a 20 b1 5 b2 5 minutes, #5 SMP Wed Dec 16 22:52:10 MST 2026, up 1764
+exec on t 1764
+sample t 1765 temp 50654 cool 0 avail 16632 free 15576 slab 2364 shmem 724 tmpfs 700 sig -24 carrier 1 exh 0 load 0.87 0.21 0.06 sram 70672/135328 miss 0 kmo 0 tx 4988 err 0 wait 318 rx 15687 disc 0 lp 4/0/0
+sk start mode a minutes 20 #5 SMP Wed Dec 16 22:52:10 MST 2026 up 1765.59 sram 70672/135328 miss 0 kmo 0 tx 4990 err 0 wait 318 stop 94 rx 15690 i124 2276 i127 10 disc 0 lp 4/0/0
+side 1 t 1771 python rc=0 490cs wifiscan rc=0 bss 11 239cs failed: python 0 scan 0
+cycle 1 t 1777 ping 10/10 avg/max 24.475/123.396 down rc=0 20253kbit/s up rc=0 8853kbit/s carrier 1 free 12620 slab 2316 temp 52408 sram 70672/135328 miss 0 kmo 0 tx 5511 err 0 wait 328 stop 105 rx 17215 i124 2276 i127 10 disc 0 lp 4/0/0
+cycle 2 t 1789 ping 10/10 avg/max 22.309/59.926 down rc=0 16326kbit/s up rc=0 7202kbit/s carrier 1 free 13828 slab 2336 temp 53724 ble 888 reports 40 advertisers sram 70672/140496 miss 0 kmo 0 tx 6053 err 0 wait 407 stop 116 rx 18729 i124 3413 i127 10 disc 0 lp 5/0/0
+cycle 3 t 1816 ping 10/10 avg/max 7.567/10.714 down rc=0 20253kbit/s up rc=0 9443kbit/s carrier 1 free 13612 slab 2328 temp 55917 sram 70672/140496 miss 0 kmo 0 tx 6581 err 0 wait 431 stop 128 rx 20225 i124 3413 i127 10 disc 0 lp 5/0/0
+gwping slow t 1823.43 seq 56 2990.21 ms
+gwping slow t 1823.44 seq 57 1988.75 ms
+gwping t 1823.48 replies 60 last seq 59 max 2990.21 ms over 100 ms 4
+side 2 t 1823 python rc=0 266cs wifiscan rc=0 bss 10 363cs failed: python 0 scan 0
+sample t 1830 temp 57233 cool 0 avail 15800 free 13108 slab 2336 shmem 724 tmpfs 700 sig -22 carrier 1 exh 0 load 1.38 0.49 0.17 sram 126400/140496 miss 0 kmo 0 tx 6982 err 0 wait 631 rx 21727 disc 0 lp 6/0/0
+cycle 4 t 1829 ping 10/10 avg/max 792.785/3449.353 down rc=0 10738kbit/s up rc=0 3219kbit/s carrier 1 free 12852 slab 2360 temp 57233 ble 869 reports 43 advertisers sram 70672/140496 miss 0 kmo 0 tx 7132 err 0 wait 685 stop 138 rx 21800 i124 4531 i127 10 disc 0 lp 6/0/0
+cycle 5 t 1855 ping 10/10 avg/max 7.966/13.826 down rc=0 21917kbit/s up rc=0 9238kbit/s carrier 1 free 11892 slab 2352 temp 58549 sram 70672/140496 miss 0 kmo 0 tx 7661 err 0 wait 704 stop 148 rx 23301 i124 4531 i127 11 disc 0 lp 6/0/0
+gwping slow t 1874.99 seq 107 3362.15 ms
+gwping slow t 1875.00 seq 108 2356.88 ms
+gwping slow t 1875.02 seq 109 1353.73 ms
+side 3 t 1875 python rc=0 250cs wifiscan rc=0 bss 11 365cs failed: python 0 scan 0
+gwping t 1883.69 replies 120 last seq 119 max 3362.15 ms over 100 ms 7
+cycle 6 t 1867 ping 10/10 avg/max 24.564/60.245 down rc=0 13223kbit/s up rc=0 5518kbit/s carrier 1 free 12764 slab 2348 temp 58987 ble 843 reports 40 advertisers sram 70672/140496 miss 0 kmo 0 tx 8197 err 0 wait 823 stop 160 rx 24858 i124 5625 i127 11 disc 0 lp 7/0/0
+sample t 1888 temp 59864 cool 0 avail 15952 free 13260 slab 2368 shmem 728 tmpfs 704 sig -22 carrier 1 exh 0 load 1.83 0.78 0.29 sram 70672/140496 miss 0 kmo 0 tx 8206 err 0 wait 823 rx 24871 disc 0 lp 7/0/0
+cycle 7 t 1894 ping 10/10 avg/max 17.469/117.894 down rc=0 24615kbit/s up rc=0 7455kbit/s carrier 1 free 12288 slab 2344 temp 60303 sram 70672/140496 miss 0 kmo 0 tx 8718 err 0 wait 855 stop 172 rx 26344 i124 5625 i127 11 disc 0 lp 7/0/0
+cycle 8 t 1906 ping 10/10 avg/max 26.063/61.310 down rc=0 13675kbit/s up rc=0 7082kbit/s carrier 1 free 13672 slab 2352 temp 60303 ble 803 reports 37 advertisers sram 70672/140496 miss 0 kmo 0 tx 9271 err 0 wait 939 stop 185 rx 27869 i124 6675 i127 11 disc 0 lp 8/0/0
+side 4 t 1925 python rc=0 247cs wifiscan rc=0 bss 11 238cs failed: python 0 scan 0
+cycle 9 t 1933 ping 10/10 avg/max 12.908/65.678 down rc=0 20512kbit/s up rc=0 10623kbit/s carrier 1 free 12424 slab 2348 temp 61180 sram 70672/140496 miss 0 kmo 0 tx 9790 err 0 wait 955 stop 197 rx 29363 i124 6675 i127 11 disc 0 lp 8/0/0
+gwping t 1943.88 replies 180 last seq 179 max 158.786 ms over 100 ms 2
+sample t 1947 temp 61180 cool 0 avail 15928 free 13236 slab 2328 shmem 724 tmpfs 700 sig -22 carrier 1 exh 0 load 1.76 0.93 0.38 sram 73968/140496 miss 0 kmo 0 tx 10336 err 0 wait 1034 rx 30884 disc 0 lp 9/0/0
+cycle 10 t 1945 ping 10/10 avg/max 20.854/52.875 down rc=0 13913kbit/s up rc=0 6745kbit/s carrier 1 free 13256 slab 2328 temp 61180 ble 810 reports 36 advertisers sram 70672/140496 miss 0 kmo 0 tx 10351 err 0 wait 1034 stop 209 rx 30943 i124 7730 i127 11 disc 0 lp 9/0/0
+cycle 11 t 1972 ping 10/10 avg/max 8.638/11.867 down rc=0 19512kbit/s up rc=0 7326kbit/s carrier 1 free 11352 slab 2332 temp 61619 sram 70672/140496 miss 0 kmo 0 tx 10853 err 0 wait 1063 stop 220 rx 32434 i124 7730 i127 11 disc 0 lp 9/0/0
+gwping slow t 1978.07 seq 210 3124.35 ms
+gwping slow t 1978.08 seq 211 2125.51 ms
+gwping slow t 1978.09 seq 212 1123.32 ms
+side 5 t 1978 python rc=0 398cs wifiscan rc=0 bss 11 361cs failed: python 0 scan 0
+cycle 12 t 1985 ping 10/10 avg/max 530.232/2714.240 down rc=0 15094kbit/s up rc=0 5821kbit/s carrier 1 free 13480 slab 2324 temp 61619 ble 846 reports 38 advertisers sram 70672/140496 miss 0 kmo 0 tx 11400 err 0 wait 1119 stop 232 rx 33968 i124 8826 i127 11 disc 0 lp 10/0/0
+gwping t 2004.18 replies 240 last seq 239 max 3124.35 ms over 100 ms 5
+sample t 2006 temp 61619 cool 0 avail 16080 free 13388 slab 2324 shmem 732 tmpfs 708 sig -23 carrier 1 exh 0 load 1.97 1.16 0.49 sram 70672/140496 miss 0 kmo 0 tx 11409 err 0 wait 1119 rx 33980 disc 0 lp 10/0/0
+cycle 13 t 2011 ping 10/10 avg/max 12.282/48.621 down rc=0 21917kbit/s up rc=0 10623kbit/s carrier 1 free 12716 slab 2312 temp 62057 sram 70672/140496 miss 0 kmo 0 tx 11916 err 0 wait 1130 stop 244 rx 35456 i124 8826 i127 11 disc 0 lp 10/0/0
+gwping slow t 2030.10 seq 262 2833.45 ms
+gwping slow t 2030.12 seq 263 1838.72 ms
+side 6 t 2030 python rc=0 301cs wifiscan rc=0 bss 11 362cs failed: python 0 scan 0
+cycle 14 t 2024 ping 10/10 avg/max 20.983/53.302 down rc=0 12903kbit/s up rc=0 5448kbit/s carrier 1 free 12052 slab 2320 temp 62057 ble 874 reports 39 advertisers sram 70672/140496 miss 0 kmo 0 tx 12452 err 0 wait 1242 stop 257 rx 36981 i124 9949 i127 12 disc 0 lp 11/0/0
+cycle 15 t 2050 ping 10/10 avg/max 8.041/15.214 down rc=0 25396kbit/s up rc=0 8017kbit/s carrier 1 free 12832 slab 2328 temp 62496 sram 70672/140496 miss 0 kmo 0 tx 12989 err 0 wait 1290 stop 267 rx 38485 i124 9949 i127 12 disc 0 lp 11/0/0
+exec off t 2064 execloop done, 13060 processes
+gwping t 2064.49 replies 300 last seq 299 max 2833.45 ms over 100 ms 4
+sample t 2069 temp 60742 cool 0 avail 16112 free 13420 slab 2332 shmem 728 tmpfs 704 sig -23 carrier 1 exh 0 load 1.91 1.28 0.58 sram 73968/140496 miss 0 kmo 0 tx 13538 err 0 wait 1377 rx 40025 disc 0 lp 12/0/0
+side 7 t 2079 python rc=0 122cs wifiscan rc=0 bss 14 252cs failed: python 0 scan 0
+cycle 16 t 2063 ping 10/10 avg/max 27.119/64.166 down rc=0 13793kbit/s up rc=0 5902kbit/s carrier 1 free 12808 slab 2364 temp 62935 ble 972 reports 57 advertisers sram 70672/140496 miss 0 kmo 0 tx 13549 err 0 wait 1377 stop 278 rx 40044 i124 11165 i127 12 disc 0 lp 12/0/0
+cycle 17 t 2089 ping 10/10 avg/max 5.011/6.633 down rc=0 29629kbit/s up rc=0 14164kbit/s carrier 1 free 13632 slab 2316 temp 58549 sram 70672/140496 miss 0 kmo 0 tx 14089 err 0 wait 1411 stop 289 rx 41520 i124 11165 i127 12 disc 0 lp 12/0/0
+cycle 18 t 2101 ping 10/10 avg/max 21.673/59.371 down rc=0 16494kbit/s up rc=0 8498kbit/s carrier 1 free 14084 slab 2332 temp 57671 ble 1193 reports 57 advertisers sram 70672/140496 miss 0 kmo 0 tx 14645 err 0 wait 1554 stop 298 rx 43058 i124 12609 i127 12 disc 0 lp 13/0/0
+gwping t 2124.58 replies 360 last seq 359 max 188.271 ms over 100 ms 1
+side 8 t 2128 python rc=0 114cs wifiscan rc=0 bss 20 238cs failed: python 0 scan 0
+sample t 2129 temp 56794 cool 0 avail 16760 free 14068 slab 2312 shmem 732 tmpfs 708 sig -23 carrier 1 exh 0 load 0.94 1.11 0.56 sram 71472/140496 miss 0 kmo 0 tx 14739 err 0 wait 1554 rx 43663 disc 0 lp 13/0/0
+cycle 19 t 2129 ping 10/10 avg/max 11.732/49.880 down rc=0 8510kbit/s up rc=0 10623kbit/s carrier 1 free 14068 slab 2312 temp 56356 sram 70672/140496 miss 0 kmo 0 tx 15178 err 0 wait 1560 stop 309 rx 44550 i124 12609 i127 12 disc 0 lp 13/0/0
+cycle 20 t 2140 ping 10/10 avg/max 18.214/48.836 down rc=0 18390kbit/s up rc=0 8672kbit/s carrier 1 free 14032 slab 2316 temp 55917 ble 1219 reports 58 advertisers sram 70672/140496 miss 0 kmo 0 tx 15755 err 0 wait 1649 stop 322 rx 46099 i124 14080 i127 12 disc 0 lp 14/0/0
+cycle 21 t 2167 ping 10/10 avg/max 8.404/28.558 down rc=0 27586kbit/s up rc=0 12877kbit/s carrier 1 free 14072 slab 2324 temp 54163 sram 70672/140496 miss 0 kmo 0 tx 16293 err 0 wait 1690 stop 332 rx 47580 i124 14080 i127 12 disc 0 lp 14/0/0
+gwping slow t 2177.90 seq 409 3189.76 ms
+gwping slow t 2177.91 seq 410 2187.86 ms
+gwping slow t 2177.92 seq 411 1186.42 ms
+side 9 t 2178 python rc=0 127cs wifiscan rc=0 bss 13 358cs failed: python 0 scan 0
+gwping t 2184.74 replies 420 last seq 419 max 3189.76 ms over 100 ms 6
+sample t 2186 temp 53724 cool 0 avail 16484 free 13792 slab 2336 shmem 732 tmpfs 708 sig -22 carrier 1 exh 0 load 0.81 1.03 0.56 sram 73968/140496 miss 0 kmo 0 tx 16845 err 0 wait 1782 rx 49068 disc 0 lp 15/0/0
+cycle 22 t 2179 ping 10/10 avg/max 495.062/2594.587 down rc=0 16494kbit/s up rc=0 9657kbit/s carrier 1 free 13296 slab 2336 temp 54601 ble 1053 reports 54 advertisers sram 70672/140496 miss 0 kmo 0 tx 16855 err 0 wait 1782 stop 344 rx 49090 i124 15376 i127 13 disc 0 lp 15/0/0
+cycle 23 t 2205 ping 10/10 avg/max 5.368/7.331 down rc=0 29090kbit/s up rc=0 12141kbit/s carrier 1 free 13896 slab 2324 temp 53285 sram 70672/140496 miss 0 kmo 0 tx 17390 err 0 wait 1832 stop 355 rx 50578 i124 15376 i127 13 disc 0 lp 15/0/0
+gwping slow t 2228.13 seq 459 3322.36 ms
+gwping slow t 2228.14 seq 460 2324.39 ms
+gwping slow t 2228.14 seq 461 1323.12 ms
+side 10 t 2228 python rc=0 127cs wifiscan rc=0 bss 13 352cs failed: python 0 scan 0
+cycle 24 t 2216 ping 10/10 avg/max 21.434/60.148 down rc=0 16666kbit/s up rc=0 6966kbit/s carrier 1 free 13900 slab 2336 temp 52847 ble 1158 reports 56 advertisers sram 70672/140496 miss 0 kmo 0 tx 17976 err 0 wait 1986 stop 365 rx 52109 i124 16783 i127 13 disc 0 lp 16/0/0
+cycle 25 t 2243 ping 10/10 avg/max 5.402/10.698 down rc=0 28571kbit/s up rc=0 13279kbit/s carrier 1 free 13680 slab 2324 temp 51531 sram 70672/140496 miss 0 kmo 0 tx 18510 err 0 wait 2017 stop 377 rx 53621 i124 16783 i127 13 disc 0 lp 16/0/0
+gwping t 2244.92 replies 480 last seq 479 max 3322.36 ms over 100 ms 7
+sample t 2249 temp 51092 cool 0 avail 16304 free 13612 slab 2312 shmem 732 tmpfs 708 sig -24 carrier 1 exh 0 load 0.53 0.91 0.55 sram 73968/140496 miss 0 kmo 0 tx 18521 err 0 wait 2017 rx 53654 disc 0 lp 17/0/0
+cycle 26 t 2254 ping 10/10 avg/max 23.579/55.500 down rc=0 17021kbit/s up rc=0 7726kbit/s carrier 1 free 13984 slab 2324 temp 51531 ble 1128 reports 58 advertisers sram 70672/142368 miss 0 kmo 0 tx 19076 err 0 wait 2122 stop 389 rx 55165 i124 18157 i127 13 disc 0 lp 17/0/0
+side 11 t 2276 python rc=0 116cs wifiscan rc=0 bss 23 230cs failed: python 0 scan 0
+cycle 27 t 2281 ping 10/10 avg/max 17.582/99.029 down rc=0 26229kbit/s up rc=0 13708kbit/s carrier 1 free 13972 slab 2312 temp 50654 sram 70672/142368 miss 0 kmo 0 tx 19609 err 0 wait 2155 stop 402 rx 56644 i124 18157 i127 13 disc 0 lp 17/0/0
+gwping t 2305.03 replies 540 last seq 539 max 119.664 ms over 100 ms 1
+sample t 2306 temp 50215 cool 0 avail 16908 free 14216 slab 2308 shmem 732 tmpfs 708 sig -24 carrier 1 exh 0 load 0.65 0.87 0.56 sram 73968/142368 miss 0 kmo 0 tx 20235 err 0 wait 2252 rx 58180 disc 0 lp 18/0/0
+cycle 28 t 2292 ping 10/10 avg/max 27.082/73.023 down rc=0 17582kbit/s up rc=0 8498kbit/s carrier 1 free 13972 slab 2308 temp 50654 ble 1167 reports 60 advertisers sram 70672/142368 miss 0 kmo 0 tx 20237 err 0 wait 2252 stop 414 rx 58188 i124 19571 i127 13 disc 0 lp 18/0/0
+cycle 29 t 2319 ping 10/10 avg/max 5.869/15.958 down rc=0 25000kbit/s up rc=0 14164kbit/s carrier 1 free 13824 slab 2316 temp 50654 sram 70672/142368 miss 0 kmo 0 tx 20775 err 0 wait 2276 stop 427 rx 59683 i124 19571 i127 13 disc 0 lp 18/0/0
+gwping slow t 2326.86 seq 558 2833.82 ms
+gwping slow t 2326.87 seq 559 1833.74 ms
+side 12 t 2327 python rc=0 134cs wifiscan rc=0 bss 20 355cs failed: python 0 scan 0
+cycle 30 t 2330 ping 10/10 avg/max 515.274/2646.417 down rc=0 14414kbit/s up rc=0 8172kbit/s carrier 1 free 12392 slab 2316 temp 51092 ble 1211 reports 61 advertisers sram 70672/142368 miss 0 kmo 0 tx 21334 err 0 wait 2420 stop 439 rx 61224 i124 21030 i127 13 disc 0 lp 19/0/0
+cycle 31 t 2357 ping 10/10 avg/max 6.612/19.113 down rc=0 30188kbit/s up rc=0 11182kbit/s carrier 1 free 13752 slab 2336 temp 49777 sram 70672/142368 miss 0 kmo 0 tx 21874 err 0 wait 2448 stop 449 rx 62734 i124 21030 i127 14 disc 0 lp 19/0/0
+exec on t 2364
+gwping t 2365.14 replies 600 last seq 599 max 2833.82 ms over 100 ms 3
+sample t 2370 temp 51970 cool 0 avail 16340 free 13648 slab 2328 shmem 736 tmpfs 712 sig -22 carrier 1 exh 0 load 0.80 0.87 0.57 sram 128176/142368 miss 0 kmo 0 tx 22236 err 0 wait 2684 rx 64191 disc 0 lp 20/0/0
+gwping slow t 2378.38 seq 609 3224.07 ms
+gwping slow t 2378.41 seq 610 2222.15 ms
+gwping slow t 2378.42 seq 611 1219.22 ms
+side 13 t 2378 python rc=0 262cs wifiscan rc=0 bss 11 367cs failed: python 0 scan 0
+cycle 32 t 2369 ping 10/10 avg/max 36.879/86.079 down rc=0 13008kbit/s up rc=0 3571kbit/s carrier 1 free 13368 slab 2344 temp 51970 ble 916 reports 50 advertisers sram 70672/142368 miss 0 kmo 0 tx 22413 err 0 wait 2748 stop 459 rx 64249 i124 22191 i127 14 disc 0 lp 20/0/0
+cycle 33 t 2395 ping 10/10 avg/max 8.038/17.640 down rc=0 20000kbit/s up rc=0 9041kbit/s carrier 1 free 13240 slab 2328 temp 54601 sram 70672/142368 miss 0 kmo 0 tx 22948 err 0 wait 2783 stop 471 rx 65739 i124 22191 i127 14 disc 0 lp 20/0/0
+cycle 34 t 2408 ping 10/10 avg/max 26.467/71.795 down rc=0 12500kbit/s up rc=0 6854kbit/s carrier 1 free 13476 slab 2336 temp 55478 ble 859 reports 39 advertisers sram 70672/142368 miss 0 kmo 0 tx 23478 err 0 wait 2870 stop 482 rx 67292 i124 23300 i127 14 disc 0 lp 21/0/0
+gwping t 2425.34 replies 660 last seq 659 max 3224.07 ms over 100 ms 6
+side 14 t 2429 python rc=0 238cs wifiscan rc=0 bss 11 272cs failed: python 0 scan 0
+sample t 2429 temp 56794 cool 0 avail 16516 free 13824 slab 2332 shmem 756 tmpfs 716 sig -22 carrier 1 exh 0 load 1.48 1.05 0.65 sram 70672/142368 miss 0 kmo 0 tx 23488 err 0 wait 2870 rx 67307 disc 0 lp 21/0/0
+cycle 35 t 2434 ping 10/10 avg/max 26.329/124.765 down rc=0 20779kbit/s up rc=0 10623kbit/s carrier 1 free 13224 slab 2316 temp 57233 sram 70672/142368 miss 0 kmo 0 tx 24003 err 0 wait 2890 stop 494 rx 68790 i124 23300 i127 14 disc 0 lp 21/0/0
+cycle 36 t 2447 ping 10/10 avg/max 23.796/54.897 down rc=0 14545kbit/s up rc=0 5742kbit/s carrier 1 free 13484 slab 2336 temp 57671 ble 867 reports 41 advertisers sram 70672/142368 miss 0 kmo 0 tx 24553 err 0 wait 3002 stop 506 rx 70341 i124 24415 i127 14 disc 0 lp 22/0/0
+cycle 37 t 2473 ping 10/10 avg/max 6.736/11.939 down rc=0 17777kbit/s up rc=0 10364kbit/s carrier 1 free 12480 slab 2328 temp 58549 sram 70672/142368 miss 0 kmo 0 tx 25089 err 0 wait 3011 stop 518 rx 71829 i124 24415 i127 14 disc 0 lp 22/0/0
+gwping slow t 2481.28 seq 712 2652.04 ms
+gwping slow t 2481.30 seq 713 1650.18 ms
+side 15 t 2481 python rc=0 293cs wifiscan rc=0 bss 11 362cs failed: python 0 scan 0
+gwping t 2485.68 replies 720 last seq 719 max 2652.04 ms over 100 ms 5
+sample t 2489 temp 58987 cool 0 avail 16072 free 13380 slab 2324 shmem 736 tmpfs 712 sig -23 carrier 1 exh 0 load 1.59 1.15 0.71 sram 73968/142368 miss 0 kmo 0 tx 25613 err 0 wait 3092 rx 73339 disc 0 lp 23/0/0
+cycle 38 t 2486 ping 10/10 avg/max 569.348/2834.660 down rc=0 13913kbit/s up rc=0 6854kbit/s carrier 1 free 13136 slab 2312 temp 58987 ble 826 reports 40 advertisers sram 70672/142368 miss 0 kmo 0 tx 25629 err 0 wait 3092 stop 529 rx 73376 i124 25488 i127 14 disc 0 lp 23/0/0
+cycle 39 t 2513 ping 10/10 avg/max 9.248/15.921 down rc=0 18390kbit/s up rc=0 10896kbit/s carrier 1 free 13660 slab 2332 temp 59426 sram 70672/142368 miss 0 kmo 0 tx 26164 err 0 wait 3112 stop 539 rx 74866 i124 25488 i127 14 disc 0 lp 23/0/0
+gwping slow t 2532.48 seq 763 2697.32 ms
+gwping slow t 2532.49 seq 764 1696.08 ms
+side 16 t 2532 python rc=0 223cs wifiscan rc=0 bss 11 361cs failed: python 0 scan 0
+cycle 40 t 2525 ping 10/10 avg/max 22.786/58.145 down rc=0 15533kbit/s up rc=0 7726kbit/s carrier 1 free 13340 slab 2340 temp 59864 ble 847 reports 36 advertisers sram 70672/142368 miss 0 kmo 0 tx 26691 err 0 wait 3194 stop 551 rx 76442 i124 26586 i127 15 disc 0 lp 24/0/0
+gwping t 2545.88 replies 780 last seq 779 max 2697.32 ms over 100 ms 4
+sample t 2547 temp 60303 cool 0 avail 15956 free 13264 slab 2360 shmem 744 tmpfs 720 sig -24 carrier 1 exh 0 load 2.37 1.44 0.85 sram 70672/142368 miss 0 kmo 0 tx 26704 err 0 wait 3194 rx 76458 disc 0 lp 24/0/0
+cycle 41 t 2551 ping 10/10 avg/max 8.072/11.915 down rc=0 26229kbit/s up rc=0 9041kbit/s carrier 1 free 13564 slab 2328 temp 60303 sram 70672/142368 miss 0 kmo 0 tx 27213 err 0 wait 3227 stop 563 rx 77934 i124 26586 i127 15 disc 0 lp 24/0/0
+cycle 42 t 2564 ping 10/10 avg/max 22.904/52.211 down rc=0 13913kbit/s up rc=0 5591kbit/s carrier 1 free 12872 slab 2352 temp 60742 ble 836 reports 37 advertisers sram 70672/142368 miss 0 kmo 0 tx 27741 err 0 wait 3357 stop 574 rx 79456 i124 27670 i127 15 disc 0 lp 25/0/0
+side 17 t 2582 python rc=0 214cs wifiscan rc=0 bss 11 248cs failed: python 0 scan 0
+cycle 43 t 2591 ping 10/10 avg/max 22.929/124.577 down rc=0 22857kbit/s up rc=0 8172kbit/s carrier 1 free 13100 slab 2312 temp 60742 sram 70672/142368 miss 0 kmo 0 tx 28260 err 0 wait 3378 stop 587 rx 80944 i124 27670 i127 15 disc 0 lp 25/0/0
+gwping t 2606.19 replies 840 last seq 839 max 170.908 ms over 100 ms 2
+sample t 2607 temp 60742 cool 0 avail 15920 free 13228 slab 2340 shmem 740 tmpfs 716 sig -24 carrier 1 exh 0 load 2.19 1.53 0.92 sram 73968/142368 miss 0 kmo 0 tx 28781 err 0 wait 3468 rx 82449 disc 0 lp 26/0/0
+cycle 44 t 2603 ping 10/10 avg/max 20.917/57.513 down rc=0 14678kbit/s up rc=0 6966kbit/s carrier 1 free 13064 slab 2348 temp 61180 ble 772 reports 38 advertisers sram 70672/142368 miss 0 kmo 0 tx 28794 err 0 wait 3468 stop 598 rx 82475 i124 28684 i127 15 disc 0 lp 26/0/0
+cycle 45 t 2630 ping 10/10 avg/max 8.008/15.522 down rc=0 13913kbit/s up rc=0 7455kbit/s carrier 1 free 11380 slab 2320 temp 61619 sram 70672/142368 miss 0 kmo 0 tx 29322 err 0 wait 3484 stop 611 rx 83978 i124 28684 i127 15 disc 0 lp 26/0/0
+gwping slow t 2635.29 seq 865 2953.27 ms
+gwping slow t 2635.30 seq 866 1951.2 ms
+side 18 t 2635 python rc=0 393cs wifiscan rc=0 bss 11 370cs failed: python 0 scan 0
+cycle 46 t 2642 ping 10/10 avg/max 717.647/3279.514 down rc=0 14414kbit/s up rc=0 7869kbit/s carrier 1 free 13248 slab 2324 temp 61619 ble 879 reports 40 advertisers sram 70672/142368 miss 0 kmo 0 tx 29870 err 0 wait 3565 stop 623 rx 85542 i124 29810 i127 15 disc 0 lp 27/0/0
+exec off t 2664 execloop done, 13160 processes
+gwping t 2666.45 replies 900 last seq 899 max 2953.27 ms over 100 ms 3
+sample t 2666 temp 61180 cool 0 avail 15672 free 12980 slab 2312 shmem 744 tmpfs 720 sig -22 carrier 1 exh 0 load 1.62 1.49 0.94 sram 70672/142368 miss 0 kmo 0 tx 29884 err 0 wait 3565 rx 85561 disc 0 lp 27/0/0
+cycle 47 t 2669 ping 10/10 avg/max 21.232/145.810 down rc=0 29629kbit/s up rc=0 13279kbit/s carrier 1 free 13544 slab 2312 temp 61180 sram 70672/142368 miss 0 kmo 0 tx 30413 err 0 wait 3610 stop 634 rx 87028 i124 29810 i127 15 disc 0 lp 27/0/0
+gwping slow t 2685.52 seq 915 3042.18 ms
+gwping slow t 2685.52 seq 916 2040.62 ms
+gwping slow t 2685.53 seq 917 1038.49 ms
+side 19 t 2685 python rc=0 128cs wifiscan rc=0 bss 19 360cs failed: python 0 scan 0
+cycle 48 t 2680 ping 10/10 avg/max 22.203/56.201 down rc=0 17977kbit/s up rc=0 8498kbit/s carrier 1 free 13932 slab 2300 temp 59864 ble 1246 reports 59 advertisers sram 70976/142368 miss 0 kmo 0 tx 30983 err 0 wait 3720 stop 645 rx 88547 i124 31304 i127 16 disc 0 lp 28/0/0
+cycle 49 t 2707 ping 10/10 avg/max 6.313/17.059 down rc=0 30188kbit/s up rc=0 12141kbit/s carrier 1 free 14316 slab 2312 temp 57233 sram 70672/142368 miss 0 kmo 0 tx 31518 err 0 wait 3770 stop 655 rx 90036 i124 31304 i127 16 disc 0 lp 28/0/0
+gwping t 2726.60 replies 960 last seq 959 max 3042.18 ms over 100 ms 7
+sample t 2728 temp 55917 cool 0 avail 17004 free 14312 slab 2304 shmem 740 tmpfs 716 sig -25 carrier 1 exh 0 load 0.93 1.31 0.91 sram 73968/142368 miss 0 kmo 0 tx 32070 err 0 wait 3916 rx 91593 disc 0 lp 29/0/0
+side 20 t 2734 python rc=0 130cs wifiscan rc=0 bss 20 270cs failed: python 0 scan 0
+cycle 50 t 2718 ping 10/10 avg/max 16.728/49.748 down rc=0 15238kbit/s up rc=0 7082kbit/s carrier 1 free 14096 slab 2304 temp 56794 ble 1094 reports 60 advertisers sram 70672/142368 miss 0 kmo 0 tx 32078 err 0 wait 3916 stop 667 rx 91603 i124 32646 i127 16 disc 0 lp 29/0/0
+cycle 51 t 2745 ping 10/10 avg/max 7.064/21.638 down rc=0 26666kbit/s up rc=0 14164kbit/s carrier 1 free 13624 slab 2292 temp 55478 sram 70672/142368 miss 0 kmo 0 tx 32597 err 0 wait 3942 stop 680 rx 93081 i124 32646 i127 16 disc 0 lp 29/0/0
+cycle 52 t 2756 ping 10/10 avg/max 21.372/89.863 down rc=0 17204kbit/s up rc=0 9657kbit/s carrier 1 free 13660 slab 2304 temp 55478 ble 1245 reports 60 advertisers sram 70672/142368 miss 0 kmo 0 tx 33162 err 0 wait 4030 stop 692 rx 94592 i124 34142 i127 16 disc 0 lp 30/0/0
+side 21 t 2784 python rc=0 118cs wifiscan rc=0 bss 22 264cs failed: python 0 scan 0
+cycle 53 t 2784 ping 10/10 avg/max 19.100/105.055 down rc=0 12598kbit/s up rc=0 12498kbit/s carrier 1 free 14104 slab 2312 temp 54601 sram 70672/142368 miss 0 kmo 0 tx 33716 err 0 wait 4046 stop 705 rx 96091 i124 34142 i127 16 disc 0 lp 30/0/0
+gwping t 2786.73 replies 1020 last seq 1019 max 576.077 ms over 100 ms 3
+sample t 2786 temp 54601 cool 0 avail 16608 free 13916 slab 2300 shmem 744 tmpfs 720 sig -24 carrier 1 exh 0 load 0.73 1.18 0.89 sram 73968/142368 miss 0 kmo 0 tx 33718 err 0 wait 4046 rx 96094 disc 0 lp 31/0/0
+cycle 54 t 2795 ping 10/10 avg/max 21.670/59.744 down rc=0 15094kbit/s up rc=0 7869kbit/s carrier 1 free 14332 slab 2304 temp 54601 ble 1148 reports 60 advertisers sram 70672/142368 miss 0 kmo 0 tx 34283 err 0 wait 4187 stop 715 rx 97616 i124 35537 i127 16 disc 0 lp 31/0/0
+cycle 55 t 2822 ping 10/10 avg/max 6.190/10.708 down rc=0 24615kbit/s up rc=0 11182kbit/s carrier 1 free 14428 slab 2312 temp 53285 sram 70672/142368 miss 0 kmo 0 tx 34820 err 0 wait 4236 stop 727 rx 99112 i124 35537 i127 16 disc 0 lp 31/0/0
+gwping slow t 2833.96 seq 1063 3200.1 ms
+gwping slow t 2833.97 seq 1064 2199.55 ms
+gwping slow t 2833.97 seq 1065 1198.55 ms
+side 22 t 2834 python rc=0 127cs wifiscan rc=0 bss 11 365cs failed: python 0 scan 0
+gwping t 2846.82 replies 1080 last seq 1079 max 3200.1 ms over 100 ms 6
+sample t 2849 temp 52847 cool 0 avail 17464 free 14772 slab 2292 shmem 744 tmpfs 720 sig -22 carrier 1 exh 0 load 0.77 1.09 0.88 sram 70672/142368 miss 0 kmo 0 tx 35367 err 0 wait 4331 rx 100658 disc 0 lp 32/0/0
+cycle 56 t 2835 ping 10/8 avg/max 26.398/89.938 down rc=0 10810kbit/s up rc=0 10117kbit/s carrier 1 free 14256 slab 2320 temp 53724 ble 1100 reports 58 advertisers sram 70672/142368 miss 0 kmo 0 tx 35369 err 0 wait 4331 stop 737 rx 100659 i124 36887 i127 16 disc 0 lp 32/0/0
+cycle 57 t 2860 ping 10/10 avg/max 5.298/9.225 down rc=0 25806kbit/s up rc=0 13279kbit/s carrier 1 free 14872 slab 2288 temp 52847 sram 70672/142368 miss 0 kmo 0 tx 35914 err 0 wait 4357 stop 750 rx 102145 i124 36887 i127 17 disc 0 lp 32/0/0
+gwping slow t 2884.26 seq 1114 2420.16 ms
+gwping slow t 2884.27 seq 1115 1418.9 ms
+side 23 t 2884 python rc=0 132cs wifiscan rc=0 bss 13 353cs failed: python 0 scan 0
+cycle 58 t 2871 ping 10/10 avg/max 24.948/83.184 down rc=0 17391kbit/s up rc=0 8498kbit/s carrier 1 free 13580 slab 2304 temp 52847 ble 1131 reports 55 advertisers sram 70672/142368 miss 0 kmo 0 tx 36505 err 0 wait 4462 stop 762 rx 103665 i124 38269 i127 17 disc 0 lp 33/0/0
+cycle 59 t 2898 ping 10/10 avg/max 5.874/13.113 down rc=0 27118kbit/s up rc=0 14164kbit/s carrier 1 free 14196 slab 2292 temp 51531 sram 70672/142368 miss 0 kmo 0 tx 37043 err 0 wait 4486 stop 775 rx 105173 i124 38269 i127 17 disc 0 lp 33/0/0
+gwping t 2906.93 replies 1140 last seq 1139 max 2420.16 ms over 100 ms 7
+sample t 2906 temp 51092 cool 0 avail 16760 free 14068 slab 2312 shmem 744 tmpfs 720 sig -23 carrier 1 exh 0 load 0.54 0.95 0.84 sram 74272/142368 miss 0 kmo 0 tx 37058 err 0 wait 4486 rx 105195 disc 0 lp 34/0/0
+cycle 60 t 2909 ping 10/10 avg/max 40.512/227.823 down rc=0 16326kbit/s up rc=0 10117kbit/s carrier 1 free 13628 slab 2296 temp 51531 ble 1146 reports 57 advertisers sram 70672/142368 miss 0 kmo 0 tx 37615 err 0 wait 4568 stop 786 rx 106718 i124 39660 i127 17 disc 0 lp 34/0/0
+side 24 t 2933 python rc=0 112cs wifiscan rc=0 bss 21 233cs failed: python 0 scan 0
+cycle 61 t 2936 ping 10/10 avg/max 14.690/83.183 down rc=0 25806kbit/s up rc=0 13708kbit/s carrier 1 free 13104 slab 2288 temp 50654 sram 70672/142368 miss 0 kmo 0 tx 38154 err 0 wait 4599 stop 798 rx 108205 i124 39660 i127 17 disc 0 lp 34/0/0
+exec on t 2964
+cycle 62 t 2947 ping 10/10 avg/max 26.385/71.569 down rc=0 16326kbit/s up rc=0 8498kbit/s carrier 1 free 13264 slab 2316 temp 51092 ble 1216 reports 68 advertisers sram 70672/142368 miss 0 kmo 0 tx 38743 err 0 wait 4735 stop 810 rx 109744 i124 41126 i127 17 disc 0 lp 35/0/0
+gwping t 2967.04 replies 1200 last seq 1199 max 88.919 ms over 100 ms 0
+sample t 2969 temp 51970 cool 0 avail 16048 free 13356 slab 2320 shmem 752 tmpfs 728 sig -22 carrier 1 exh 0 load 0.32 0.81 0.80 sram 70672/142368 miss 0 kmo 0 tx 38754 err 0 wait 4735 rx 109759 disc 0 lp 35/0/0
+cycle 63 t 2974 ping 10/10 avg/max 13.055/59.817 down rc=0 20512kbit/s up rc=0 11182kbit/s carrier 1 free 12824 slab 2328 temp 52847 sram 70672/142368 miss 0 kmo 0 tx 39265 err 0 wait 4749 stop 821 rx 111228 i124 41126 i127 17 disc 0 lp 35/0/0
+sk done mode a cycles 63 sram 70672/142368 miss 0 kmo 0 tx 39266 err 0 wait 4749 stop 821 rx 111230 i124 41126 i127 17 disc 0 lp 35/0/0
+pb start part 1 minutes 5 #5 SMP Wed Dec 16 22:52:10 MST 2026 up 2977 sram 71216/142368 miss 0 kmo 0 tx 39286 err 0 wait 4749 stop 821 rx 111328 i124 41126 i127 17 disc 0 lp 35/0/0
+gwping slow t 2987.24 seq 1216 3111.91 ms
+gwping slow t 2987.27 seq 1217 2110.83 ms
+gwping slow t 2987.30 seq 1218 1107.68 ms
+side 25 t 2987 python rc=0 508cs wifiscan rc=0 bss 11 389cs failed: python 0 scan 0
+scan 1 t 3005 ble 876 reports 40 advertisers carrier 1 free 12752 slab 2320 temp 57233 sram 125968/142368 miss 0 kmo 0 tx 46581 err 6 wait 7961 stop 980 rx 133139 i124 42252 i127 17 disc 0 lp 36/0/0
+traffic: 20 rounds (2 MB down, 531 kB up each) in 38 s, 0 transfers failed
+gwping t 3027.40 replies 1260 last seq 1259 max 3111.91 ms over 100 ms 10
+sample t 3030 temp 58549 cool 0 avail 15556 free 12824 slab 2356 shmem 748 tmpfs 724 sig -23 carrier 1 exh 0 load 2.68 1.37 0.99 sram 74512/142368 miss 0 kmo 0 tx 53474 err 6 wait 9055 rx 153050 disc 0 lp 37/0/0
+scan 2 t 3034 ble 761 reports 37 advertisers carrier 1 free 11568 slab 2352 temp 58987 sram 70672/142368 miss 0 kmo 0 tx 54961 err 6 wait 9212 stop 1175 rx 158024 i124 43261 i127 18 disc 0 lp 37/0/0
+gwping slow t 3041.88 seq 1271 2437.73 ms
+gwping slow t 3041.89 seq 1272 1434.38 ms
+side 26 t 3042 python rc=0 538cs wifiscan rc=0 bss 11 388cs failed: python 0 scan 0
+traffic: 40 rounds (2 MB down, 531 kB up each) in 76 s, 0 transfers failed
+scan 3 t 3063 ble 795 reports 39 advertisers carrier 1 free 12888 slab 2328 temp 60742 sram 125968/142368 miss 0 kmo 0 tx 62667 err 6 wait 10516 stop 1349 rx 179985 i124 44301 i127 18 disc 0 lp 38/0/0
+traffic: 60 rounds (2 MB down, 531 kB up each) in 110 s, 0 transfers failed
+gwping t 3087.89 replies 1320 last seq 1319 max 2437.73 ms over 100 ms 7
+sample t 3086 temp 60742 cool 0 avail 15560 free 12848 slab 2356 shmem 748 tmpfs 724 sig -23 carrier 1 exh 0 load 3.93 1.97 1.23 sram 129472/146112 miss 0 kmo 0 tx 68744 err 6 wait 11558 rx 197575 disc 0 lp 39/0/0
+scan 4 t 3091 ble 816 reports 36 advertisers carrier 1 free 10824 slab 2356 temp 61180 sram 70672/146112 miss 0 kmo 0 tx 70458 err 6 wait 11764 stop 1530 rx 203085 i124 45361 i127 18 disc 0 lp 39/0/0
+gwping slow t 3097.75 seq 1326 2884.01 ms
+gwping slow t 3097.78 seq 1327 1885.67 ms
+side 27 t 3098 python rc=0 624cs wifiscan rc=0 bss 11 391cs failed: python 0 scan 0
+scan 5 t 3120 ble 812 reports 38 advertisers carrier 1 free 12916 slab 2336 temp 61619 sram 70672/146112 miss 0 kmo 0 tx 78070 err 6 wait 12833 stop 1704 rx 225345 i124 46421 i127 18 disc 0 lp 40/0/0
+traffic: 80 rounds (2 MB down, 531 kB up each) in 147 s, 0 transfers failed
+gwping t 3148.41 replies 1380 last seq 1379 max 2884.01 ms over 100 ms 8
+side 28 t 3151 python rc=0 397cs wifiscan rc=0 bss 11 308cs failed: python 0 scan 0
+sample t 3147 temp 62496 cool 0 avail 15032 free 12560 slab 2368 shmem 748 tmpfs 724 sig -23 carrier 1 exh 0 load 4.11 2.41 1.43 sram 74560/146112 miss 0 kmo 0 tx 85150 err 6 wait 14303 rx 245880 disc 0 lp 41/0/0
+scan 6 t 3148 ble 812 reports 39 advertisers carrier 1 free 12508 slab 2364 temp 62496 sram 101776/146112 miss 0 kmo 0 tx 85736 err 6 wait 14324 stop 1844 rx 247374 i124 47478 i127 18 disc 0 lp 41/0/0
+traffic: 100 rounds (2 MB down, 531 kB up each) in 186 s, 0 transfers failed
+scan 7 t 3178 ble 826 reports 39 advertisers carrier 1 free 12692 slab 2356 temp 63373 sram 106960/146112 miss 0 kmo 0 tx 94289 err 6 wait 15504 stop 2041 rx 272275 i124 48554 i127 18 disc 0 lp 42/0/0
+traffic: 120 rounds (2 MB down, 531 kB up each) in 218 s, 0 transfers failed
+gwping slow t 3203.70 seq 1431 3004.33 ms
+gwping slow t 3203.71 seq 1432 2001.12 ms
+side 29 t 3204 python rc=0 367cs wifiscan rc=0 bss 10 395cs failed: python 0 scan 0
+scan 8 t 3206 ble 826 reports 38 advertisers carrier 1 free 12404 slab 2332 temp 63812 sram 70944/146112 miss 0 kmo 0 tx 101783 err 6 wait 16581 stop 2217 rx 294170 i124 49628 i127 19 disc 0 lp 43/0/0
+gwping t 3208.79 replies 1440 last seq 1439 max 3004.33 ms over 100 ms 6
+sample t 3210 temp 63812 cool 0 avail 15404 free 12712 slab 2352 shmem 752 tmpfs 728 sig -23 carrier 1 exh 0 load 3.40 2.49 1.52 sram 129264/146112 miss 0 kmo 0 tx 102399 err 6 wait 16755 rx 295646 disc 0 lp 44/0/0
+traffic: 140 rounds (2 MB down, 531 kB up each) in 257 s, 0 transfers failed
+scan 9 t 3235 ble 762 reports 38 advertisers carrier 1 free 12960 slab 2332 temp 64689 sram 89984/146112 miss 0 kmo 0 tx 109917 err 6 wait 18307 stop 2381 rx 317604 i124 50637 i127 19 disc 0 lp 44/0/0
+gwping slow t 3257.40 seq 1484 3419.09 ms
+gwping slow t 3257.43 seq 1485 2417.45 ms
+gwping slow t 3257.45 seq 1486 1415.79 ms
+side 30 t 3257 python rc=0 394cs wifiscan rc=0 bss 11 375cs failed: python 0 scan 0
+exec off t 3264 execloop done, 7290 processes
+scan 10 t 3263 ble 841 reports 41 advertisers carrier 1 free 12908 slab 2332 temp 64689 sram 96592/146112 miss 0 kmo 0 tx 116535 err 6 wait 19651 stop 2505 rx 336681 i124 51728 i127 19 disc 0 lp 45/0/0
+sample t 3265 temp 65128 cool 0 avail 15036 free 12324 slab 2364 shmem 752 tmpfs 728 sig -25 carrier 1 exh 0 load 3.63 2.69 1.64 sram 96592/146112 miss 0 kmo 0 tx 116551 err 6 wait 19651 rx 336691 disc 0 lp //
+gwping t 3269.15 replies 1500 last seq 1499 max 3419.09 ms over 100 ms 11
+traffic: 160 rounds (2 MB down, 531 kB up each) in 299 s, 0 transfers failed
+traffic done: 160 rounds in 299 s, 0 transfers failed
+scan 11 t 3291 ble 1119 reports 58 advertisers carrier 1 free 14484 slab 2324 temp 59426 sram 70672/146112 miss 0 kmo 0 tx 120126 err 6 wait 20974 stop 2568 rx 345537 i124 53098 i127 19 disc 0 lp 46/0/0
+pb done part 1 items 11 sram 70672/146112 miss 0 kmo 0 tx 120127 err 6 wait 20974 stop 2568 rx 345541 i124 53098 i127 19 disc 0 lp 46/0/0
+pb start part 2 minutes 5 #5 SMP Wed Dec 16 22:52:10 MST 2026 up 3293 sram 70960/146112 miss 0 kmo 0 tx 120130 err 6 wait 20974 stop 2568 rx 345545 i124 53098 i127 19 disc 0 lp 46/0/0
+round 1 t 3303 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 101 reports 32 advertisers carrier 1 free 11860 slab 2328 temp 62496 sram 70672/146112 miss 0 kmo 0 tx 123856 err 6 wait 21831 stop 2638 rx 356015 i124 53394 i127 19 disc 0 lp 67/0/0
+side 31 t 3309 python rc=0 325cs wifiscan rc=0 bss 17 328cs failed: python 0 scan 0
+round 2 t 3314 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 144 reports 35 advertisers carrier 1 free 12840 slab 2336 temp 63373 sram 125968/146112 miss 0 kmo 0 tx 126799 err 6 wait 22675 stop 2685 rx 364535 i124 53639 i127 19 disc 0 lp 88/0/0
+traffic: 20 rounds (2 MB down, 531 kB up each) in 32 s, 0 transfers failed
+round 3 t 3325 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 130 reports 34 advertisers carrier 1 free 12852 slab 2332 temp 62496 sram 72304/146112 miss 0 kmo 0 tx 130790 err 6 wait 23737 stop 2758 rx 374889 i124 53952 i127 19 disc 0 lp 109/0/0
+gwping t 3329.31 replies 1560 last seq 1559 max 397.943 ms over 100 ms 9
+sample t 3329 temp 63373 cool 0 avail 14728 free 12072 slab 2344 shmem 756 tmpfs 732 sig -22 carrier 1 exh 0 load 2.24 2.44 1.63 sram 74512/146112 miss 0 kmo 0 tx 131432 err 6 wait 23835 rx 377540 disc 0 lp 114/0/0
+round 4 t 3336 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 111 reports 33 advertisers carrier 1 free 12024 slab 2436 temp 65128 sram 115440/146112 miss 0 kmo 0 tx 134482 err 6 wait 24756 stop 2829 rx 385034 i124 54247 i127 19 disc 0 lp 130/0/0
+round 5 t 3347 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 128 reports 41 advertisers carrier 1 free 12512 slab 2328 temp 62935 sram 71488/146112 miss 0 kmo 0 tx 138256 err 6 wait 25841 stop 2905 rx 395605 i124 54579 i127 19 disc 0 lp 151/0/0
+traffic: 40 rounds (2 MB down, 531 kB up each) in 63 s, 0 transfers failed
+side 32 t 3360 python rc=0 283cs wifiscan rc=0 bss 12 247cs failed: python 0 scan 0
+round 6 t 3357 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 96 reports 35 advertisers carrier 1 free 12972 slab 2348 temp 62935 sram 71216/146112 miss 0 kmo 0 tx 142074 err 6 wait 27183 stop 2977 rx 406446 i124 54874 i127 20 disc 0 lp 172/0/0
+round 7 t 3371 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 112 reports 32 advertisers carrier 1 free 12340 slab 2336 temp 64250 sram 125968/146112 miss 0 kmo 0 tx 146480 err 6 wait 28186 stop 3055 rx 418538 i124 55186 i127 20 disc 0 lp 193/0/0
+round 8 t 3381 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 98 reports 37 advertisers carrier 1 free 12908 slab 2312 temp 63373 sram 73712/146112 miss 0 kmo 0 tx 150599 err 6 wait 29321 stop 3130 rx 429778 i124 55476 i127 20 disc 0 lp 214/0/0
+traffic: 60 rounds (2 MB down, 531 kB up each) in 93 s, 0 transfers failed
+sample t 3388 temp 64250 cool 0 avail 15296 free 12548 slab 2344 shmem 756 tmpfs 732 sig -22 carrier 1 exh 0 load 2.57 2.46 1.68 sram 70960/146112 miss 0 kmo 0 tx 152148 err 6 wait 29694 rx 434141 disc 0 lp 229/0/0
+gwping t 3389.69 replies 1620 last seq 1619 max 384.833 ms over 100 ms 6
+round 9 t 3393 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 120 reports 31 advertisers carrier 1 free 13080 slab 2316 temp 63373 sram 78224/146112 miss 0 kmo 0 tx 154294 err 6 wait 30206 stop 3208 rx 440419 i124 55787 i127 20 disc 0 lp 235/0/0
+round 10 t 3404 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 122 reports 32 advertisers carrier 1 free 12760 slab 2328 temp 63373 sram 70672/146112 miss 0 kmo 0 tx 158412 err 6 wait 31241 stop 3291 rx 450720 i124 56130 i127 20 disc 0 lp 256/0/0
+gwping slow t 3412.00 seq 1640 1128.5 ms
+side 33 t 3412 python rc=0 306cs wifiscan rc=0 bss 13 340cs failed: python 0 scan 0
+round 11 t 3415 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 130 reports 38 advertisers carrier 1 free 13080 slab 2316 temp 62496 sram 74128/146112 miss 0 kmo 0 tx 161239 err 6 wait 31667 stop 3346 rx 459479 i124 56366 i127 20 disc 0 lp 277/0/0
+traffic: 80 rounds (2 MB down, 531 kB up each) in 126 s, 0 transfers failed
+round 12 t 3425 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 121 reports 34 advertisers carrier 1 free 12892 slab 2316 temp 64250 sram 125968/146112 miss 0 kmo 0 tx 165106 err 6 wait 33134 stop 3405 rx 469738 i124 56679 i127 20 disc 0 lp 298/0/0
+round 13 t 3436 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 142 reports 38 advertisers carrier 1 free 13540 slab 2312 temp 63373 sram 72320/146112 miss 0 kmo 0 tx 169071 err 6 wait 34263 stop 3488 rx 480421 i124 57027 i127 20 disc 0 lp 319/0/0
+round 14 t 3447 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 128 reports 38 advertisers carrier 1 free 12796 slab 2328 temp 63373 sram 70944/146112 miss 0 kmo 0 tx 172789 err 6 wait 35315 stop 3560 rx 490288 i124 57336 i127 20 disc 0 lp 340/0/0
+sample t 3447 temp 63373 cool 0 avail 15388 free 12676 slab 2372 shmem 756 tmpfs 732 sig -23 carrier 1 exh 0 load 2.51 2.44 1.72 sram 72576/146112 miss 0 kmo 0 tx 172394 err 6 wait 35270 rx 490150 disc 0 lp 340/0/0
+traffic: 100 rounds (2 MB down, 531 kB up each) in 156 s, 0 transfers failed
+gwping t 3450.09 replies 1680 last seq 1679 max 1128.5 ms over 100 ms 14
+round 15 t 3458 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 116 reports 34 advertisers carrier 1 free 11356 slab 2308 temp 63812 sram 119056/146112 miss 0 kmo 0 tx 176667 err 6 wait 36491 stop 3625 rx 501840 i124 57629 i127 20 disc 0 lp 361/0/0
+side 34 t 3464 python rc=0 338cs wifiscan rc=0 bss 13 333cs failed: python 0 scan 0
+round 16 t 3469 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 106 reports 37 advertisers carrier 1 free 12568 slab 2332 temp 62935 sram 71312/146112 miss 0 kmo 0 tx 180185 err 7 wait 37324 stop 3688 rx 510740 i124 57851 i127 20 disc 0 lp 382/0/0
+traffic: 120 rounds (2 MB down, 531 kB up each) in 187 s, 0 transfers failed
+round 17 t 3480 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 120 reports 37 advertisers carrier 1 free 12912 slab 2308 temp 62935 sram 78768/146112 miss 0 kmo 0 tx 184007 err 7 wait 38457 stop 3758 rx 522134 i124 58164 i127 20 disc 0 lp 403/0/0
+round 18 t 3491 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 91 reports 34 advertisers carrier 1 free 13092 slab 2304 temp 63373 sram 72048/146112 miss 0 kmo 0 tx 188215 err 7 wait 39483 stop 3845 rx 533500 i124 58420 i127 20 disc 0 lp 424/0/0
+round 19 t 3502 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 107 reports 30 advertisers carrier 1 free 11880 slab 2300 temp 63812 sram 70672/146112 miss 0 kmo 0 tx 192359 err 7 wait 40595 stop 3932 rx 544260 i124 58721 i127 20 disc 0 lp 445/0/0
+sample t 3507 temp 64250 cool 0 avail 14532 free 11848 slab 2420 shmem 760 tmpfs 736 sig -22 carrier 1 exh 0 load 2.32 2.39 1.75 sram 72784/146112 miss 0 kmo 0 tx 193476 err 7 wait 40798 rx 547901 disc 0 lp 455/0/0
+traffic: 140 rounds (2 MB down, 531 kB up each) in 216 s, 0 transfers failed
+gwping t 3510.43 replies 1740 last seq 1739 max 309.523 ms over 100 ms 12
+side 35 t 3514 python rc=0 250cs wifiscan rc=0 bss 11 245cs failed: python 0 scan 0
+round 20 t 3513 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 96 reports 29 advertisers carrier 1 free 13064 slab 2336 temp 62496 sram 71216/146112 miss 0 kmo 0 tx 195541 err 7 wait 41766 stop 3996 rx 553207 i124 58995 i127 20 disc 0 lp 466/0/0
+round 21 t 3525 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 101 reports 35 advertisers carrier 1 free 12988 slab 2304 temp 63373 sram 71792/146112 miss 0 kmo 0 tx 199324 err 7 wait 42969 stop 4071 rx 564227 i124 59282 i127 20 disc 0 lp 487/0/0
+round 22 t 3535 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 101 reports 32 advertisers carrier 1 free 11740 slab 2316 temp 63812 sram 71312/146112 miss 0 kmo 0 tx 203486 err 7 wait 44026 stop 4146 rx 575012 i124 59540 i127 21 disc 0 lp 508/0/0
+traffic: 160 rounds (2 MB down, 531 kB up each) in 247 s, 0 transfers failed
+round 23 t 3546 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 99 reports 30 advertisers carrier 1 free 12600 slab 2308 temp 62935 sram 72592/146112 miss 0 kmo 0 tx 207351 err 7 wait 45128 stop 4223 rx 586489 i124 59808 i127 21 disc 0 lp 529/0/0
+round 24 t 3557 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 123 reports 33 advertisers carrier 1 free 12680 slab 2312 temp 62496 sram 70672/146112 miss 0 kmo 0 tx 211499 err 7 wait 46354 stop 4311 rx 597261 i124 60152 i127 21 disc 0 lp 550/0/0
+gwping slow t 3566.01 seq 1792 2310.54 ms
+gwping slow t 3566.02 seq 1793 1308.95 ms
+side 36 t 3566 python rc=0 249cs wifiscan rc=0 bss 13 351cs failed: python 0 scan 0
+round 25 t 3568 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 143 reports 41 advertisers carrier 1 free 12356 slab 2308 temp 62057 sram 70672/146112 miss 0 kmo 0 tx 214134 err 7 wait 46875 stop 4365 rx 604314 i124 60422 i127 21 disc 0 lp 571/0/0
+gwping t 3570.75 replies 1800 last seq 1799 max 2310.54 ms over 100 ms 15
+gwping done: 1800 sent 1800 received
+traffic: 180 rounds (2 MB down, 531 kB up each) in 279 s, 0 transfers failed
+round 26 t 3578 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 114 reports 37 advertisers carrier 1 free 13292 slab 2304 temp 62057 sram 72864/146112 miss 0 kmo 0 tx 218503 err 7 wait 47839 stop 4443 rx 616923 i124 60696 i127 21 disc 0 lp 592/0/0
+round 27 t 3589 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 128 reports 37 advertisers carrier 1 free 13916 slab 2320 temp 61619 sram 72320/146112 miss 0 kmo 0 tx 222669 err 7 wait 48741 stop 4516 rx 628085 i124 60986 i127 21 disc 0 lp 613/0/0
+traffic done: 196 rounds in 301 s, 0 transfers failed
+round 28 t 3600 [hci0 down: ok] [hci0 up: ok] scancycle 0 commands failed ble 157 reports 37 advertisers carrier 1 free 13860 slab 2308 temp 58549 sram 70672/146112 miss 0 kmo 0 tx 224220 err 7 wait 49087 stop 4548 rx 632038 i124 61343 i127 21 disc 0 lp 634/0/0
+pb done part 2 items 28 sram 70672/146112 miss 0 kmo 0 tx 224220 err 7 wait 49087 stop 4548 rx 632038 i124 61343 i127 21 disc 0 lp 634/0/0
+mixed done up 3611
+
+## after the regression
+target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+cpu0 state1_disable no  state1_entries 102417
+cpu1 state1_disable no  state1_entries 138859
+last_in 56586  inhibited 0  down 56586  up 56586  up_by_cpu0 6339  up_by_cpu1 50247
+low_time_us 497545077
+switch_down_ns avg 9811 max 14750  switch_up_ns avg 10138 max 16250  (systimer ticks: x16/1000)
+update_polls_max 0
+now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+high      cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+low       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+readback  cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+selftest ok 1  loop_ns high 1876687 low 15009188

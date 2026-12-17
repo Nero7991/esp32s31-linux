@@ -444,6 +444,18 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   0 faults, 0 heap refusals. Record with
   the boot FIT procedure: `docs/perf/2026-12-16_sram-for-radio-heap.md`.
 
+- **Power stage 3, idle clock step (2026-12-17): passed on the board, off by default.** A
+  cpuidle state of the hart pair switches the shared CPU clock from 320 to 40 MHz when both
+  harts are idle (`echo on|off > /proc/s31idle`; counters and clock read-back there).
+  Kernel branch `esp32s31-zero/idle-freq` (`e1d59d702`, pushed), kernel slot only; restore
+  set `src/known-good-32m-idlefreq-1/`. On: idle die temperature 4.4 to 5.6 C lower (45.4
+  instead of 50 to 51 with power save off, 35.7 instead of 39.8 with it on), 95 % of the
+  time at the low clock, a switch takes about 10 us; ping, throughput, BLE scan, USB
+  console and Bluetooth wake targets unchanged; 30 min regression clean. Current not yet
+  measured (QuickVolt on the 5V pad, procedure in
+  `docs/power/2026-12-17_stage3-idle-freq-prep.md`). Not tested: BLE connections and
+  advertising, the 80 MHz target on the chip.
+
 ## Next steps
 ## Next steps
 

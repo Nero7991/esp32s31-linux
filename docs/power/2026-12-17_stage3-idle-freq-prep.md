@@ -459,3 +459,109 @@ against a real supply.
    is a USB isolator or an inline USB meter available?
 3. Push `esp32s31-zero/idle-freq` to the fork so that `configs/radio-32m-idlefreq.fragment`
    can build it reproducibly?
+
+## RESULT (2026-12-17, on the board)
+
+**Pass.** The kernel slot (`0x500000`) holds the stage 3 kernel (`fit_kernel.itb`
+`7fcf3779...`, set `src/known-good-32m-idlefreq-1/`); the board boots with state 1 **off**.
+Boot FIT (sibling's trimmed OpenSBI) and SPL as in `src/known-good-32m-sram-2/`, not written.
+Raw log: `docs/logs/2026-12-17_hw-idlefreq-ab.txt`. No current meter yet: the die temperature is
+the only power figure.
+
+### First switch on the chip
+
+- Block B is still added at boot: `s31radio: mem: block B 2f02c000..2f030000 added ..., pool
+  198144 bytes`.
+- `selftest`: loop 1,877,312 ns at 320 MHz, 15,009,125 ns at 40 MHz, ratio **7.995** (boot 2:
+  1,876,687 and 15,009,188, 7.998). The clock really goes to 40 MHz and back.
+- `readback` after a switch down: `0 0 0 0 0` [XTAL, CPU, MEM, SYS, APB 40 MHz];
+  `update_polls_max 0` (SOC_CLK_UPDATE clears at the first read).
+- **Switch time 9.4 to 9.8 us each way on average, 14 to 16 us at most** (both directions measured
+  at the low clock for the most part, and including two systimer reads each). That is longer than
+  the emulator suggested and of the order of the Bluetooth wake budget (5 to 15 us); see below.
+
+### A/B
+
+Procedure per phase: set the state and Wi-Fi power save, reset the counters, 10 minutes of
+settling (temperature every 60 s), a 2 minute window (temperature every 10 s, counters before and
+after), then 50 pings from the workstation, `s31soak <host>:8731 4`, `s31bt up`, two passive 10 s
+scans, `bt stat`, `wifi stat`, a console echo through the logger. Phases in order 1A 1B 1A2 1B2
+1Aps 1Bps (boot 1), reboot, 2A 2B (boot 2). `hci0` up and not scanning during the windows; a
+serial logger held the console throughout; one ssh session per window. Room temperature not
+measured.
+
+| Phase | Step | Power save | Die temp, window mean (range), C | Low-clock share | Switches/s | Timer irq/s cpu0/cpu1 | Ping avg/max ms, loss | TCP down/up kbit/s | BLE reports per 10 s |
+|---|---|---|---|---|---|---|---|---|---|
+| 1A | off | off | 49.96 (49.3-51.1) | 0 | 0 | 16.5 / 9.6 | 7.9 / 35.5, 0 % | 29125 / 14286 | 549, 516 |
+| 1B | on | off | **45.43** (45.4-45.8) | 0.957 | 33.8 | 16.0 / 9.1 | 6.8 / 14.3, 0 % | 29779 / 14172 | 509, 501 |
+| 1A2 | off | off | 50.84 (50.7-51.1) | 0 | 0 | 16.3 / 9.8 | 7.1 / 13.7, 0 % | 29248 / 14701 | 552, 533 |
+| 1B2 | on | off | **45.39** (45.0-45.8) | 0.955 | 35.2 | 17.0 / 10.1 | 6.3 / 12.8, 0 % | 27327 / 14661 | 503, 551 |
+| 1Aps | off | on | 39.76 (38.4-41.4) | 0 | 0 | 16.0 / 12.2 | 225.6 / 596.7, 0 % | 20998 / 14294 | 1177, 1185 |
+| 1Bps | on | on | **35.67** (34.9-37.1) | 0.950 | 32.2 | 15.7 / 12.3 | 219.1 / 600.8, 0 % | 24596 / 14448 | 1188, 1148 |
+| 2A | off | off | 51.02 (50.7-51.1) | 0 | 0 | 16.6 / 9.4 | 15.2 / 438.0, 0 % | 26968 / 14530 | 447, 456 |
+| 2B | on | off | **45.54** (45.0-46.7) | 0.956 | 34.4 | 16.4 / 9.6 | 7.3 / 17.3, 0 % | 28513 / 12875 | 482, 488 |
+
+- **Die temperature: 4.4 to 5.6 C lower with the step on**, every time, in both boots, with power
+  save off (50.0 to 51.0 against 45.4 to 45.5) and on (39.8 against 35.7). The plan predicted 1.4
+  to 1.8 C from the datasheet's WAITI rows (25 to 13 mA). Five degrees is three times that; by the
+  plan's weak calibration (0.12 to 0.15 C per mA) it would be 30 to 45 mA, which is more than the
+  datasheet says the two cores draw in WAITI at 320 MHz. So either `wfi` saves less here than in
+  ESP-IDF (the WAITI force-on bit is set under our boot chain, plan 1.5) and the clock step takes
+  that back, or the bus clocks (MEM, SYS, APB also drop) carry more than the core, or the
+  calibration is off. Not determined without a meter; the QuickVolt is the next step.
+- Residency 95 to 96 % of wall time at idle with about 34 switches per second (about 99 % idle
+  share in `/proc/stat` both ways, so the step does not add CPU time measurably). 70 to 75 % of
+  the switches up are done by hart 1 (the radio's hart).
+- Timer interrupt rates, the beacon interrupt (9.8/s, 15.6/s under power save) and the idle share
+  are the same in A and B.
+- Ping, loss, TCP throughput and BLE scan rates are within the spread of the A phases. The one
+  slow reply in 2A (438 ms) is in an A phase; one such reply in 50 occurs on every build
+  (`2026-12-12_idle-stage1-2-result.md`).
+- Bluetooth wake deadline: `bt stat` after every phase and after the regression: **targets
+  missed 0, rescued 0** (wake waits 2 per phase at idle, 634 after the regression).
+- Wi-Fi: no disconnect in either boot (`disconnects 0`, `disc 0` throughout); the second
+  handshake per boot is the access point's rekey.
+- USB console: the echo check passed after every phase; `console-stress.py` tx and rx exact
+  with the step on and with it off (2000 lines each way, `missing=0 duplicated=0 corrupted=0`,
+  `lost=0 bad_lines=0`).
+
+### Regression, 30 minutes with the step on
+
+`tools/soak/soak-mixed.sh <host>:8731 20 5 5` (transfers, BLE scans, `hci0` cycling, exec loops,
+Python and a Wi-Fi scan every minute, gateway ping every second), boot 2, step on throughout:
+
+- 99 transfers, none failed; 1800 of 1800 gateway pings answered; `disc 0`; 33,510 exec'd
+  processes; Python and Wi-Fi scans: 0 failed; peak die temperature 65.1 C.
+- `/proc/s31idle` afterwards: 56,586 switches down and 56,586 up, `broken 0`, low clock 497.5 s
+  of the run, switch averages 9.8 / 10.1 us, maxima 14.8 / 16.3 us.
+- `bt stat`: 634 controller wakes, 0 targets missed.
+- Radio heap: 0 misses, 0 kmalloc overflow.
+- Kernel log: no oops, BUG, WARNING, RCU stall or "leaked IRQ state" (the plain `stall` match only
+  hits "installed" in the supplicant lines).
+- Gateway pings over 100 ms: 6.0 per minute over the run, 4.2 in the first 20 minutes; the soak
+  of 2026-12-16 on the kernel without the step had 3.9 in its first 20 minutes and 5.2 overall,
+  with the same 1 to 3 s replies around the minute's Wi-Fi scan. Not a difference.
+
+State left: step off (`state1_disable yes`), Wi-Fi power save off, as after a boot.
+
+### Measurement traps
+
+- The first version of the phase script cut the `bt stat` line with `tail -6`; it was fetched by a
+  second process after every phase instead (`btstat.log` in the raw log). The phase script's
+  count of "stall" matches was 2 in every phase: the word "installed".
+- Settling: in power save phases the temperature was still falling at the end of the 10 minutes
+  (1Bps 45.0 to 34.9 over the settle and window). The difference to the A phase is therefore, if
+  anything, understated.
+- The switch times include two `sched_clock()` reads each (systimer, a lock and a poll) and run
+  partly at 40 MHz; the switch itself is shorter by an unknown amount.
+
+### Open after the result
+
+- Current: the QuickVolt measurement (modes and checks in "Powering the board from the
+  QuickVolt"); whether the 5 C are 10 mA or 40.
+- Why the effect is three times the datasheet's prediction (WAITI force-on bit, bus clocks).
+- Bluetooth under load with the step on beyond passive scans: connections and advertising have
+  shorter deadlines; the 10 us switch time is the number to watch. Removing the timing reads from
+  the switch-up path is the first mitigation.
+- The 80 MHz target on the chip (emulator only).
+- More than 30 minutes with the step on; whether to make it the default.

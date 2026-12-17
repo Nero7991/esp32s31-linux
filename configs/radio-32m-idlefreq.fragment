@@ -6,11 +6,9 @@
 #     configs/radio-32m-sram.fragment configs/radio-32m-idlefreq.fragment" \
 #   BR_OUT=out-radio-32m-idlefreq-pinned scripts/build-radio-32m.sh
 #
-# Record: docs/power/2026-12-17_stage3-idle-freq-prep.md. NOT USABLE YET: the kernel
-# commit below is on the local branch esp32s31-zero/idle-freq of src/linux only and has
-# not been pushed to the fork, so Buildroot cannot download it. The kernel of the record
-# was built out of tree from that branch (commands in the record). Push the branch
-# first (owner's decision), then this fragment builds it.
+# Record: docs/power/2026-12-17_stage3-idle-freq-prep.md. The kernel commit below is on
+# branch esp32s31-zero/idle-freq of the fork (pushed 2026-12-17). The kernel on the board
+# was built out of tree from that commit (commands in the record), not by this fragment.
 #
 # OpenSBI and U-Boot stay those of radio-32m-sram.fragment; the boot chain is not
 # written for this stage.
