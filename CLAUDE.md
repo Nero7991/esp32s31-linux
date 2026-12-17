@@ -423,7 +423,7 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   instruction correctly (`tools/isa/s31isatest`); Zcmp is out because this toolchain's
   binutils cannot assemble it. Python imports 10 % faster, CoreMark 4 %, nothing slower;
   the whole kernel built with the extensions made pipe and mmap slower and was rejected.
-  Kernel branch `esp32s31-zero/isa-ext` is local, so this image is not pinned yet. Record:
+  Kernel branch `esp32s31-zero/isa-ext` is pushed and pinned in the fragment. Record:
   `docs/perf/2026-12-15_isa-extensions.md`.
 
 - **Radio heap 177.5 KiB (2026-12-16): the board runs the kernel of
@@ -437,7 +437,7 @@ out of committed files. Host-specific facts go in `CLAUDE.local.md` (gitignored)
   sites. Prepared, not flashed (boot chain, owner's decision): OpenSBI without the FDT PMU
   table, a 16-entry PMU event map and a 24 KiB heap ends at `0x2f02c000` and gives
   `0x2f02c000..0x2f030000` to S-mode (block B, 16 KiB more). Branches
-  `esp32s31-zero/sram-heap` in `src/linux`, `src/opensbi`, `src/u-boot` (local), fragment
+  `esp32s31-zero/sram-heap` of the three forks (pushed 2026-12-16), fragment
   `configs/radio-32m-sram.fragment`, restore set `src/known-good-32m-sram-1/`. Record with
   the boot FIT procedure: `docs/perf/2026-12-16_sram-for-radio-heap.md`.
 

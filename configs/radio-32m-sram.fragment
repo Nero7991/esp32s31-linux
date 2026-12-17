@@ -6,25 +6,24 @@
 #
 # Record: docs/perf/2026-12-16_sram-for-radio-heap.md.
 #
-# All three sources are local branches of the clones under src/ (not pushed). Before
-# this can be a pinned image the branches must be pushed and the URLs set back to the
-# forks.
+# All three sources are branches esp32s31-zero/sram-heap of the forks Nero7991/linux,
+# Nero7991/opensbi and Nero7991/u-boot on GitHub.
 
 # Kernel: branch esp32s31-zero/sram-heap on esp32s31-zero/isa-ext (ef154f845). Radio
 # heap block A 0x2f050000..0x2f07c600 (was ..0x2f070000), block B from OpenSBI when it
 # offers one, heap accounting ("mem" in /proc/s31radio). Works with the boot chain on
 # the board (block A only) and with the OpenSBI below (both blocks).
-BR2_LINUX_KERNEL_CUSTOM_REPO_URL="$(TOPDIR)/../linux"
+BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://github.com/Nero7991/linux.git"
 BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="c571cf7efc7abb80f6532b88a71418e20e338292"
 
 # OpenSBI: branch esp32s31-zero/sram-heap on esp32s31-zero/flash-write (5864772a).
 # No FDT PMU, 16-entry PMU event map, and the SRAM between the firmware end and
 # 0x2f030000 given to S-mode (vendor SBI function 0x20). Boot chain: owner's decision.
-BR2_TARGET_OPENSBI_CUSTOM_REPO_URL="$(TOPDIR)/../opensbi"
+BR2_TARGET_OPENSBI_CUSTOM_REPO_URL="https://github.com/Nero7991/opensbi.git"
 BR2_TARGET_OPENSBI_CUSTOM_REPO_VERSION="4b89a261912a3e9670a7505ab9452678a05e4736"
 
 # U-Boot: branch esp32s31-zero/sram-heap on esp32s31-zero/flash-32mb (be761e90). Only
 # the opensbi-config heap-size of its device tree changes (0x7000 to 0x6000); that
 # device tree goes into the boot FIT with OpenSBI. Boot chain: owner's decision.
-BR2_TARGET_UBOOT_CUSTOM_REPO_URL="$(TOPDIR)/../u-boot"
+BR2_TARGET_UBOOT_CUSTOM_REPO_URL="https://github.com/Nero7991/u-boot.git"
 BR2_TARGET_UBOOT_CUSTOM_REPO_VERSION="45fb27201ab88f172821406bf32542a24a2c3547"
