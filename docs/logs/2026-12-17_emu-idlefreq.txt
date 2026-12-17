@@ -1,0 +1,96 @@
+# Emulator run of power stage 3 (idle frequency), 2026-12-17
+# esp-emu 1.5.0, kernel esp32s31-zero/idle-freq e1d59d702 built with CONFIG_ESP32S31_RADIO_BT_HCI_DEFER=y
+# (emulator only: the board kernel's Bluetooth task spins in the emulator), device tree and
+# root filesystem of src/out-radio-32m-isa, job tools/power/emu-idlefreq-job.sh.
+# The emulator stores the clock registers but does not model the clock: loop times and
+# switch times below are emulator time, not hardware time.
+EMUBOOT version: Linux version 6.18.0+ (buildroot@buildroot) (riscv64-esp-linux-musl-gcc (esp-linux-14.1.1_20260922) 14.1.1 20240710, GNU ld (esp-linux-14.1.1_20260922) 2.42.0.20240618) #4 SMP Wed Dec 16 22:50:33 MST 2026
+EMUBOOT cpus: 2
+EMUBOOT idle boot: driver esp32s31_idle governor menu
+EMUBOOT idle dmesg: [    6.506068] s31idle: 2 states, low clock 40 MHz, state 1 off until enabled
+EMUBOOT idle stat0: cpu0 35 0 815 183 0 0 0 0 0 0
+EMUBOOT idle stat0: cpu1 36 0 111 844 0 0 0 0 0 0
+EMUBOOT idle off0: target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+EMUBOOT idle off0: cpu0 state1_disable yes  state1_entries 0
+EMUBOOT idle off0: cpu1 state1_disable yes  state1_entries 0
+EMUBOOT idle off0: last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+EMUBOOT idle off0: low_time_us 0
+EMUBOOT idle off0: switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+EMUBOOT idle off0: update_polls_max 0
+EMUBOOT idle off0: now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle off0: high      cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle off0: low       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+EMUBOOT idle off10: target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+EMUBOOT idle off10: cpu0 state1_disable yes  state1_entries 0
+EMUBOOT idle off10: cpu1 state1_disable yes  state1_entries 0
+EMUBOOT idle off10: last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+EMUBOOT idle off10: low_time_us 0
+EMUBOOT idle off10: switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+EMUBOOT idle off10: update_polls_max 0
+EMUBOOT idle off10: now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle off10: high      cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle off10: low       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+EMUBOOT idle off10: cpu0 state0 WFI disable=0 usage=767 time_us=11877433
+EMUBOOT idle off10: cpu0 state1 WFI-LOWCLK disable=1 usage=0 time_us=0
+EMUBOOT idle off10: cpu1 state0 WFI disable=0 usage=537 time_us=12637647
+EMUBOOT idle off10: cpu1 state1 WFI-LOWCLK disable=1 usage=0 time_us=0
+EMUBOOT idle selftest: rc 0
+EMUBOOT idle selftest: target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+EMUBOOT idle selftest: cpu0 state1_disable yes  state1_entries 0
+EMUBOOT idle selftest: cpu1 state1_disable yes  state1_entries 0
+EMUBOOT idle selftest: last_in 0  inhibited 0  down 0  up 0  up_by_cpu0 0  up_by_cpu1 0
+EMUBOOT idle selftest: low_time_us 0
+EMUBOOT idle selftest: switch_down_ns avg 0 max 0  switch_up_ns avg 0 max 0  (systimer ticks: x16/1000)
+EMUBOOT idle selftest: update_polls_max 0
+EMUBOOT idle selftest: now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle selftest: high      cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle selftest: low       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+EMUBOOT idle selftest: selftest ok 1  loop_ns high 10005187 low 10005187
+EMUBOOT idle on: rc 0
+EMUBOOT idle on20: target_mhz 40  broken 0  inhibit 0  clk_low_now 0
+EMUBOOT idle on20: cpu0 state1_disable no  state1_entries 810
+EMUBOOT idle on20: cpu1 state1_disable no  state1_entries 20
+EMUBOOT idle on20: last_in 808  inhibited 0  down 808  up 808  up_by_cpu0 802  up_by_cpu1 6
+EMUBOOT idle on20: low_time_us 19912929
+EMUBOOT idle on20: switch_down_ns avg 7174 max 7188  switch_up_ns avg 5095 max 11625  (systimer ticks: x16/1000)
+EMUBOOT idle on20: update_polls_max 0
+EMUBOOT idle on20: now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle on20: high      cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle on20: low       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+EMUBOOT idle on20: readback  cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+EMUBOOT idle on20: selftest ok 1  loop_ns high 10005187 low 10005187
+EMUBOOT idle on20: cpu0 state0 WFI disable=0 usage=948 time_us=12253707
+EMUBOOT idle on20: cpu0 state1 WFI-LOWCLK disable=0 usage=843 time_us=20041807
+EMUBOOT idle on20: cpu1 state0 WFI disable=0 usage=603 time_us=12710726
+EMUBOOT idle on20: cpu1 state1 WFI-LOWCLK disable=0 usage=112 time_us=20263900
+EMUBOOT idle stat1: cpu0 57 0 864 3246 0 0 0 0 0 0
+EMUBOOT idle stat1: cpu1 66 0 175 3889 0 0 0 0 0 0
+EMUBOOT idle target: target 80 while on: rc 1
+EMUBOOT idle target: target 80 while off: rc 0
+EMUBOOT idle on80: target_mhz 80  broken 0  inhibit 0  clk_low_now 0
+EMUBOOT idle on80: cpu0 state1_disable no  state1_entries 1253
+EMUBOOT idle on80: cpu1 state1_disable no  state1_entries 147
+EMUBOOT idle on80: last_in 1217  inhibited 0  down 1217  up 1217  up_by_cpu0 1204  up_by_cpu1 13
+EMUBOOT idle on80: low_time_us 29865000
+EMUBOOT idle on80: switch_down_ns avg 7174 max 7188  switch_up_ns avg 5124 max 11625  (systimer ticks: x16/1000)
+EMUBOOT idle on80: update_polls_max 0
+EMUBOOT idle on80: now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle on80: high      cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle on80: low       cpu_freq_ctrl0=00000003 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 80000 MEM 80000 SYS 80000 APB 40000 kHz]
+EMUBOOT idle on80: readback  cpu_freq_ctrl0=00000003 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 80000 MEM 80000 SYS 80000 APB 40000 kHz]
+EMUBOOT idle on80: selftest ok 1  loop_ns high 10005187 low 10005187
+EMUBOOT idle inhibit: target_mhz 40  broken 0  inhibit 1  clk_low_now 0
+EMUBOOT idle inhibit: cpu0 state1_disable no  state1_entries 1457
+EMUBOOT idle inhibit: cpu1 state1_disable no  state1_entries 171
+EMUBOOT idle inhibit: last_in 1423  inhibited 206  down 1217  up 1217  up_by_cpu0 1204  up_by_cpu1 13
+EMUBOOT idle inhibit: low_time_us 29865000
+EMUBOOT idle inhibit: switch_down_ns avg 7174 max 7188  switch_up_ns avg 5124 max 11625  (systimer ticks: x16/1000)
+EMUBOOT idle inhibit: update_polls_max 0
+EMUBOOT idle inhibit: now       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle inhibit: high      cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000001 sys_freq_ctrl0=00000002 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 320000 MEM 160000 SYS 106666 APB 53333 kHz]
+EMUBOOT idle inhibit: low       cpu_freq_ctrl0=00000000 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000000 soc_clk_sel=00000000  [XTAL, CPU 40000 MEM 40000 SYS 40000 APB 40000 kHz]
+EMUBOOT idle inhibit: readback  cpu_freq_ctrl0=00000003 mem_freq_ctrl0=00000000 sys_freq_ctrl0=00000000 apb_freq_ctrl0=00000001 soc_clk_sel=00000001  [CPLL, CPU 80000 MEM 80000 SYS 80000 APB 40000 kHz]
+EMUBOOT idle inhibit: selftest ok 1  loop_ns high 10005187 low 10005187
+EMUBOOT idle dmesg-end: [    6.506068] s31idle: 2 states, low clock 40 MHz, state 1 off until enabled
+EMUBOOT idle dmesg-end: [   21.255088] s31idle: selftest ok 1, loop at high clock 10005187 ns, at 40 MHz 10005187 ns
+EMUBOOT DONE

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Boot the images of a Buildroot output in the emulator, up to init and the shell.
 
-Usage: emu-boot.py --work DIR [--out NAME] [--timeout SECONDS] [--emu-arg ARG ...] [--hold]
+Usage: emu-boot.py --work DIR [--out NAME] [--kernel FILE] [--job-extra FILE] [--timeout SECONDS]
+                   [--emu-arg ARG ...] [--hold]
 
 Takes SPL, boot FIT (OpenSBI and U-Boot), device tree and kernel from
 src/NAME/images (default out-radio-32m-pinned, the output of
@@ -11,6 +12,11 @@ cannot be the image's own when that is larger than 4 MiB: this script packs the
 target tree of the same output again without CPython and the libraries only it uses
 (OpenSSL, SQLite), without the Wi-Fi settings and the SSH keys, and with one more job in inittab that prints what the test looks for.
 The emulator's console takes no input.
+
+--kernel puts FILE into the kernel slot instead of the output's own kernel image (a
+kernel built outside the output, e.g. docs/power/2026-12-17_stage3-idle-freq-prep.md).
+--job-extra appends the shell lines of FILE to the job, before its last line; their
+output goes to the console log, and lines that start with EMUBOOT are printed.
 
 Passes when the job has printed its last line and a shell was started on ttyGS1.
 Prints the lines of interest; the logs are DIR/emu.log (USB Serial/JTAG console) and
@@ -51,12 +57,15 @@ echo "EMUBOOT wlan0: $(ip link show wlan0 > /dev/null 2>&1 && echo present || ec
 dmesg | grep "s31radio: mem:" | sed 's/^/EMUBOOT radio heap: /'
 ps | sed 's/^/EMUBOOT-ps: /'
 echo "EMUBOOT shells: $(ps | grep -c '/bin/sh --$')"
+@EXTRA@
 echo "EMUBOOT DONE"
 """
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--work", required=True)
 ap.add_argument("--out", default="out-radio-32m-pinned")
+ap.add_argument("--kernel", help="file for the kernel slot instead of the output's kernel image")
+ap.add_argument("--job-extra", help="file with shell lines appended to the job")
 ap.add_argument("--timeout", type=int, default=600)
 ap.add_argument("--uart-port", type=int, default=5597)
 ap.add_argument("--emu-arg", action="append", default=[],
@@ -79,9 +88,12 @@ for line in open(os.path.join(IMG, "flash_args")):
     if f[1] == "rootfs.cramfs":
         rootfs_off = off
         continue
-    data = open(os.path.join(IMG, f[1]), "rb").read()
+    name = os.path.join(IMG, f[1])
+    if args.kernel and f[1] in ("fit_kernel.itb", "xipImage"):
+        name = args.kernel
+    data = open(name, "rb").read()
     image[off:off + len(data)] = data
-    print("0x%06x %8d %s" % (off, len(data), f[1]))
+    print("0x%06x %8d %s" % (off, len(data), name if name != os.path.join(IMG, f[1]) else f[1]))
 assert rootfs_off is not None and rootfs_off + ROOT_SLOT <= SIZE
 
 tree = os.path.join(args.work, "rootfs")
@@ -105,7 +117,7 @@ for d in os.listdir(os.path.join(tree, "usr/bin")):
 if os.path.exists(os.path.join(tree, "THIS_IS_NOT_YOUR_ROOT_FILESYSTEM")):
     os.remove(os.path.join(tree, "THIS_IS_NOT_YOUR_ROOT_FILESYSTEM"))
 with open(os.path.join(tree, "usr/bin/s31emuboot"), "w") as f:
-    f.write(JOB)
+    f.write(JOB.replace("@EXTRA@", open(args.job_extra).read() if args.job_extra else ""))
 os.chmod(os.path.join(tree, "usr/bin/s31emuboot"), 0o755)
 with open(os.path.join(tree, "etc/inittab"), "a") as f:
     f.write("::once:/usr/bin/s31emuboot\n")

@@ -1,0 +1,10 @@
+# Kernel options of power stage 3, the idle frequency step (kernel branch
+# esp32s31-zero/idle-freq). cpuidle with the menu governor and the ESP32-S31 driver:
+# state 0 wfi, state 1 wfi with the pair's CPU clock at 40 MHz, off until enabled at
+# run time. Record: docs/power/2026-12-17_stage3-idle-freq-prep.md.
+CONFIG_CPU_IDLE=y
+CONFIG_CPU_IDLE_GOV_MENU=y
+CONFIG_CPU_IDLE_GOV_LADDER=n
+CONFIG_CPU_IDLE_GOV_TEO=n
+CONFIG_RISCV_SBI_CPUIDLE=n
+CONFIG_ESP32S31_CPUIDLE=y

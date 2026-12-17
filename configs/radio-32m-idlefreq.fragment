@@ -1,0 +1,21 @@
+# Layered on configs/radio-32m-nonxip.fragment, configs/radio-32m-isa.fragment and
+# configs/radio-32m-sram.fragment: the same image with power stage 3, the idle frequency
+# step (cpuidle driver, state 1 off by default).
+#
+#   S31_FRAGMENT="configs/radio-32m-nonxip.fragment configs/radio-32m-isa.fragment \
+#     configs/radio-32m-sram.fragment configs/radio-32m-idlefreq.fragment" \
+#   BR_OUT=out-radio-32m-idlefreq-pinned scripts/build-radio-32m.sh
+#
+# Record: docs/power/2026-12-17_stage3-idle-freq-prep.md. NOT USABLE YET: the kernel
+# commit below is on the local branch esp32s31-zero/idle-freq of src/linux only and has
+# not been pushed to the fork, so Buildroot cannot download it. The kernel of the record
+# was built out of tree from that branch (commands in the record). Push the branch
+# first (owner's decision), then this fragment builds it.
+#
+# OpenSBI and U-Boot stay those of radio-32m-sram.fragment; the boot chain is not
+# written for this stage.
+
+# Kernel: branch esp32s31-zero/idle-freq on esp32s31-zero/sram-heap (c571cf7ef).
+BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://github.com/Nero7991/linux.git"
+BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="e1d59d702151fcfba739199ae345c3565267642d"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(TOPDIR)/../../board/radio/linux-nonxip-cramfs.fragment $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1.config $(LINUX_DIR)/arch/riscv/configs/esp32s31-function-core-board-1-test-generic.config $(TOPDIR)/../../board/usb-console/linux.fragment $(TOPDIR)/../../tools/radio-payload/kernel.config $(TOPDIR)/../../board/radio/linux-isa-ext.fragment $(TOPDIR)/../../board/radio/linux-idlefreq.fragment"
