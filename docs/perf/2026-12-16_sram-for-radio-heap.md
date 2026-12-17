@@ -466,3 +466,129 @@ board.
   and the Bluetooth controller needs its memory in `0x2f000000..0x2f3fffff`.
 - Which library call sites asked for the refused blocks: the table exists, nothing was
   refused since.
+
+## Soak on the 177.5 KiB heap (2026-12-16/17)
+
+Answers the open item "a soak on the new heap". Same mix as
+`docs/radio/soak-nonxip-2026-12-14.md` (`tools/soak/soak-mixed.sh 90 33 33`, then `12 0 0`
+as the closing phase), on the kernel of `src/out-radio-32m-sram` (`#1 SMP Wed Dec 16
+04:00:34 UTC 2026`, pool `2f050000..2f07c600`), started 22:21:27 host time (UTC-7) at board
+uptime 88,713 s, ended 01:17:11. Load 2 h 49 min (main 22:21:27 to 00:58:19, closing
+01:04:33 to 01:16:53). `mem reset` just before the start, so the peaks below are the soak's.
+Raw log: `docs/logs/2026-12-16_hw-soak-sram-heap.txt`.
+
+Differences from the run of 2026-12-14: the board had been up 24.6 h (no fresh boot, no
+dry run), `hci0` was up at rest before and after (it was down at rest then), signal -25 to
+-21 dBm instead of -20 to -17 (still under the 5 dBm cap: the cap is on from -30 dBm).
+Host side: logger, soak server, ping, `scripts/hang-capture.sh` and a second watchdog ran in
+a detached tmux session inside its own systemd user unit (`systemd-run --user` with
+`ManagedOOMPreference=avoid`), so they did not depend on the Claude session; the logger ran
+in a restart loop.
+
+### Result
+
+- **The pool refused nothing**: `misses 0` over 6,875,866 allocations (48,040 refusals and
+  31,086 overflows to `kmalloc` in the 2026-12-14 run). No `internal SRAM exhausted` line.
+  Peak in use **149,856 of 181,760 bytes** (31,904 free at the worst moment, in b1 or b2);
+  internal requests peaked at 116,224, ordinary ones at 73,488 (not at the same moment).
+  Back to 70,672 in use at the end of every phase.
+- **Dropped transmit frames did not go away: 50** (26 in b1, 24 in b2, 0 in a and closing;
+  76 on 2026-12-14), all `esp_wifi_internal_tx 0x101` after the wait for a library transmit
+  buffer ran out. With the pool never short, the 0x101 is the library's own transmit buffer
+  limit, not the radio heap. TCP repaired them; no transfer failed.
+- No hang, oops, BUG, warning, RCU stall; `hang-capture.sh` never fired. No Wi-Fi library
+  message on the console at all (six on 2026-12-14).
+- 5,836 of 5,836 transfers, no disconnect, three group rekeys survived (EAPOL-Key 27 to 30),
+  3,863 controller wakes with 0 missed and 0 rescued, 0 failed BLE scans or HCI commands,
+  173 `hci0` down/up cycles ok, 197 Wi-Fi scans all with results, 197 `python3 -c pass`
+  all exit 0.
+- No pause of about 10 s: longest workstation ping reply 3,565 ms, none missing.
+
+### Comparison with 2026-12-14 (128 KiB heap, same script)
+
+| | 2026-12-14, 128 KiB | 2026-12-16, 177.5 KiB |
+|---|---|---|
+| Faults (oops, BUG, warning, stall), watchdog triggers | 0, 0 | 0, 0 |
+| Transfers ok / all | 5,524 / 5,524 | 5,836 / 5,836 |
+| MB moved (server count) | 6,991 | 7,386 |
+| Disconnects; rekeys survived | 0; 3 | 0; 3 |
+| BT wakes; missed / rescued | 3,819; 0 / 0 | 3,863; 0 / 0 |
+| Dropped tx frames (a, b1, b2, closing) | 76 (0, 57, 19, 0) of 1.42 M | 50 (0, 26, 24, 0) of 1.54 M |
+| Waits for a tx buffer | 252,487 | 248,317 |
+| Pool misses; to `kmalloc`; refused | 79,126; 31,086; 48,040 | 0; 0; 0 |
+| Pool peak in use / size | 130,976 / 131,072 | 149,856 / 181,760 |
+| Phase a cycles; b1 rounds; b2 rounds | 279; 1,229; 1,216 | 280; 1,263; 1,337 |
+| Phase a download / upload median, kbit/s | 18,823 / 8,672 | 19,047 / 9,340 |
+| same, no BLE scan, exec off | 30,188 / 13,708 | 30,188 / 13,279 |
+| same, BLE scan, exec on | 14,814 / 5,985 | 14,678 / 6,854 |
+| Gateway pings lost in the cycles, a | 13 of 2,790 | 24 of 2,800 |
+| Board's gateway ping (1/s) | gap 03:11 to 04:09 (`-w` bug) | 9,360/9,360 and 720/720, max 3,460 ms |
+| Workstation ping: missing, max | 2, 3,841 ms | 0, 3,565 ms |
+| Die C median (a, b1, b2, closing) | 58.1, 63.4, 64.7, 56.6 | 59.9, 65.6, 66.2, 57.5 |
+| Die C max; cooling state | 66.4; 0 | 69.5; 0 |
+| MemAvailable kB median (a, b1, b2, closing) | 16,872, 16,140, 16,002, 16,336 | 15,344, 14,568, 14,390, 15,182 |
+| MemAvailable slope all samples; within a, kB/h | -375; +233 | -388; 0 |
+| MemAvailable idle before / after | 19,608 / 19,588 | 18,456 / 18,648 |
+| Exec bursts; processes | 17; 174,730 | 17; 180,990 |
+
+The b1 and b2 rounds are 3 % and 10 % higher, within the 10 % run-to-run spread named under
+"Measurement traps", so no throughput claim. The memory levels are about 1.2 to 1.5 MB lower
+than on 2026-12-14 in every phase and at idle before the run alike (24 h uptime, `hci0` up,
+other files in `/tmp`): an offset, not a trend. Idle after the run (soak files removed from
+`/tmp`) is 192 kB above idle before it; the whole-run slope is the step into b1 and b2, as
+in the earlier record. The die ran about 2 C warmer per phase; neither ambient temperature
+nor the effect of the weaker signal is known.
+
+Per phase, this run:
+
+| | a | b1 | b2 | closing |
+|---|---|---|---|---|
+| Cycles / BLE scans / rounds | 280 cycles, 140 scans | 1,263 rounds, 71 scans of 25 s | 1,337 rounds, 173 scan rounds | 38 cycles, 19 scans |
+| Transfers (server) | 560 | 2,525 (+1 at the boundary) | 2,671 (+3) | 76 |
+| MB | 709 | 3,195 | 3,380 | 96 |
+| Tx frames / errors / waits | 159,356 / 0 / 16,254 | 659,251 / 26 / 114,582 | 696,802 / 24 / 115,162 | 21,705 / 0 / 2,319 |
+| Controller wakes, missed | 140, 0 | 71, 0 | 3,633, 0 | 19, 0 |
+| BLE reports per scan, median (min to max) | 1,038 (784 to 1,350) | 850 (744 to 1,083) | 116 per 3 s (73 to 220) | 1,283 (805 to 1,447) |
+| Die C median (min to max) | 59.9 (54.6 to 65.1) | 65.6 (61.6 to 67.3) | 66.2 (63.8 to 69.5) | 57.5 (55.0 to 63.8) |
+| MemAvailable kB median (min to max) | 15,344 (13,128 to 16,908) | 14,568 (12,944 to 15,264) | 14,390 (12,948 to 15,080) | 15,182 (14,148 to 16,188) |
+| Slab kB median | 2,360 | 2,392 | 2,386 | 2,358 |
+
+`mem` at the end (since boot except the peaks):
+
+```
+s31radio: mem: pool 181760 bytes: A 2f050000..2f07c600, no B
+s31radio: mem: free 111088, peak in use 149856; held by internal requests 57088 (peak 116224), by ordinary 13584 (peak 73488)
+s31radio: mem: allocs 8815659, misses 0, kmalloc overflow 576632 (576632 by the reserve of 0), 0 bytes live
+s31radio: cfg80211: stat: tx queued 2126679, sent 2126629 (1709168 in batches), errors 50 (last 0x101), waits for a buffer 358244, queue stops 41775, purged 0, in queue 0, txforce 0, batch 8, tsq shift 5
+s31radio: bt: lp timer: wake waits 3931, targets missed 0, rescued 0 in 0 tries, not rescued 0, rescue on; last miss: target 000000 counter 000000
+```
+
+(`kmalloc overflow 576632` is the `cfg sramres` runs of the same boot, unchanged by the soak.)
+
+### Measurement traps of this run
+
+- **The USB console keeps what nobody read.** When the logger opened the port, 27 lines
+  from the aborted attempt of the night before (written to `ttyGS1` before its logger died)
+  came out first. The analysis skips them; the raw log leaves them out.
+- **The stale-console watchdog fires on the script's own quiet tail.** After the last phase
+  `soak-mixed.sh` waits up to 5 minutes for the exec loop's final `sleep 300` without
+  printing anything, and the 3 minute rest between the main run and the closing phase is
+  silent as well. The watchdog flagged both (01:00:39 and 01:03:56), saw the board answer
+  ssh and restarted the logger; nothing was lost (nothing was written then). A threshold
+  over 5 minutes, or a heartbeat line, would avoid the false flags.
+- **The (scratch) analysis script compared host times as strings**: the run crossed midnight and
+  phase b1 fell out of every per-phase count until the hour was unwrapped. Its "pings lost"
+  was also of the wrong sign (the cycle line is `ping sent/received`).
+
+### Not covered
+
+- The 24 lost gateway pings of phase a were not tied to a cause (on 2026-12-14 they were the
+  side loop's Wi-Fi scans).
+- Which library limit gives 0x101 when the pool is not short (its transmit buffer count is
+  a library setting); not examined.
+- One run, same access point and channel, BLE passive only, 5 dBm cap throughout.
+
+State left: board not reset or flashed, uptime 1 day 3 h 36 min, joined, ssh and
+`GET /cgi-bin/status` (200) answer, `/data` mounted (`boots` 19), `hci0` up as before the
+run and not scanning (no `s31bt` process), soak files removed from `/tmp`. Workstation: the
+tmux session, its unit and every helper stopped.
